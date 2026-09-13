@@ -1,0 +1,4 @@
+carla_version: "0.9.16"
+town: "Town05"
+vehicle_blueprint: "vehicle.lincoln.mkz_2020"
+fixed_delta_seconds: 0.05
