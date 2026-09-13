@@ -1,4 +1,12 @@
 carla_version: "0.9.16"
-town: "Town05"
+host: "localhost"
+port: 2000
+town: "Town05_Opt"
 vehicle_blueprint: "vehicle.lincoln.mkz_2020"
 fixed_delta_seconds: 0.05
+wheelbase: 2.8605  # m
+dimensions:  # m
+  length: 4.892
+  width: 1.837
+  height: 1.490
+mass: 1696  # kg
