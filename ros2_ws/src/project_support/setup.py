@@ -26,6 +26,10 @@ setup(
             os.path.join('share', package_name, 'launch'),
             glob('launch/*.launch.py'),
         ),
+        (
+            os.path.join('share', package_name, 'config'),
+            ['../../../configs/scenarios.yaml'],
+        ),
     ],
 
     install_requires=['setuptools'],

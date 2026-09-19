@@ -1,21 +1,15 @@
-# 주행 상황 기반 MPC 제어를 이용한 자율주행 및 정밀주차 시스템
+# CARLA / Autoware controller 실험
 
-CARLA 시뮬레이터에서 Context-Adaptive MPC를 활용한 통합 자율주행 및 정밀주차를 연구하기 위한 프로젝트입니다. 현재는 초기 폴더 구조와 기본 설정만 구성했으며, 실제 CARLA 기능은 구현하지 않았습니다.
+CARLA 0.9.16 Town05와 `vehicle.lincoln.mkz_2020`에서 Autoware stock lateral MPC + longitudinal PID baseline을 실행한다. Lincoln MKZ accel map 및 기존 vehicle command gate 설정을 사용한다.
 
-```text
-Programming_Project/
-├── scripts/
-│   └── verify_carla.py
-├── logs/
-│   └── baseline_test.csv
-├── configs/
-│   └── carla.yaml
-├── src/
-│   ├── sensing/
-│   │   └── state_provider.py
-│   └── evaluation/
-│       └── logger.py
-├── .gitignore
-├── README.md
-└── requirements.txt
+시나리오 자동 goal, RViz 2D Goal Pose, 같은 세션의 반복 주행, run별 CSV와 headless 분석을 지원한다.
+
+```bash
+source ros2_ws/install/setup.bash
+ros2 launch project_support baseline.launch.py goal_mode:=scenario scenario:=straight_30m
+# 위 launch를 종료한 뒤 실행
+python3 scripts/run_experiment.py --controller stock --scenario curve_01 --runs 5
+python3 scripts/analyze_experiment.py --controller stock --scenario curve_01
 ```
+
+[전체 실행·분석 workflow](docs/experiment_workflow.md)에서 빌드, 세션 재사용, RViz, 필터 조건과 결과 경로를 확인할 수 있다. 결과는 `results/<controller>/<scenario>/`, 그래프와 지표는 그 아래 `analysis/`에 저장한다.

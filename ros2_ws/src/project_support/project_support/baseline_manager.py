@@ -1,266 +1,478 @@
+"""Scenario/RViz route lifecycle using the original AUTO gate + engage path."""
+import json
+import fcntl
 import math
+import os
+import signal
+import time
+import uuid
+from pathlib import Path
 
 import rclpy
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
-
-from autoware_adapi_v1_msgs.srv import SetRoutePoints
-from autoware_planning_msgs.msg import Trajectory
+from rclpy.qos import QoSProfile, DurabilityPolicy
+from rclpy.signals import SignalHandlerOptions
+from autoware_adapi_v1_msgs.msg import RouteState
+from autoware_adapi_v1_msgs.srv import ClearRoute, SetRoutePoints
+from autoware_planning_msgs.msg import LaneletRoute, Trajectory
 from autoware_vehicle_msgs.msg import Engage
+from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import Odometry
+from std_msgs.msg import String
 from tier4_control_msgs.msg import GateMode
+
+from project_support.baseline_logger import quaternion_to_yaw, wrap_angle
+from project_support.scenarios import load_scenario, safe_name, write_json
+
+
+def pose_message(values):
+    pose = Pose()
+    pose.position.x, pose.position.y, pose.position.z = (float(values[k]) for k in ('x', 'y', 'z'))
+    pose.orientation.z = math.sin(values['yaw'] / 2)
+    pose.orientation.w = math.cos(values['yaw'] / 2)
+    return pose
+
+
+def stamp_seconds(stamp):
+    return stamp.sec + stamp.nanosec * 1e-9
 
 
 class BaselineManager(Node):
     def __init__(self):
         super().__init__('baseline_manager')
+        self.owner_lock = (Path('/tmp') / f'project_support_manager_{os.getuid()}_{os.environ.get("ROS_DOMAIN_ID", "0")}.lock').open('w')
+        try:
+            fcntl.flock(self.owner_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError('Another baseline manager owns this ROS domain; stop it before attaching a batch') from exc
+        defaults = dict(goal_mode='scenario', scenario='straight_30m', scenarios_file='',
+                        controller_name='stock', runs=1, auto_engage=True,
+                        carla_host='localhost', carla_port=2000, settle_s=3.0,
+                        preparation_timeout_s=90.0, run_timeout_s=120.0,
+                        exit_when_done=False, goal_topic='/planning/mission_planning/goal')
+        for key, value in defaults.items():
+            self.declare_parameter(key, value)
+        self.config = {key: self.get_parameter(key).value for key in defaults}
+        self.mode = self.config['goal_mode']
+        if self.mode not in ('scenario', 'rviz') or self.config['runs'] < 1:
+            raise ValueError('goal_mode must be scenario/rviz and runs must be positive')
+        safe_name(self.config['controller_name'])
+        self.scenario = load_scenario(self.config['scenarios_file'], self.config['scenario'])
+        self.goal = self.scenario['goal_pose']
+        self.pending_goal = None
+        self.odom = self.trajectory = self.route = None
+        self.odom_wall = 0.0
+        self.route_state = RouteState.UNKNOWN
+        self.gate_engaged = False
+        self.state = 'WAIT_GOAL' if self.mode == 'rviz' else 'IDLE'
+        self.state_wall = time.monotonic()
+        self.completed = self.failures = 0
+        self.done = False
+        self.future = self.token = self.log_event = self.logger_ack = None
+        self.next_retry = self.last_log_publish = 0.0
+        self.stopped_since = self.goal_since = None
+        self.vehicle = self.world = None
+        self.engage_ros = self.accepted_route_uuid = self.result = None
+        self.last_csv = None
+        qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(Odometry, '/localization/kinematic_state', self.on_odometry, 10)
+        self.create_subscription(Trajectory, '/planning/trajectory', self.on_trajectory, 10)
+        self.create_subscription(LaneletRoute, '/planning/mission_planning/route', self.on_route, qos)
+        self.create_subscription(RouteState, '/api/routing/state', self.on_route_state, qos)
+        self.create_subscription(Engage, '/api/autoware/get/engage', self.on_engage, qos)
+        self.create_subscription(String, '/experiment/logger_ack', self.on_ack, qos)
+        if self.mode == 'rviz':
+            self.create_subscription(PoseStamped, self.config['goal_topic'], self.on_goal, 10)
+        self.route_client = self.create_client(SetRoutePoints, '/api/routing/set_route_points')
+        self.clear_client = self.create_client(ClearRoute, '/api/routing/clear_route')
+        self.gate_mode_pub = self.create_publisher(GateMode, '/control/gate_mode_cmd', 10)
+        self.engage_pub = self.create_publisher(Engage, '/autoware/engage', 10)
+        self.log_pub = self.create_publisher(String, '/experiment/log_event', qos)
+        # A wall timer also detects a stalled simulation clock.
+        self.timer = self.create_timer(0.1, self.update, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.get_logger().info(f'Baseline manager: {self.mode}, scenario={self.config["scenario"]}')
+        if self.mode == 'rviz':
+            self.get_logger().info(f'Waiting for map-frame PoseStamped on {self.config["goal_topic"]}')
 
-        # Fixed Town05 baseline route
-        # Spawn:
-        #   CARLA  (-164.732, -95.142, yaw=-179.914 deg)
-        # Goal:
-        #   ROS map (-194.731781, +95.187126)
-        self.declare_parameter('goal_x', -194.731781)
-        self.declare_parameter('goal_y', 95.187126)
-        self.declare_parameter('goal_yaw', 3.1400863694)
-        self.declare_parameter('auto_engage', True)
+    def ros_time(self):
+        return self.get_clock().now().nanoseconds * 1e-9
 
-        self.goal_x = float(self.get_parameter('goal_x').value)
-        self.goal_y = float(self.get_parameter('goal_y').value)
-        self.goal_yaw = float(self.get_parameter('goal_yaw').value)
-        self.auto_engage = bool(
-            self.get_parameter('auto_engage').value
-        )
-
-        self.localized = False
-        self.route_set = False
-        self.trajectory_ready = False
-
-        self.route_future = None
-        self.next_route_retry_ns = 0
-
-        self.engage_publish_count = 0
-        self.engage_finished = False
-
-        # --------------------------------------------------
-        # Inputs
-        # --------------------------------------------------
-        self.create_subscription(
-            Odometry,
-            '/localization/kinematic_state',
-            self.on_odometry,
-            10,
-        )
-
-        self.create_subscription(
-            Trajectory,
-            '/planning/trajectory',
-            self.on_trajectory,
-            10,
-        )
-
-        # --------------------------------------------------
-        # Route API
-        # --------------------------------------------------
-        self.route_client = self.create_client(
-            SetRoutePoints,
-            '/api/routing/set_route_points',
-        )
-
-        # --------------------------------------------------
-        # Vehicle command gate
-        # --------------------------------------------------
-        self.gate_mode_pub = self.create_publisher(
-            GateMode,
-            '/control/gate_mode_cmd',
-            10,
-        )
-
-        self.engage_pub = self.create_publisher(
-            Engage,
-            '/autoware/engage',
-            10,
-        )
-
-        self.timer = self.create_timer(
-            0.1,
-            self.update,
-        )
-
-        self.get_logger().info(
-            'Baseline manager started'
-        )
-
-        self.get_logger().info(
-            f'Route goal: '
-            f'x={self.goal_x:.3f}, '
-            f'y={self.goal_y:.3f}, '
-            f'yaw={math.degrees(self.goal_yaw):.3f} deg'
-        )
+    def transition(self, state):
+        self.state, self.state_wall, self.next_retry = state, time.monotonic(), 0.0
+        self.get_logger().info(f'Run {self.completed + 1}: {state}')
 
     def on_odometry(self, msg):
-        if not self.localized:
-            self.localized = True
-
-            self.get_logger().info(
-                'Localization ready'
-            )
+        self.odom, self.odom_wall = msg, time.monotonic()
 
     def on_trajectory(self, msg):
-        if (
-            self.route_set
-            and not self.trajectory_ready
-            and len(msg.points) > 0
-        ):
-            self.trajectory_ready = True
+        self.trajectory = msg
 
-            self.get_logger().info(
-                f'Planning trajectory ready '
-                f'({len(msg.points)} points)'
-            )
+    def on_route(self, msg):
+        self.route = msg
 
-    def send_route_request(self):
-        request = SetRoutePoints.Request()
+    def on_route_state(self, msg):
+        self.route_state = msg.state
 
-        request.header.stamp = self.get_clock().now().to_msg()
-        request.header.frame_id = 'map'
+    def on_engage(self, msg):
+        self.gate_engaged = msg.engage
 
-        request.option.allow_goal_modification = True
-
-        request.goal.position.x = self.goal_x
-        request.goal.position.y = self.goal_y
-        request.goal.position.z = 0.0
-
-        request.goal.orientation.x = 0.0
-        request.goal.orientation.y = 0.0
-        request.goal.orientation.z = math.sin(
-            self.goal_yaw / 2.0
-        )
-        request.goal.orientation.w = math.cos(
-            self.goal_yaw / 2.0
-        )
-
-        request.waypoints = []
-
-        self.get_logger().info(
-            'Requesting baseline route...'
-        )
-
-        self.route_future = self.route_client.call_async(
-            request
-        )
-
-    def process_route_response(self):
-        if self.route_future is None:
-            return
-
-        if not self.route_future.done():
-            return
-
+    def on_ack(self, msg):
         try:
-            response = self.route_future.result()
+            ack = json.loads(msg.data)
+            if ack.get('token') == self.token:
+                self.logger_ack = ack
+        except ValueError:
+            self.get_logger().error('Invalid logger acknowledgement')
 
-            if response.status.success:
-                self.route_set = True
+    def on_goal(self, msg):
+        p, q = msg.pose.position, msg.pose.orientation
+        values = [p.x, p.y, p.z, q.x, q.y, q.z, q.w]
+        norm = math.sqrt(q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w)
+        if msg.header.frame_id != 'map' or not all(math.isfinite(v) for v in values) or abs(norm-1) > 0.01:
+            self.get_logger().error('Rejected RViz goal: require frame_id=map and finite pose/unit quaternion')
+            return
+        self.pending_goal = dict(x=p.x, y=p.y, z=p.z, yaw=quaternion_to_yaw(q))
+        self.get_logger().info(f'RViz goal queued: {self.pending_goal}')
 
-                self.get_logger().info(
-                    'Baseline route set successfully'
-                )
-
-            else:
-                self.get_logger().warning(
-                    'Route request failed: '
-                    f'code={response.status.code}, '
-                    f'message="{response.status.message}". '
-                    'Retrying...'
-                )
-
-                self.next_route_retry_ns = (
-                    self.get_clock().now().nanoseconds
-                    + int(2.0e9)
-                )
-
-        except Exception as exc:
-            self.get_logger().warning(
-                f'Route service error: {exc}. Retrying...'
-            )
-
-            self.next_route_retry_ns = (
-                self.get_clock().now().nanoseconds
-                + int(2.0e9)
-            )
-
-        self.route_future = None
-
-    def publish_engage(self):
+    def command_engage(self, enabled):
         gate = GateMode()
         gate.data = GateMode.AUTO
         self.gate_mode_pub.publish(gate)
+        msg = Engage()
+        msg.stamp = self.get_clock().now().to_msg()
+        msg.engage = enabled
+        self.engage_pub.publish(msg)
 
-        engage = Engage()
-        engage.stamp = self.get_clock().now().to_msg()
-        engage.engage = True
-        self.engage_pub.publish(engage)
+    def log_command(self, command, **extra):
+        self.logger_ack = None
+        self.log_event = dict(token=self.token, command=command, **extra)
+        self.publish_log_event()
 
-        self.engage_publish_count += 1
+    def publish_log_event(self):
+        self.log_pub.publish(String(data=json.dumps(self.log_event)))
+        self.last_log_publish = time.monotonic()
 
-        if self.engage_publish_count >= 10:
-            self.engage_finished = True
+    def acknowledged(self, command):
+        return self.logger_ack and self.logger_ack.get('command') == command
 
-            self.get_logger().info(
-                'AUTO gate + engage=true sent. '
-                'Baseline vehicle is armed.'
-            )
+    def begin(self):
+        if self.pending_goal is not None:
+            self.goal, self.pending_goal = self.pending_goal, None
+        self.token = str(uuid.uuid4())
+        self.last_csv = None
+        self.engage_ros = self.result = self.goal_since = self.stopped_since = None
+        self.accepted_route_uuid = None
+        self.old_route_uuid = bytes(self.route.uuid.uuid) if self.route else None
+        self.preparation_wall = time.monotonic()
+        self.log_command('begin', controller=self.config['controller_name'],
+                         scenario=self.config['scenario'] if self.mode == 'scenario' else 'rviz',
+                         goal=self.goal, start=self.scenario['start_pose'] if self.mode == 'scenario' else None,
+                         goal_mode=self.mode, thresholds=self.thresholds(),
+                         scenario_definition=self.scenario if self.mode == 'scenario' else None,
+                         run_timeout_s=self.config['run_timeout_s'])
+        self.transition('LOGGER_BEGIN')
+
+    def thresholds(self):
+        return dict(position_m=self.scenario.get('goal_position_tolerance_m', 1.5),
+                    yaw_rad=self.scenario.get('goal_yaw_tolerance_rad', 0.2),
+                    speed_mps=self.scenario.get('stopped_speed_mps', 0.15), hold_s=1.0)
+
+    def reset_vehicle(self):
+        import carla
+        if self.world is None:
+            self.carla_client = carla.Client(self.config['carla_host'], self.config['carla_port'])
+            self.carla_client.set_timeout(2.0)
+            self.world = self.carla_client.get_world()
+        map_name = self.world.get_map().name.rsplit('/', 1)[-1]
+        if map_name not in ('Town05', 'Town05_Opt'):
+            raise RuntimeError(f'Expected Town05, got {map_name}')
+        vehicles = [a for a in self.world.get_actors().filter('vehicle.*')
+                    if a.attributes.get('role_name') == 'ego_vehicle']
+        if len(vehicles) != 1 or vehicles[0].type_id != self.scenario['vehicle']:
+            raise RuntimeError('Expected exactly one ego_vehicle: vehicle.lincoln.mkz_2020')
+        self.vehicle = vehicles[0]
+        p = self.scenario['start_pose']
+        self.vehicle.set_transform(carla.Transform(
+            carla.Location(x=p['x'], y=-p['y'], z=p['z']),
+            carla.Rotation(yaw=-math.degrees(p['yaw']))))
+        self.vehicle.set_target_velocity(carla.Vector3D())
+        self.vehicle.set_target_angular_velocity(carla.Vector3D())
+        # The interface remains the sole tick/control owner. No world.tick(),
+        # actor destruction, physics changes or command-path replacement here.
+        self.reset_ros = self.ros_time()
+        self.trajectory = None
+
+    def trajectory_ready(self):
+        if self.route is None or self.trajectory is None or len(self.trajectory.points) < 2:
+            return False
+        route_uuid = bytes(self.route.uuid.uuid)
+        if route_uuid == self.old_route_uuid:
+            return False
+        goal = self.route.goal_pose.position
+        if math.hypot(goal.x-self.goal['x'], goal.y-self.goal['y']) > 2.0:
+            return False
+        if stamp_seconds(self.trajectory.header.stamp) < self.route_accepted_ros + 0.3:
+            return False
+        p = self.odom.pose.pose.position
+        nearest = min(math.hypot(t.pose.position.x-p.x, t.pose.position.y-p.y)
+                      for t in self.trajectory.points)
+        if nearest > 3.0 or not any(t.longitudinal_velocity_mps > 0.1 for t in self.trajectory.points):
+            return False
+        self.accepted_route_uuid = route_uuid
+        return True
+
+    def finish(self, success, reason):
+        if self.state in ('LOGGER_FINISH', 'CLEANUP_STOP', 'CLEANUP_CLEAR', 'DONE', 'WAIT_GOAL', 'IDLE'):
+            return
+        self.command_engage(False)
+        self.result = dict(status='success' if success else 'failed', reason=reason,
+                           completion_time_s=self.ros_time()-self.engage_ros if self.engage_ros is not None else None,
+                           finish_ros_time_s=self.ros_time())
+        self.log_command('finish', **self.result)
+        self.transition('LOGGER_FINISH')
+
+    def request(self, client, request):
+        if self.future is None and client.service_is_ready() and time.monotonic() >= self.next_retry:
+            self.future = client.call_async(request)
+            self.future_wall = time.monotonic()
+
+    def response(self):
+        if self.future is None or not self.future.done():
+            return None
+        future, self.future = self.future, None
+        return future.result().status
 
     def update(self):
-        # Wait for CARLA ground-truth localization.
-        if not self.localized:
+        try:
+            self.step()
+        except Exception as exc:
+            self.get_logger().error(f'{self.state}: {type(exc).__name__}: {exc}')
+            if self.state.startswith('CLEANUP'):
+                self.abort_cleanup(str(exc))
+            else:
+                self.finish(False, f'{self.state}: {exc}')
+
+    def step(self):
+        now = time.monotonic()
+        age = now - self.state_wall
+        if self.state in ('WAIT_GOAL', 'IDLE'):
+            if self.mode == 'scenario' or self.pending_goal is not None:
+                self.begin()
             return
-
-        # Handle asynchronous route response.
-        if self.route_future is not None:
-            self.process_route_response()
+        if self.state == 'DONE':
+            self.command_engage(False)
             return
-
-        # Route not established yet.
-        if not self.route_set:
-            now_ns = self.get_clock().now().nanoseconds
-
-            if now_ns < self.next_route_retry_ns:
+        if self.log_event and self.state.startswith('LOGGER_') and now-self.last_log_publish > 1:
+            self.publish_log_event()
+        if self.state.startswith('LOGGER_') and age > 15:
+            self.command_engage(False)
+            self.abort_cleanup('Logger acknowledgement timeout; protecting run boundaries')
+            return
+        if self.logger_ack and self.logger_ack.get('command') == 'error':
+            self.command_engage(False)
+            self.abort_cleanup(f'Logger error: {self.logger_ack["error"]}')
+            return
+        preparing = self.state in ('LOGGER_BEGIN', 'STOP', 'CLEAR', 'RESET', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD')
+        if preparing and now-self.preparation_wall > self.config['preparation_timeout_s']:
+            self.finish(False, f'preparation_timeout:{self.state}')
+            return
+        if self.future is not None and now-self.future_wall > 15 and not self.future.done():
+            if preparing:
+                self.finish(False, 'route_service_timeout')
                 return
-
-            if not self.route_client.service_is_ready():
+            # Do not send a new mutating request while the old one may still execute.
+            if self.state == 'CLEANUP_CLEAR':
+                self.abort_cleanup('Unresolved route service request; session must be inspected')
                 return
-
-            self.send_route_request()
+        if self.pending_goal is not None and preparing and self.future is None and self.state != 'LOGGER_BEGIN':
+            self.finish(False, 'superseded_by_rviz_goal')
             return
-
-        # Route exists; wait for actual planning result.
-        if not self.trajectory_ready:
+        if self.state == 'LOGGER_BEGIN':
+            self.command_engage(False)
+            if self.acknowledged('begin'):
+                self.transition('STOP')
             return
-
-        if not self.auto_engage:
+        fresh = self.odom is not None and now-self.odom_wall < 2
+        stopped = fresh and abs(self.odom.twist.twist.linear.x) < 0.05 and not self.gate_engaged
+        if self.state in ('STOP', 'CLEANUP_STOP'):
+            self.command_engage(False)
+            self.stopped_since = (self.stopped_since or now) if stopped else None
+            if self.stopped_since and now-self.stopped_since >= 2:
+                # Consume a late route response before issuing the cleanup clear.
+                if self.future is not None and self.future.done():
+                    self.response()
+                self.transition('CLEAR' if self.state == 'STOP' else 'CLEANUP_CLEAR')
+            elif self.state == 'CLEANUP_STOP' and age > 30:
+                self.abort_cleanup('Vehicle did not stop / localization unavailable')
             return
+        if self.state in ('CLEAR', 'CLEANUP_CLEAR'):
+            self.command_engage(False)
+            status = self.response()
+            if status is not None:
+                if status.success:
+                    if self.state == 'CLEANUP_CLEAR':
+                        self.complete_run()
+                    else:
+                        self.transition('RESET' if self.mode == 'scenario' else 'SETTLE')
+                    return
+                self.get_logger().warning(f'Clear route rejected: {status.code}: {status.message}')
+                self.next_retry = now + 2
+            self.request(self.clear_client, ClearRoute.Request())
+            if self.state == 'CLEANUP_CLEAR' and age > 30:
+                self.abort_cleanup('clear_route timeout')
+            return
+        if self.state == 'RESET':
+            self.reset_vehicle()
+            self.transition('SETTLE')
+            return
+        if self.state == 'SETTLE':
+            self.command_engage(False)
+            if age < self.config['settle_s'] or not stopped:
+                return
+            if self.mode == 'scenario':
+                p = self.odom.pose.pose
+                start = self.scenario['start_pose']
+                if stamp_seconds(self.odom.header.stamp) <= self.reset_ros:
+                    return
+                if math.hypot(p.position.x-start['x'], p.position.y-start['y']) > 0.5:
+                    raise RuntimeError('Reset did not reach the configured start position')
+                if abs(wrap_angle(quaternion_to_yaw(p.orientation)-start['yaw'])) > 0.05:
+                    raise RuntimeError('Reset yaw does not match scenario')
+                if self.vehicle.get_angular_velocity().length() > 0.1:
+                    return
+            self.transition('ROUTE')
+            return
+        if self.state == 'ROUTE':
+            status = self.response()
+            if status is not None:
+                if status.success:
+                    self.route_accepted_ros = self.ros_time()
+                    self.trajectory = None
+                    self.transition('TRAJECTORY')
+                    return
+                self.get_logger().error(f'Route rejected: code={status.code}, message={status.message}')
+                if status.code in (SetRoutePoints.Response.ERROR_PLANNER_FAILED,
+                                   SetRoutePoints.Response.ERROR_REROUTE_FAILED):
+                    self.finish(False, f'invalid_goal:{status.code}:{status.message}')
+                    return
+                self.next_retry = now + 2
+            req = SetRoutePoints.Request()
+            req.header.stamp = self.get_clock().now().to_msg()
+            req.header.frame_id = 'map'
+            req.option.allow_goal_modification = self.mode == 'scenario'
+            req.goal = pose_message(self.goal)
+            req.waypoints = [pose_message(p) for p in self.scenario.get('waypoints', [])] if self.mode == 'scenario' else []
+            self.request(self.route_client, req)
+            return
+        if self.state == 'TRAJECTORY':
+            if fresh and self.trajectory_ready() and self.config['auto_engage']:
+                self.engage_ros = self.ros_time()
+                self.log_command('record', engage_ros_time_s=self.engage_ros)
+                self.transition('LOGGER_RECORD')
+            return
+        if self.state == 'LOGGER_RECORD':
+            if self.acknowledged('record'):
+                self.transition('DRIVING')
+            return
+        if self.state == 'DRIVING':
+            if self.pending_goal is not None:
+                self.finish(False, 'superseded_by_rviz_goal')
+                return
+            if not fresh:
+                self.finish(False, 'odometry_lost')
+                return
+            elapsed = self.ros_time()-self.engage_ros
+            if elapsed > self.config['run_timeout_s'] or age > self.config['run_timeout_s']*4 + 30:
+                self.finish(False, 'driving_timeout')
+                return
+            if bytes(self.route.uuid.uuid) != self.accepted_route_uuid:
+                self.finish(False, 'route_changed_externally')
+                return
+            self.command_engage(True)
+            p = self.odom.pose.pose
+            thresholds = self.thresholds()
+            arrived = (math.hypot(p.position.x-self.goal['x'], p.position.y-self.goal['y']) <= thresholds['position_m']
+                       and abs(wrap_angle(quaternion_to_yaw(p.orientation)-self.goal['yaw'])) <= thresholds['yaw_rad']
+                       and abs(self.odom.twist.twist.linear.x) <= thresholds['speed_mps'])
+            self.goal_since = (self.goal_since if self.goal_since is not None else self.ros_time()) if arrived else None
+            if self.goal_since is not None and self.ros_time()-self.goal_since >= thresholds['hold_s']:
+                self.finish(True, 'goal_reached')
+            return
+        if self.state == 'LOGGER_FINISH':
+            self.command_engage(False)
+            if self.acknowledged('finish'):
+                self.last_csv = self.logger_ack['csv']
+                if self.logger_ack.get('status') == 'failed':
+                    self.result.update(status='failed', reason=self.logger_ack['reason'])
+                self.get_logger().info(f'Result: {self.result}; CSV: {self.logger_ack["csv"]}')
+                self.stopped_since = None
+                self.transition('CLEANUP_STOP')
 
-        # Publish multiple times so startup timing does not
-        # cause the one-shot command to be missed.
-        if not self.engage_finished:
-            self.publish_engage()
+    def abort_cleanup(self, reason):
+        self.get_logger().error(f'Batch stopped: {reason}')
+        self.command_engage(False)
+        if self.last_csv:
+            self.save_cleanup(False, reason)
+        self.failures += 1
+        self.done = True
+        self.transition('DONE')
+
+    def complete_run(self):
+        self.save_cleanup(True, '')
+        self.completed += 1
+        self.failures += int(self.result['status'] != 'success')
+        self.log_event = self.logger_ack = None
+        if self.mode == 'rviz':
+            self.transition('WAIT_GOAL')
+        elif self.completed < self.config['runs']:
+            self.transition('IDLE')
+        else:
+            self.done = True
+            self.transition('DONE')
+            self.get_logger().info(f'Batch complete: runs={self.completed}, failures={self.failures}')
+
+    def save_cleanup(self, success, reason):
+        # LOGGER_FINISH was acknowledged: the logger has already closed this
+        # file. Record cleanup separately so a reached goal with failed cleanup
+        # cannot be mistaken for a completed experiment by the CLI.
+        if self.last_csv:
+            path = Path(self.last_csv).with_suffix('.json')
+            metadata = json.loads(path.read_text())
+            metadata['cleanup_success'] = success
+            if not success:
+                metadata.update(status='failed', reason=f'cleanup_failed:{reason}')
+            write_json(path, metadata)
 
 
 def main(args=None):
-    rclpy.init(args=args)
-
+    # Keep DDS alive long enough to publish disengage and finalize the CSV on
+    # SIGINT/SIGTERM (the default rclpy handler shuts the context down first).
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
+    def stop(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
     node = BaselineManager()
-
     try:
-        rclpy.spin(node)
+        while rclpy.ok() and not (node.done and node.config['exit_when_done']):
+            rclpy.spin_once(node, timeout_sec=0.1)
     except KeyboardInterrupt:
-        pass
-
-    node.destroy_node()
-
-    if rclpy.ok():
-        rclpy.shutdown()
+        if rclpy.ok():
+            node.timer.cancel()
+            node.finish(False, 'interrupted')
+            deadline = time.monotonic() + 1.0
+            while rclpy.ok() and time.monotonic() < deadline:
+                node.command_engage(False)
+                rclpy.spin_once(node, timeout_sec=0.1)
+    finally:
+        if rclpy.ok():
+            node.command_engage(False)
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+    if node.failures:
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

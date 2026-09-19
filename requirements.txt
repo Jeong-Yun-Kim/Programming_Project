@@ -1,2 +1,5 @@
-# 초기 구조만 구성한 단계로, 현재 필요한 외부 Python 패키지는 없습니다.
-# CARLA Python API는 추후 설치 환경에 맞게 별도로 준비합니다.
+# ROS 2 / Autoware interfaces come from the sourced workspace.
+# Install the CARLA 0.9.16 Python API matching the existing server separately.
+PyYAML>=5.4
+numpy>=1.21
+matplotlib>=3.5

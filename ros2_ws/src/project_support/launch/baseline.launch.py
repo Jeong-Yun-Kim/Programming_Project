@@ -6,13 +6,18 @@ from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    OpaqueFunction,
 )
 from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch.conditions import IfCondition
+from project_support.scenarios import load_scenario, carla_spawn_string
 from launch_ros.actions import Node
 
 
-def generate_launch_description():
+def launch_setup(context):
+    if LaunchConfiguration('controller').perform(context) != 'stock':
+        raise ValueError('baseline.launch.py runs stock MPC/PID; use experiment.launch.py to attach another controller')
     use_sim_time = LaunchConfiguration('use_sim_time')
 
     home = os.path.expanduser('~')
@@ -35,7 +40,9 @@ def generate_launch_description():
         'autoware.launch.xml'
     )
 
-    return LaunchDescription([
+    scenario = load_scenario(LaunchConfiguration("scenarios_file").perform(context),
+                             LaunchConfiguration("scenario").perform(context))
+    return [
 
         # --------------------------------------------------
         # CARLA spectator chase camera
@@ -46,17 +53,13 @@ def generate_launch_description():
             name='carla_spectator_follower',
             output='screen',
             parameters=[
-                {'host': 'localhost'},
-                {'port': 2000},
+                {'host': LaunchConfiguration('carla_host')},
+                {'port': LaunchConfiguration('carla_port')},
                 {'role_name': 'ego_vehicle'},
                 {'distance': 8.0},
                 {'height': 3.5},
                 {'pitch': -15.0},
             ],
-        ),
-        DeclareLaunchArgument(
-            'use_sim_time',
-            default_value='true',
         ),
 
         # --------------------------------------------------
@@ -74,8 +77,9 @@ def generate_launch_description():
             launch_arguments={
                 'map_path': map_path,
                 'vehicle_type': 'vehicle.lincoln.mkz_2020',
-                'spawn_point':
-                    '-164.732,-95.142,0.3,0.0,0.0,-179.914',
+                'spawn_point': carla_spawn_string(scenario),
+                'host': LaunchConfiguration('carla_host'),
+                'port': LaunchConfiguration('carla_port'),
                 'use_light_weight_sensor_mapping': 'True',
                 'use_e2e_planning': 'True',
 
@@ -107,46 +111,17 @@ def generate_launch_description():
                 'launch_api': 'true',
 
                 'is_simulation': 'true',
-                'rviz': 'true',
+                'rviz': LaunchConfiguration('rviz'),
+                'launch_rviz_adaptors': 'false',
             }.items(),
         ),
 
-        # --------------------------------------------------
-        # Baseline data logger
-        # --------------------------------------------------
-        Node(
-            package='project_support',
-            executable='baseline_logger',
-            name='baseline_logger',
-            output='screen',
-            parameters=[
-                {'use_sim_time': use_sim_time},
-                {'controller_name': 'autoware_stock'},
-                {
-                    'output_dir':
-                    '~/Programming_Project/logs/baseline'
-                },
-                {'goal_x': -194.731781},
-                {'goal_y': 95.187126},
-                {'goal_yaw': 3.1400863694},
-            ],
-        ),
-
-        # --------------------------------------------------
-        # Baseline route + automatic engage
-        # --------------------------------------------------
-        Node(
-            package='project_support',
-            executable='baseline_manager',
-            name='baseline_manager',
-            output='screen',
-            parameters=[
-                {'use_sim_time': use_sim_time},
-                {'goal_x': -194.731781},
-                {'goal_y': 95.187126},
-                {'goal_yaw': 3.1400863694},
-                {'auto_engage': True},
-            ],
+        # A single manager owns both scenario and RViz route requests.
+        # Disable stock RViz adaptors above to avoid duplicate clear/set calls.
+        IncludeLaunchDescription(
+            AnyLaunchDescriptionSource(os.path.join(
+                get_package_share_directory('project_support'), 'launch', 'experiment.launch.py')),
+            condition=IfCondition(LaunchConfiguration('start_experiment')),
         ),
 
         # --------------------------------------------------
@@ -171,4 +146,19 @@ def generate_launch_description():
                 {'use_sim_time': use_sim_time},
             ],
         ),
-    ])
+    ]
+
+
+def generate_launch_description():
+    share = get_package_share_directory('project_support')
+    defaults = dict(
+        use_sim_time='true', goal_mode='scenario', scenario='straight_30m', controller='stock',
+        scenarios_file=os.path.join(share, 'config', 'scenarios.yaml'),
+        results_dir=os.path.expanduser('~/Programming_Project/results'),
+        goal_topic='/planning/mission_planning/goal', runs='1',
+        carla_host='localhost', carla_port='2000', settle_s='3.0',
+        preparation_timeout_s='90.0', run_timeout_s='120.0', shutdown_on_complete='false',
+        start_experiment='true', rviz='true')
+    return LaunchDescription(
+        [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
+        + [OpaqueFunction(function=launch_setup)])

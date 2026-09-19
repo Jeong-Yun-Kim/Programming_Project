@@ -27,3 +27,7 @@ htmlcov/
 *.log.*
 /logs/*
 !/logs/baseline_test.csv
+/results/
+/log/
+/ros2_ws/install/
+/ros2_ws/log/
