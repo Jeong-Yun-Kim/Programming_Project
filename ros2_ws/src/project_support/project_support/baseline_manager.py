@@ -19,7 +19,7 @@ from autoware_planning_msgs.msg import LaneletRoute, Trajectory
 from autoware_vehicle_msgs.msg import Engage, SteeringReport
 from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Bool, String
+from std_msgs.msg import String
 from tier4_control_msgs.msg import GateMode
 
 from project_support.baseline_logger import quaternion_to_yaw, wrap_angle
@@ -74,6 +74,7 @@ class BaselineManager(Node):
         self.steering = None
         self.steering_wall = 0.0
         self.goal_sample_ros = None
+        self.completion_target = None
         self.route_state = RouteState.UNKNOWN
         self.gate_engaged = False
         self.state = 'WAIT_GOAL' if self.mode == 'rviz' else 'IDLE'
@@ -100,7 +101,6 @@ class BaselineManager(Node):
         self.clear_client = self.create_client(ClearRoute, '/api/routing/clear_route')
         self.gate_mode_pub = self.create_publisher(GateMode, '/control/gate_mode_cmd', 10)
         self.engage_pub = self.create_publisher(Engage, '/autoware/engage', 10)
-        self.reset_pub = self.create_publisher(Bool, '/experiment/steering_reset', 1)
         self.log_pub = self.create_publisher(String, '/experiment/log_event', qos)
         # A wall timer also detects a stalled simulation clock.
         self.timer = self.create_timer(0.1, self.update, clock=Clock(clock_type=ClockType.STEADY_TIME))
@@ -182,6 +182,7 @@ class BaselineManager(Node):
         self.last_csv = None
         self.engage_ros = self.result = self.goal_since = self.stopped_since = None
         self.goal_sample_ros = None
+        self.completion_target = None
         self.accepted_route_uuid = None
         self.old_route_uuid = bytes(self.route.uuid.uuid) if self.route else None
         self.preparation_wall = time.monotonic()
@@ -212,8 +213,9 @@ class BaselineManager(Node):
             return
         p = msg.pose.pose
         thresholds = self.thresholds()
-        position = math.hypot(p.position.x-self.goal['x'], p.position.y-self.goal['y'])
-        yaw = abs(wrap_angle(quaternion_to_yaw(p.orientation)-self.goal['yaw']))
+        target = self.completion_target
+        position = math.hypot(p.position.x-target['x'], p.position.y-target['y'])
+        yaw = abs(wrap_angle(quaternion_to_yaw(p.orientation)-target['yaw']))
         speed = abs(msg.twist.twist.linear.x)
         arrived = (position <= thresholds['position_m'] and yaw <= thresholds['yaw_rad']
                    and speed <= thresholds['speed_mps'])
@@ -222,12 +224,24 @@ class BaselineManager(Node):
     def steering_neutral(self):
         return (self.steering is not None and time.monotonic()-self.steering_wall < 0.5
                 and stamp_seconds(self.steering.stamp) > self.reset_ros
+                and 0 <= self.ros_time()-stamp_seconds(self.steering.stamp) < 0.5
                 and abs(self.steering.steering_tire_angle) <= self.config['steering_reset_tolerance_rad'])
+
+    def neutral_control(self):
+        """Reset only a stopped, disengaged actor during preparation; never tick."""
+        import carla
+        if (self.state != 'NEUTRAL' or self.gate_engaged or self.odom is None
+                or time.monotonic()-self.odom_wall >= 0.5
+                or abs(self.odom.twist.twist.linear.x) >= 0.05
+                or self.vehicle.get_velocity().length() >= 0.05):
+            return
+        self.vehicle.apply_control(carla.VehicleControl(steer=0.0, throttle=0.0, brake=1.0))
 
     def reset_vehicle(self):
         import carla
-        if self.reset_pub.get_subscription_count() == 0:
-            raise RuntimeError('Steering reset relay unavailable; restart the updated baseline.launch.py')
+        if (self.gate_engaged or self.odom is None or time.monotonic()-self.odom_wall >= 0.5
+                or abs(self.odom.twist.twist.linear.x) >= 0.05):
+            raise RuntimeError('Vehicle must be stopped and disengaged before reset')
         if self.world is None:
             self.carla_client = carla.Client(self.config['carla_host'], self.config['carla_port'])
             self.carla_client.set_timeout(2.0)
@@ -250,8 +264,27 @@ class BaselineManager(Node):
         # The interface remains the sole CARLA tick/control owner.
         self.reset_ros = self.ros_time()
         self.steering = None
-        self.reset_pub.publish(Bool(data=True))
         self.trajectory = None
+
+    def freeze_completion_target(self):
+        # A terminal zero-velocity tail can extend beyond the actual stop point.
+        # Its first near-zero point is the stop; a cropped trajectory uses the
+        # accepted route goal instead of a temporary stop short of the goal.
+        pose = self.route.goal_pose
+        source = 'accepted_route_goal'
+        stop = None
+        for point in reversed(self.trajectory.points):
+            if abs(point.longitudinal_velocity_mps) > 0.01:
+                break
+            stop = point.pose
+        if stop is not None and math.hypot(
+                stop.position.x-pose.position.x, stop.position.y-pose.position.y) <= 2.0:
+            pose, source = stop, 'trajectory_terminal_stop'
+        self.completion_target = dict(
+            x=pose.position.x, y=pose.position.y, z=pose.position.z,
+            yaw=quaternion_to_yaw(pose.orientation), source=source)
+        self.get_logger().info(
+            f'Completion target fixed: {self.completion_target}; requested goal: {self.goal}')
 
     def trajectory_ready(self):
         if self.route is None or self.trajectory is None or len(self.trajectory.points) < 2:
@@ -270,16 +303,17 @@ class BaselineManager(Node):
         if nearest > 3.0 or not any(t.longitudinal_velocity_mps > 0.1 for t in self.trajectory.points):
             return False
         self.accepted_route_uuid = route_uuid
+        if self.completion_target is None:
+            self.freeze_completion_target()
         return True
 
     def finish(self, success, reason):
         if self.state in ('LOGGER_FINISH', 'CLEANUP_STOP', 'CLEANUP_CLEAR', 'DONE', 'WAIT_GOAL', 'IDLE'):
             return
         self.command_engage(False)
-        self.reset_pub.publish(Bool(data=False))
         self.result = dict(status='success' if success else 'failed', reason=reason,
                            completion_time_s=self.ros_time()-self.engage_ros if self.engage_ros is not None else None,
-                           finish_ros_time_s=self.ros_time())
+                           finish_ros_time_s=self.ros_time(), completion_target=self.completion_target)
         self.log_command('finish', **self.result)
         self.transition('LOGGER_FINISH')
 
@@ -327,7 +361,6 @@ class BaselineManager(Node):
         preparing = self.state in ('LOGGER_BEGIN', 'STOP', 'CLEAR', 'RESET', 'NEUTRAL', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD')
         if self.state in ('NEUTRAL', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD'):
             self.command_engage(False)
-            self.reset_pub.publish(Bool(data=True))
         if preparing and now-self.preparation_wall > self.config['preparation_timeout_s']:
             self.finish(False, f'preparation_timeout:{self.state}')
             return
@@ -384,16 +417,20 @@ class BaselineManager(Node):
             if stopped and self.steering_neutral():
                 self.get_logger().info(
                     f'Steering neutral: tire_angle={self.steering.steering_tire_angle:.6f} rad')
+                # Stop all reset control here. SETTLE observes feedback with the
+                # stock command path alone before routing/engaging.
                 self.transition('SETTLE')
             elif age > self.config['steering_reset_timeout_s']:
                 self.finish(False, 'steering_reset_timeout')
+            else:
+                self.neutral_control()
             return
         if self.state == 'SETTLE':
             self.command_engage(False)
             if not self.steering_neutral():
                 self.transition('NEUTRAL')
                 return
-            if age < self.config['settle_s'] or not stopped:
+            if age < max(0.5, self.config['settle_s']) or not stopped:
                 return
             if self.mode == 'scenario':
                 p = self.odom.pose.pose
@@ -443,7 +480,6 @@ class BaselineManager(Node):
                     return
                 self.get_logger().info(
                     f'Start steering neutral: tire_angle={self.steering.steering_tire_angle:.6f} rad')
-                self.reset_pub.publish(Bool(data=False))
                 self.transition('DRIVING')
             return
         if self.state == 'DRIVING':
@@ -466,9 +502,11 @@ class BaselineManager(Node):
                     and 0 <= self.ros_time()-self.goal_sample_ros < 0.5
                     and self.goal_sample_ros-self.goal_since >= thresholds['hold_s']):
                 p = self.odom.pose.pose
+                target = self.completion_target
                 self.get_logger().info(
-                    f'Goal held: position={math.hypot(p.position.x-self.goal["x"], p.position.y-self.goal["y"]):.6f} m, '
-                    f'yaw={math.degrees(abs(wrap_angle(quaternion_to_yaw(p.orientation)-self.goal["yaw"]))):.6f} deg, '
+                    f'Goal held: target={target}, '
+                    f'position={math.hypot(p.position.x-target["x"], p.position.y-target["y"]):.6f} m, '
+                    f'yaw={math.degrees(abs(wrap_angle(quaternion_to_yaw(p.orientation)-target["yaw"]))):.6f} deg, '
                     f'speed={abs(self.odom.twist.twist.linear.x):.6f} m/s, '
                     f'hold={self.goal_sample_ros-self.goal_since:.3f} s')
                 self.finish(True, 'goal_reached')

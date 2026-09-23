@@ -43,12 +43,6 @@ def launch_setup(context):
     scenario = load_scenario(LaunchConfiguration("scenarios_file").perform(context),
                              LaunchConfiguration("scenario").perform(context))
     return [
-        Node(
-            package='project_support', executable='steering_reset_relay',
-            name='steering_reset_relay', output='screen',
-            parameters=[{'use_sim_time': use_sim_time}],
-        ),
-
         # --------------------------------------------------
         # CARLA spectator chase camera
         # --------------------------------------------------
@@ -87,7 +81,6 @@ def launch_setup(context):
                 'port': LaunchConfiguration('carla_port'),
                 'use_light_weight_sensor_mapping': 'True',
                 'use_e2e_planning': 'True',
-                'input_control_cmd': '/experiment/control_cmd',
 
             }.items(),
         ),

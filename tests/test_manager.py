@@ -33,6 +33,7 @@ def manager_without_transport():
         manager.trajectory.points.append(point)
     manager.get_logger = lambda: SimpleNamespace(error=lambda message: None, info=lambda message: None)
     manager.pending_goal = None
+    manager.completion_target = None
     return manager
 
 
@@ -71,3 +72,35 @@ def test_invalid_rviz_frame_quaternion_and_nan_do_not_replace_goal():
     msg.pose = pose_message(manager.goal)
     manager.on_goal(msg)
     assert manager.pending_goal == manager.goal
+
+
+def test_completion_uses_terminal_stop_and_is_frozen_for_the_run():
+    manager = manager_without_transport()
+    requested = dict(manager.goal)
+    # The accepted goal and planner yaw may differ from the requested pose.
+    manager.route.goal_pose = pose_message(dict(x=30.5, y=0., z=0., yaw=0.1))
+    for x in (30.4, 30.5, 31.):
+        point = TrajectoryPoint()
+        point.pose = pose_message(dict(x=x, y=0., z=0., yaw=0.08))
+        point.longitudinal_velocity_mps = 0.005
+        manager.trajectory.points.append(point)
+    assert manager.trajectory_ready()
+    target = dict(manager.completion_target)
+    assert target['source'] == 'trajectory_terminal_stop'
+    assert target['x'] == 30.4
+    assert target['yaw'] == pytest.approx(0.08)
+    manager.trajectory.points[-3].pose.position.x = 31.5
+    assert manager.trajectory_ready()
+    assert manager.completion_target == target
+    assert manager.goal == requested
+
+
+def test_cropped_trajectory_uses_accepted_route_goal_not_a_temporary_stop():
+    manager = manager_without_transport()
+    manager.route.goal_pose = pose_message(dict(x=30.5, y=0., z=0., yaw=0.1))
+    point = TrajectoryPoint()
+    point.pose = pose_message(dict(x=2., y=0., z=0., yaw=0.))
+    manager.trajectory.points.append(point)
+    assert manager.trajectory_ready()
+    assert manager.completion_target == dict(
+        x=30.5, y=0., z=0., yaw=pytest.approx(0.1), source='accepted_route_goal')

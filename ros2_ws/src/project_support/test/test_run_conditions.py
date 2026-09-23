@@ -2,16 +2,14 @@
 import math
 import time
 from unittest.mock import Mock, patch
+from types import SimpleNamespace
 
 import pytest
-from autoware_control_msgs.msg import Control
 from autoware_planning_msgs.msg import LaneletRoute
 from autoware_vehicle_msgs.msg import SteeringReport
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Bool
 
 from project_support.baseline_manager import BaselineManager, pose_message
-from project_support.steering_reset_relay import SteeringResetRelay
 
 
 def manager():
@@ -19,8 +17,10 @@ def manager():
     node.config = dict(goal_position_tolerance_m=0.30, goal_yaw_tolerance_deg=3.0,
                        goal_speed_tolerance_mps=0.10, goal_hold_s=1.0,
                        steering_reset_tolerance_rad=0.03, steering_reset_timeout_s=5.0,
-                       preparation_timeout_s=90.0, run_timeout_s=120.0)
+                       preparation_timeout_s=90.0, run_timeout_s=120.0, settle_s=0.0,
+                       runs=2, controller_name='stock', scenario='curve_01')
     node.goal = dict(x=0., y=0., z=0., yaw=math.pi-0.01)
+    node.completion_target = dict(node.goal, source='trajectory_terminal_stop')
     node.state = 'DRIVING'
     node.state_wall = node.preparation_wall = time.monotonic()
     node.goal_since = node.goal_sample_ros = None
@@ -31,7 +31,8 @@ def manager():
     node.accepted_route_uuid = bytes(node.route.uuid.uuid)
     node.finish = Mock()
     node.command_engage = Mock()
-    node.reset_pub = Mock()
+    node.vehicle = Mock()
+    node.vehicle.get_velocity.return_value.length.return_value = 0.0
     node.get_logger = Mock(return_value=Mock())
     node.transition = Mock()
     sample(node, 10.0)
@@ -93,6 +94,7 @@ def test_neutral_requires_post_reset_feedback_and_times_out():
     node.state = 'NEUTRAL'
     node.steering = SteeringReport()
     node.steering_wall = time.monotonic()
+    node.ros_time = lambda: 11.0
     node.steering.stamp.sec = 10
     node.step()
     node.transition.assert_not_called()  # Neutral feedback from before reset.
@@ -111,31 +113,57 @@ def test_neutral_requires_post_reset_feedback_and_times_out():
     node.finish.assert_called_once_with(False, 'steering_reset_timeout')
 
 
-def test_relay_is_neutral_only_while_stopped_disengaged_and_leased():
-    node = object.__new__(SteeringResetRelay)
-    node.pub = Mock()
-    node.get_clock = Mock()
-    command = Control()
-    node.get_clock.return_value.now.return_value.to_msg.return_value = command.stamp
-    node.engaged = False
-    node.speed = 0.0
-    with patch('project_support.steering_reset_relay.time.monotonic', return_value=10.0):
-        node.odom_wall = 10.0
-        node.on_reset(Bool(data=True))
-        node.on_control(command)
-        neutral = node.pub.publish.call_args.args[0]
-        assert neutral.lateral.steering_tire_angle == 0.0
-        assert neutral.longitudinal.velocity == 0.0
-        assert neutral.longitudinal.acceleration < 0.0
-        for field, value in (('engaged', True), ('speed', 0.2), ('reset_wall', 9.0)):
-            old = getattr(node, field)
-            setattr(node, field, value)
-            node.on_control(command)
-            assert node.pub.publish.call_args.args[0] is command
-            setattr(node, field, old)
-        node.on_reset(Bool(data=False))
-        node.on_control(command)
-        assert node.pub.publish.call_args.args[0] is command
+def test_neutral_control_only_while_preparing_stopped_and_disengaged():
+    node = manager()
+    node.state = 'NEUTRAL'
+    node.odom.twist.twist.linear.x = 0.0
+    node.neutral_control()
+    control = node.vehicle.apply_control.call_args.args[0]
+    assert control.steer == control.throttle == 0.0
+    assert control.brake > 0.0
+    node.vehicle.apply_control.reset_mock()
+    for field, value in (('state', 'DRIVING'), ('state', 'SETTLE'),
+                         ('state', 'LOGGER_RECORD'), ('gate_engaged', True), ('odom_wall', 0.)):
+        old = getattr(node, field)
+        setattr(node, field, value)
+        node.neutral_control()
+        node.vehicle.apply_control.assert_not_called()
+        setattr(node, field, old)
+    node.vehicle.get_velocity.return_value.length.return_value = 0.2
+    node.neutral_control()
+    node.vehicle.apply_control.assert_not_called()
+
+
+def test_reset_control_stops_and_neutral_is_observed_for_half_a_second():
+    node = manager()
+    node.state = 'SETTLE'
+    node.mode = 'rviz'
+    node.steering = SteeringReport(steering_tire_angle=0.01)
+    node.steering.stamp.sec = 11
+    node.ros_time = lambda: 11.
+    with patch('project_support.baseline_manager.time.monotonic', return_value=100.):
+        node.state_wall = 99.6
+        node.preparation_wall = node.odom_wall = node.steering_wall = 100.
+        node.odom.twist.twist.linear.x = 0.0
+        node.step()
+        node.transition.assert_not_called()
+        node.state_wall = 99.4
+        node.step()
+        node.transition.assert_called_once_with('ROUTE')
+    node.vehicle.apply_control.assert_not_called()
+
+
+def test_completion_target_does_not_replace_requested_goal():
+    node = manager()
+    requested = dict(node.goal)
+    node.completion_target = dict(x=1., y=0., z=0., yaw=node.goal['yaw']+0.15,
+                                  source='trajectory_terminal_stop')
+    for stamp in (10.1, 10.3, 10.5, 10.7, 10.9, 11.1, 11.3):
+        sample(node, stamp, position=1., yaw_error=0.15, speed=0.)
+    node.step()
+    node.finish.assert_called_once_with(True, 'goal_reached')
+    assert node.goal == requested
+    assert 'trajectory_terminal_stop' in node.get_logger().info.call_args.args[0]
 
 
 @pytest.mark.parametrize('mode', ['scenario', 'rviz'])
@@ -147,13 +175,63 @@ def test_each_run_resets_motion_and_requires_new_steering_feedback(mode):
     node.world = Mock()
     node.world.get_map.return_value.name = 'Town05'
     node.world.get_actors.return_value.filter.return_value = [vehicle]
-    node.reset_pub.get_subscription_count.return_value = 1
+    node.odom.twist.twist.linear.x = 0.0
     for _ in range(2):
         node.steering = SteeringReport(steering_tire_angle=0.2)
         node.reset_vehicle()
         assert node.steering is None
         assert not node.steering_neutral()
-        assert node.reset_pub.publish.call_args.args[0].data
     assert vehicle.set_target_velocity.call_count == 2
     assert vehicle.set_target_angular_velocity.call_count == 2
     assert vehicle.set_transform.call_count == (2 if mode == 'scenario' else 0)
+    node.world.tick.assert_not_called()
+
+
+@pytest.mark.parametrize('success', [True, False])
+def test_success_and_timeout_cleanup_both_start_the_second_run(success):
+    node = manager()
+    node.mode = 'scenario'
+    node.scenario = dict(start_pose=node.goal)
+    node.completed = node.failures = 0
+    node.done = False
+    node.last_csv = None
+    node.log_command = Mock()
+    node.save_cleanup = Mock()
+    node.transition = BaselineManager.transition.__get__(node)
+    node.finish = BaselineManager.finish.__get__(node)
+    node.reset_vehicle = Mock()
+    reason = 'goal_reached' if success else 'driving_timeout'
+    node.finish(success, reason)
+    assert node.result['status'] == ('success' if success else 'failed')
+    node.logger_ack = dict(command='finish', csv=None)
+    node.step()
+    assert node.state == 'CLEANUP_STOP'
+    node.stopped_since = time.monotonic()-3.
+    node.odom.twist.twist.linear.x = 0.0
+    node.step()
+    assert node.state == 'CLEANUP_CLEAR'
+    node.future = Mock()
+    node.future_wall = time.monotonic()
+    node.future.done.return_value = True
+    node.future.result.return_value.status = SimpleNamespace(success=True)
+    node.step()
+    assert node.state == 'IDLE' and node.completed == 1 and not node.done
+    assert node.failures == int(not success)
+    node.step()
+    assert node.state == 'LOGGER_BEGIN'
+    assert node.completion_target is None
+    node.logger_ack = dict(command='begin')
+    node.step()
+    assert node.state == 'STOP'
+    node.stopped_since = time.monotonic()-3.
+    node.step()
+    assert node.state == 'CLEAR'
+    node.future = Mock()
+    node.future_wall = time.monotonic()
+    node.future.done.return_value = True
+    node.future.result.return_value.status = SimpleNamespace(success=True)
+    node.step()
+    assert node.state == 'RESET'
+    node.step()
+    node.reset_vehicle.assert_called_once()
+    assert node.state == 'NEUTRAL'
