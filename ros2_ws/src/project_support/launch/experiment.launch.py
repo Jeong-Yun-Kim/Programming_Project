@@ -18,7 +18,10 @@ def generate_launch_description():
         results_dir=os.path.expanduser('~/Programming_Project/results'),
         goal_topic='/planning/mission_planning/goal', runs='1',
         carla_host='localhost', carla_port='2000', settle_s='3.0',
-        preparation_timeout_s='90.0', run_timeout_s='120.0', shutdown_on_complete='false')
+        preparation_timeout_s='90.0', run_timeout_s='120.0', shutdown_on_complete='false',
+        steering_reset_tolerance_rad='0.03', steering_reset_timeout_s='5.0',
+        goal_position_tolerance_m='0.30', goal_yaw_tolerance_deg='3.0',
+        goal_speed_tolerance_mps='0.10', goal_hold_s='1.0')
     args = [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
     value = lambda name, kind: ParameterValue(LaunchConfiguration(name), value_type=kind)
     common = dict(use_sim_time=value('use_sim_time', bool), carla_host=value('carla_host', str),
@@ -32,6 +35,12 @@ def generate_launch_description():
                        runs=value('runs', int), settle_s=value('settle_s', float),
                        preparation_timeout_s=value('preparation_timeout_s', float),
                        run_timeout_s=value('run_timeout_s', float),
+                       steering_reset_tolerance_rad=value('steering_reset_tolerance_rad', float),
+                       steering_reset_timeout_s=value('steering_reset_timeout_s', float),
+                       goal_position_tolerance_m=value('goal_position_tolerance_m', float),
+                       goal_yaw_tolerance_deg=value('goal_yaw_tolerance_deg', float),
+                       goal_speed_tolerance_mps=value('goal_speed_tolerance_mps', float),
+                       goal_hold_s=value('goal_hold_s', float),
                        exit_when_done=value('shutdown_on_complete', bool))])
     # Also shut down on an unexpected manager/logger crash; never leave an
     # experiment running without its lifecycle owner or data recorder.

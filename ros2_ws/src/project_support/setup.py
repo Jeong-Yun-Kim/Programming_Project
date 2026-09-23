@@ -43,6 +43,7 @@ setup(
 
     entry_points={
         'console_scripts': [
+            'steering_reset_relay = project_support.steering_reset_relay:main',
             'dummy_planning_inputs = project_support.dummy_planning_inputs:main',
             'operation_mode_publisher = project_support.operation_mode_publisher:main',
             'baseline_manager = project_support.baseline_manager:main',

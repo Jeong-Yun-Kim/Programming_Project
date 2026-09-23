@@ -43,6 +43,11 @@ def launch_setup(context):
     scenario = load_scenario(LaunchConfiguration("scenarios_file").perform(context),
                              LaunchConfiguration("scenario").perform(context))
     return [
+        Node(
+            package='project_support', executable='steering_reset_relay',
+            name='steering_reset_relay', output='screen',
+            parameters=[{'use_sim_time': use_sim_time}],
+        ),
 
         # --------------------------------------------------
         # CARLA spectator chase camera
@@ -82,6 +87,7 @@ def launch_setup(context):
                 'port': LaunchConfiguration('carla_port'),
                 'use_light_weight_sensor_mapping': 'True',
                 'use_e2e_planning': 'True',
+                'input_control_cmd': '/experiment/control_cmd',
 
             }.items(),
         ),
@@ -158,6 +164,9 @@ def generate_launch_description():
         goal_topic='/planning/mission_planning/goal', runs='1',
         carla_host='localhost', carla_port='2000', settle_s='3.0',
         preparation_timeout_s='90.0', run_timeout_s='120.0', shutdown_on_complete='false',
+        steering_reset_tolerance_rad='0.03', steering_reset_timeout_s='5.0',
+        goal_position_tolerance_m='0.30', goal_yaw_tolerance_deg='3.0',
+        goal_speed_tolerance_mps='0.10', goal_hold_s='1.0',
         start_experiment='true', rviz='true')
     return LaunchDescription(
         [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]

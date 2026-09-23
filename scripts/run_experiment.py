@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -27,7 +28,14 @@ def main():
     parser.add_argument('--timeout', type=float, default=None, help='Per-run simulated driving seconds')
     parser.add_argument('--preparation-timeout', type=float, default=90.0)
     parser.add_argument('--settle', type=float, default=3.0)
+    limits = dict(steering_reset_tolerance_rad=0.03, steering_reset_timeout_s=5.0,
+                  goal_position_tolerance_m=0.30, goal_yaw_tolerance_deg=3.0,
+                  goal_speed_tolerance_mps=0.10, goal_hold_s=1.0)
+    for key, default in limits.items():
+        parser.add_argument('--' + key.replace('_', '-'), type=float, default=default)
     args = parser.parse_args()
+    if any(not math.isfinite(getattr(args, key)) or getattr(args, key) <= 0 for key in limits):
+        parser.error('steering reset and goal thresholds/timeouts must be finite and positive')
     if args.runs < 1 or args.settle < 0 or args.preparation_timeout <= 0 or (args.timeout is not None and args.timeout <= 0):
         parser.error('runs/timeouts must be positive; settle must be nonnegative')
     if args.controller != 'stock' and not args.reuse_session:
@@ -44,6 +52,7 @@ def main():
                f'results_dir:={args.results_dir.expanduser().resolve()}', f'run_timeout_s:={timeout}',
                f'preparation_timeout_s:={args.preparation_timeout}', f'settle_s:={args.settle}',
                'shutdown_on_complete:=true']
+    command.extend(f'{key}:={getattr(args, key)}' for key in limits)
     if not args.reuse_session:
         command.append(f'rviz:={str(args.rviz).lower()}')
     log_path = directory / f'session_{datetime.now():%Y%m%d_%H%M%S_%f}.log'
