@@ -1,3 +1,4 @@
+import threading
 import time
 
 import carla
@@ -28,10 +29,17 @@ class CarlaSpectatorFollower(Node):
         self.client = None
         self.world = None
         self.ego = None
+        self.spectator = None
+        self.tick_callback_id = None
+        self.last_frame = None
+        self.connection_failed = False
+        self.camera_lock = threading.Lock()
 
         self.last_log_time = 0.0
 
-        self.timer = self.create_timer(0.05, self.update_camera)
+        # This timer only discovers/reconnects actors. A separate 20 Hz camera
+        # timer drifts against CARLA's 20 Hz ticks, repeating then skipping poses.
+        self.timer = self.create_timer(0.5, self.update_connection)
 
         self.get_logger().info(
             'CARLA spectator follower started '
@@ -44,6 +52,10 @@ class CarlaSpectatorFollower(Node):
             self.client.set_timeout(1.0)
 
             self.world = self.client.get_world()
+            self.spectator = self.world.get_spectator()
+            world = self.world
+            self.tick_callback_id = world.on_tick(
+                lambda snapshot: self.update_camera(snapshot, world))
 
             self.get_logger().info(
                 f'Connected to CARLA at {self.host}:{self.port}'
@@ -52,9 +64,20 @@ class CarlaSpectatorFollower(Node):
             return True
 
         except Exception:
-            self.client = None
-            self.world = None
+            self.disconnect()
             return False
+
+    def disconnect(self):
+        with self.camera_lock:
+            world, callback_id = self.world, self.tick_callback_id
+            self.world = self.ego = self.spectator = self.client = None
+            self.tick_callback_id = self.last_frame = None
+            self.connection_failed = False
+        if world is not None and callback_id is not None:
+            try:
+                world.remove_on_tick(callback_id)
+            except RuntimeError:
+                pass
 
     def find_ego(self):
         if self.world is None:
@@ -71,20 +94,24 @@ class CarlaSpectatorFollower(Node):
                     return vehicle
 
         except RuntimeError:
-            self.world = None
+            self.connection_failed = True
 
         return None
 
-    def update_camera(self):
+    def update_connection(self):
+        if self.connection_failed:
+            self.disconnect()
         if self.world is None:
             if not self.connect():
                 return
 
-        if self.ego is None or not self.ego.is_alive:
-            self.ego = self.find_ego()
+        ego = self.ego
+        if ego is None or not ego.is_alive:
+            ego = self.find_ego()
+            self.ego = ego
 
-            if self.ego is None:
-                now = time.time()
+            if ego is None:
+                now = time.monotonic()
 
                 if now - self.last_log_time > 2.0:
                     self.get_logger().info(
@@ -95,11 +122,23 @@ class CarlaSpectatorFollower(Node):
                 return
 
             self.get_logger().info(
-                f'Found ego vehicle: {self.ego.type_id}'
+                f'Found ego vehicle: {ego.type_id}'
             )
 
-        try:
-            tf = self.ego.get_transform()
+    def update_camera(self, snapshot, world):
+        # Runs on CARLA's callback thread. Read the pose from this exact frame
+        # and send the camera transform before the next simulation tick. Never
+        # advance the world here: the interface remains its only tick owner.
+        with self.camera_lock:
+            if (world is not self.world or self.ego is None or self.spectator is None
+                    or snapshot.frame == self.last_frame or self.connection_failed):
+                return
+            actor = snapshot.find(self.ego.id)
+            if actor is None:
+                self.ego = None
+                return
+            self.last_frame = snapshot.frame
+            tf = actor.get_transform()
             forward = tf.get_forward_vector()
 
             camera_location = carla.Location(
@@ -119,13 +158,15 @@ class CarlaSpectatorFollower(Node):
                 camera_rotation,
             )
 
-            self.world.get_spectator().set_transform(
-                camera_transform
-            )
+            try:
+                self.spectator.set_transform(camera_transform)
+            except RuntimeError:
+                self.connection_failed = True
 
-        except RuntimeError:
-            self.ego = None
-            self.world = None
+    def destroy_node(self):
+        self.timer.cancel()
+        self.disconnect()
+        return super().destroy_node()
 
 
 def main(args=None):

@@ -158,8 +158,9 @@ def generate_launch_description():
         carla_host='localhost', carla_port='2000', settle_s='3.0',
         preparation_timeout_s='90.0', run_timeout_s='120.0', shutdown_on_complete='false',
         steering_reset_tolerance_rad='0.03', steering_reset_timeout_s='5.0',
-        goal_position_tolerance_m='0.30', goal_yaw_tolerance_deg='3.0',
-        goal_speed_tolerance_mps='0.10', goal_hold_s='1.0',
+        # -1 leaves completion tolerances to the manager's scenario defaults.
+        goal_position_tolerance_m='-1.0', goal_yaw_tolerance_deg='-1.0',
+        goal_speed_tolerance_mps='-1.0', goal_hold_s='1.0',
         start_experiment='true', rviz='true')
     return LaunchDescription(
         [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]

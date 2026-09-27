@@ -99,6 +99,18 @@ clear/set 응답이 오지 않아 요청이 계속 실행될 가능성이 있거
 
 stock controller 내부 history/integrator를 외부에서 지우는 service는 이 구성에서 사용하지 않는다. 정지·새 route·안정화를 통해 같은 세션에서 반복하는 실험이며 완전한 프로세스 재시작과 비트 단위 동일 상태를 보장하지는 않는다. 모든 controller 비교에서 같은 reset/안정화 조건을 사용한다.
 
+### CARLA 추적 화면과 주기 계측
+
+추적 카메라는 `world.on_tick()`의 actor snapshot으로 갱신한다. CARLA와 독립적인 20 Hz wall timer로 카메라를 옮기면 두 주기의 위상 차이로 같은 위치를 반복한 뒤 두 프레임을 건너뛰는 현상이 생긴다. actor/spectator는 연결할 때 찾아 캐시하며, 카메라 노드는 simulation tick을 만들지 않는다.
+
+화면 끊김과 차량 속도를 함께 계측하려면 runner 실행 전 별도 터미널에서 아래를 시작한다. 기존 파일을 덮어쓰지 않으므로 실행마다 다른 경로를 사용한다.
+
+```bash
+python3 tests/runtime_spectator.py results/camera_timing.csv --seconds 150
+```
+
+CARLA frame, simulation/wall time, 차량 위치·속도·가속도·actuation, spectator 위치를 기록한다. spawn 낙하와 reset teleport를 제외하고 연속 frame의 차량/카메라 XY 이동량을 비교한다. 실제 주행 속도와 소요 시간은 run CSV/JSON으로 확인한다.
+
 ## 결과와 분석
 
 ```text

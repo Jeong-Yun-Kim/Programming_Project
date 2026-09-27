@@ -51,22 +51,33 @@ class BaselineManager(Node):
                         carla_host='localhost', carla_port=2000, settle_s=3.0,
                         preparation_timeout_s=90.0, run_timeout_s=120.0,
                         steering_reset_tolerance_rad=0.03, steering_reset_timeout_s=5.0,
-                        goal_position_tolerance_m=0.30, goal_yaw_tolerance_deg=3.0,
-                        goal_speed_tolerance_mps=0.10, goal_hold_s=1.0,
+                        goal_position_tolerance_m=-1.0, goal_yaw_tolerance_deg=-1.0,
+                        goal_speed_tolerance_mps=-1.0, goal_hold_s=1.0,
                         exit_when_done=False, goal_topic='/planning/mission_planning/goal')
         for key, value in defaults.items():
             self.declare_parameter(key, value)
         self.config = {key: self.get_parameter(key).value for key in defaults}
-        for key in ('steering_reset_tolerance_rad', 'steering_reset_timeout_s',
-                    'goal_position_tolerance_m', 'goal_yaw_tolerance_deg',
-                    'goal_speed_tolerance_mps', 'goal_hold_s'):
-            if not math.isfinite(self.config[key]) or self.config[key] <= 0:
-                raise ValueError(f'{key} must be finite and positive')
         self.mode = self.config['goal_mode']
         if self.mode not in ('scenario', 'rviz') or self.config['runs'] < 1:
             raise ValueError('goal_mode must be scenario/rviz and runs must be positive')
         safe_name(self.config['controller_name'])
         self.scenario = load_scenario(self.config['scenarios_file'], self.config['scenario'])
+        # Unspecified road tolerances come from YAML; explicit overrides win.
+        goal_defaults = dict(goal_position_tolerance_m=0.30, goal_yaw_tolerance_deg=3.0,
+                             goal_speed_tolerance_mps=0.10)
+        if self.mode == 'scenario':
+            goal_defaults = dict(
+                goal_position_tolerance_m=self.scenario['goal_position_tolerance_m'],
+                goal_yaw_tolerance_deg=math.degrees(self.scenario['goal_yaw_tolerance_rad']),
+                goal_speed_tolerance_mps=self.scenario['stopped_speed_mps'])
+        for key, value in goal_defaults.items():
+            if self.config[key] == -1.0:
+                self.config[key] = value
+        for key in ('steering_reset_tolerance_rad', 'steering_reset_timeout_s',
+                    'goal_position_tolerance_m', 'goal_yaw_tolerance_deg',
+                    'goal_speed_tolerance_mps', 'goal_hold_s'):
+            if not math.isfinite(self.config[key]) or self.config[key] <= 0:
+                raise ValueError(f'{key} must be finite and positive')
         self.goal = self.scenario['goal_pose']
         self.pending_goal = None
         self.odom = self.trajectory = self.route = None
