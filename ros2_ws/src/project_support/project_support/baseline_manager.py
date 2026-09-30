@@ -315,6 +315,10 @@ class BaselineManager(Node):
             self.carla_client = carla.Client(self.config['carla_host'], self.config['carla_port'])
             self.carla_client.set_timeout(2.0)
             self.world = self.carla_client.get_world()
+            # A new CARLA client has an empty actor cache until its first
+            # snapshot. Wait for the existing interface's tick; never tick here.
+            if self.world.get_snapshot().frame == 0:
+                self.world.wait_for_tick(1.0)
         map_name = self.world.get_map().name.rsplit('/', 1)[-1]
         if map_name not in ('Town05', 'Town05_Opt'):
             raise RuntimeError(f'Expected Town05, got {map_name}')

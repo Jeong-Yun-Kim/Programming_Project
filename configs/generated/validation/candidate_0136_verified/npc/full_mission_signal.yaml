@@ -1,0 +1,120 @@
+status: TRAFFIC_SIGNAL_VERIFIED
+reason: Parking Approach stopped; all signal checks passed
+parking_approach_reached: true
+restoration_errors: []
+mapping:
+  schema_version: 1
+  source_map: /home/kjy/autoware_data/maps/Town05/lanelet2_map.osm
+  source_map_sha256: 45cdcfd7eca052969e84c645becdfcbda5b0d9f63002da49d6f22b553fab6ad0
+  original_traffic_light_regulatory_count: 0
+  map_path: /home/kjy/Programming_Project/configs/generated/traffic_signals/Town05/lanelet2_map.osm
+  map_sha256: dbaf2da52ed136173ec3fe8662ebcaa08b43c1dbebab68aee935592223f1cd34
+  source_opendrive_sha256: 7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851
+  route_lanelet_ids:
+  - 21623
+  - 24426
+  - 21960
+  - 32908
+  - 22329
+  - 30336
+  - 22666
+  signals:
+  - opendrive_id: '2413'
+    survey_actor_id: 126
+    actor_id_scope: historical survey only; rediscover by OpenDRIVE ID at runtime
+    carla_actor_pose:
+      x: -112.966469
+      y: 128.849045
+      z: -5.0e-06
+      yaw: -1.5707961936368422
+    carla_stop_pose:
+      x: -150.307159
+      y: 135.504333
+      z: 0.05545
+      yaw: -0.007723964549110863
+      road_id: 45
+      section_id: 0
+      lane_id: -2
+      s: 62.135621
+      lane_width_m: 3.5
+      junction_id: null
+    candidate_distance_m: 95.033
+    origin: added_to_validation_copy_from_live_stop_pose_and_original_lane_bounds
+    lanelet_id: 21960
+    center_error_m: 4.1319137642335775e-06
+    heading_error_rad: 1.2323204747310967e-05
+    regulatory_id: 35808
+    publish_id: 35808
+    stop_line_id: 35804
+    stop_line:
+    - x: -150.29364211475072
+      y: 137.25429137411894
+      z: 0.0554504394531
+    - x: -150.32067582142042
+      y: 133.75438288946208
+      z: 0.0554504394531
+    stop_line_error_m: 0.0
+  - opendrive_id: '2395'
+    survey_actor_id: 95
+    actor_id_scope: historical survey only; rediscover by OpenDRIVE ID at runtime
+    carla_actor_pose:
+      x: -61.149998
+      y: 78.099998
+      z: 0.0
+      yaw: -3.141591322009248
+    carla_stop_pose:
+      x: -56.34618
+      y: 109.204987
+      z: 0.05545
+      yaw: -1.2993528337402431
+      road_id: 46
+      section_id: 0
+      lane_id: -2
+      s: 71.299066
+      lane_width_m: 3.5
+      junction_id: null
+    candidate_distance_m: 200.851
+    origin: added_to_validation_copy_from_live_stop_pose_and_original_lane_bounds
+    lanelet_id: 22329
+    center_error_m: 0.002252941579887743
+    heading_error_rad: 0.004949308396610341
+    regulatory_id: 35815
+    publish_id: 35815
+    stop_line_id: 35811
+    stop_line:
+    - x: -54.66253300540066
+      y: 109.67356753545431
+      z: 0.0554504394531
+    - x: -58.034167947417025
+      y: 108.73519832174483
+      z: 0.0554504394531
+    stop_line_error_m: 0.0
+  mapping_status: OFFLINE_GEOMETRY_VERIFIED_LIVE_PENDING
+  visual_geometry_note: Lamp line is an explicit actor-origin/XODR-width proxy, not
+    measured lamp-face geometry.
+result_directory: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/20260930T172339_259696Z
+timing_basis: ROS simulation seconds; watchdog uses monotonic wall time
+stop_distance_basis: frontmost CARLA bounding-box vertex projected onto candidate
+  route
+runtime_actor_ids:
+  '2413': 126
+  '2395': 95
+terminal_error_m: 0.7292973318553561
+terminal_speed_mps: 0.03559141611595299
+red_detection_time: 356.40000531000004
+stop_time: 400.55000596800005
+stop_speed_mps: 0.01992279664550404
+stop_line_remaining_m: 1.9719208573127958
+stable_stop_s: 2.000000029999967
+green_transition_time: 402.550005998
+restart_time: 403.850006017
+restart_latency_s: 1.300000018999981
+planned_stop_verified: true
+stop_constraint_removed: true
+carla_red_to_autoware_red: true
+carla_green_to_autoware_green: true
+red_overshoot: false
+stop_line_crossing_green: true
+signal_2395_green_pass: true
+minimum_red_stop_line_distance_m: 1.9694343378980363
+route_uuid: f94f3a12afafc27ddfc5d6b844ebe384

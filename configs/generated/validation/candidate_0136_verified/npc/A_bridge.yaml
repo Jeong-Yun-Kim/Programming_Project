@@ -1,0 +1,51 @@
+stage: bridge
+status: SUCCESS
+GROUND_TRUTH_BRIDGE: SUCCESS
+LEAD_SLOWDOWN: NOT_RUN
+LEAD_STOP: NOT_RUN
+EGO_RESUME: NOT_RUN
+COLLISIONS: 0
+collisions: []
+events:
+- event: SCENE_READY
+  sim_time: 328.550004895
+  lead_actor: 173
+- event: BRIDGE_VERIFIED
+  sim_time: 329.850004915
+  samples: 10
+  publishers: 1
+npc_actors:
+- id: 173
+  role: npc_validation_lead
+  model: vehicle.lincoln.mkz_2020
+  spawn_pose:
+    x: -184.59547399974235
+    y: 88.35257608635054
+    z: 0.05545
+    yaw: 1.5710716976516108
+BACKGROUND_NPC_COUNT: 0
+evidence_directory: /home/kjy/Programming_Project/results/npc/20260930T165206_355880Z
+reference_path_source: /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/validation.yaml
+lead_spawn_distance_m: 24.0
+lead_target_speed_mps: 1.8
+following_distance_basis: actual CARLA front/rear bbox vertices projected onto reference
+  path
+lead_actual_spawn_pose:
+  x: -184.59524536132812
+  y: 88.35260772705078
+  z: 0.00887580867856741
+  yaw: 1.5710716976516108
+bridge_evidence:
+  stamp_age_s: 0.05000000100000079
+  actor_pose_error_m: 0.0
+  uuid: 97b2f952231a5845aa58ce0949eddc1d
+  frame_id: map
+  dimensions:
+  - 4.89238166809082
+  - 1.8367133140563965
+  - 1.490277647972107
+  body_velocity:
+  - 0.0
+  - 0.0
+  - 0.0
+  subscribers: 7

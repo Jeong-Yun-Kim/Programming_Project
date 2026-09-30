@@ -43,6 +43,7 @@ setup(
 
     entry_points={
         'console_scripts': [
+            'carla_ground_truth_objects = project_support.carla_ground_truth_objects:main',
             'carla_traffic_light_bridge = project_support.carla_traffic_light_bridge:main',
             'carla_traffic_light_test_controller = project_support.carla_traffic_light_test_controller:main',
             'dummy_planning_inputs = project_support.dummy_planning_inputs:main',

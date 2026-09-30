@@ -1,0 +1,37 @@
+schema_version: 1
+final_report: npc_validation.yaml
+stages:
+- file: A_bridge.yaml
+  stage: bridge
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T165206_355880Z
+- file: B_slowdown.yaml
+  stage: slow
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T170248_727346Z
+- file: C_stop_resume.yaml
+  stage: stop
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T170555_039928Z
+- file: D_background.yaml
+  stage: background
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T171339_264976Z
+- file: E_first_mission.yaml
+  stage: mission
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T171546_020734Z
+- file: npc_validation.yaml
+  stage: E_repeat_from_PARKED
+  status: SUCCESS
+  result_directory: /home/kjy/Programming_Project/results/npc/20260930T172336_660147Z
+runtime:
+  physics_step_s: 0.05
+  wall_step_s: 0.1
+  objects_rate_sim_hz: 10
+  dummy_publish_objects: false
+  ego_controller: unchanged Stock MPC/PID
+historical_diagnostics_note: A-D and E_first_mission retain their original nearby-window
+  velocity summaries. The final repeat uses nearest trajectory velocity and verifies
+  a shared forward road location changing from zero to positive velocity.
+tests: 133 passed

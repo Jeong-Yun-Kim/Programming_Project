@@ -183,6 +183,13 @@ class TestController(Node):
             return
         if self.route is None or self.odom is None or self.trajectory is None:
             return
+        # A repeated mission retains the previous valid route on this transient
+        # topic. Arm only a route created after this run's signal READY; the
+        # experiment manager still owns reset/route/engage. Once armed, the
+        # existing UUID check below forbids resetting the route at GREEN.
+        if (self.route_uuid is None
+                and stamp_seconds(self.route.header.stamp) < self.sequence.events['red_detection_time']):
+            return
         if not self.fresh('odom') or not self.fresh('trajectory', 2):
             raise RuntimeError('Odometry/trajectory stream stale')
         route_uuid = bytes(self.route.uuid.uuid).hex()

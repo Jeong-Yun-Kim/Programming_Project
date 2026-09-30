@@ -1,0 +1,400 @@
+recorded_at_utc: '2026-09-30T15:46:52.770934+00:00'
+base_commit: b675b7f17cfab5ab83c52cb4f99cb0153a4e5359
+REALISTIC_PARKING_SCENE: SUCCESS
+TARGET_CHANGED: 'YES'
+TARGET_SLOT_POSE: &id001
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: -3.135702273890756
+LEFT_PARKED_POSE: &id002
+  x: -87.91209411621094
+  y: 56.15425109863281
+  z: 0.17372237145900726
+  yaw: -3.1357009423102107
+RIGHT_PARKED_POSE: &id003
+  x: -87.94508361816406
+  y: 61.754154205322266
+  z: 0.17364409565925598
+  yaw: -3.1357009423102107
+LEFT_MODEL: vehicle.lincoln.mkz_2020
+RIGHT_MODEL: vehicle.lincoln.mkz_2020
+CENTER_SPACING:
+  left_m: 2.8
+  right_m: 2.8
+BODY_CLEARANCE:
+  left_m: 0.9632866859436096
+  right_m: 0.9632866859436096
+minimum_static_clearance_m: 0.6692390008920219
+HYBRID_ASTAR_STATS:
+  expanded: 1765
+  elapsed_s: 17.103454738999062
+  collision_checks: 260881
+  states: 265
+MIN_PATH_CLEARANCE_LEFT: 0.8387205809002923
+MIN_PATH_CLEARANCE_RIGHT: 0.9026370870049896
+MIN_DRIVE_CLEARANCE: &id004
+  left: 0.8412637459798097
+  right: 0.864862240654798
+FINAL_POSITION_ERROR: 0.19732764351605558
+FINAL_YAW_ERROR: 0.13175964355470715
+FINAL_SPEED_MPS: 1.2906461961392779e-05
+stable_goal_hold_s: 1.0
+COLLISIONS: 0
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: SUCCESS
+GEAR_CHANGES: []
+FULL_MISSION: SUCCESS
+parking_scene:
+  target:
+    pose: *id001
+    slot_boundary:
+    - x: -85.03740598471313
+      y: 60.37126899725887
+      z: 0.17861053347587585
+    - x: -90.83730536494235
+      y: 60.33710499256757
+      z: 0.17861053347587585
+    - x: -90.82081239716035
+      y: 57.53715356762931
+      z: 0.17861053347587585
+    - x: -85.02091301693113
+      y: 57.571317572320616
+      z: 0.17861053347587585
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17541442811489105
+      max_z: 0.18180663883686066
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+  left:
+    pose:
+      x: -87.91261622315473
+      y: 56.15425985750584
+      z: 0.17864958941936493
+      yaw: -3.135702273890756
+    slot_boundary:
+    - x: -85.02091301693112
+      y: 57.57131757232062
+      z: 0.17864958941936493
+    - x: -90.82081239716034
+      y: 57.53715356762932
+      z: 0.17864958941936493
+    - x: -90.80431942937834
+      y: 54.73720214269106
+      z: 0.17864958941936493
+    - x: -85.00442004914912
+      y: 54.771366147382366
+      z: 0.17864958941936493
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17545348405838013
+      max_z: 0.18184630572795868
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+    vehicle_model: vehicle.lincoln.mkz_2020
+    color: 45,45,48
+  right:
+    pose:
+      x: -87.94560215871876
+      y: 61.75416270738234
+      z: 0.17857177555561066
+      yaw: -3.135702273890756
+    slot_boundary:
+    - x: -85.05389895249515
+      y: 63.17122042219712
+      z: 0.17857177555561066
+    - x: -90.85379833272437
+      y: 63.13705641750582
+      z: 0.17857177555561066
+    - x: -90.83730536494237
+      y: 60.33710499256756
+      z: 0.17857177555561066
+    - x: -85.03740598471315
+      y: 60.371268997258866
+      z: 0.17857177555561066
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17537535727024078
+      max_z: 0.18176788091659546
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+    vehicle_model: vehicle.lincoln.mkz_2020
+    color: 220,220,220
+  center_spacing_left_m: 2.8
+  center_spacing_right_m: 2.8
+  body_clearance_left_m: 0.9632866859436096
+  body_clearance_right_m: 0.9632866859436096
+  minimum_static_clearance_m: 0.6692390008920219
+  original_target_checks:
+  - spacing_m: 3.0
+    left: true
+    right: false
+  - spacing_m: 2.9
+    left: true
+    right: false
+  - spacing_m: 2.8
+    left: true
+    right: false
+  - spacing_m: 3.1
+    left: true
+    right: false
+  - spacing_m: 3.2
+    left: false
+    right: false
+  - spacing_m: 3.3
+    left: false
+    right: false
+  - spacing_m: 3.4
+    left: false
+    right: false
+  - spacing_m: 3.5
+    left: false
+    right: false
+  - spacing_m: 2.7
+    left: true
+    right: false
+  candidates_checked: 2802
+  target_changed: true
+  local_offset_m:
+  - 19.5
+  - 1.5
+  slot_dimensions_m:
+    length: 5.8
+    width: 2.8
+  slot_entry_alignment_pose:
+    x: -82.28301630834433
+    y: 58.98746929798587
+    z: 0.17861053347587585
+    yaw: -3.135702273890756
+  slot_entry_ground_validation:
+    ground_sample_count: 35
+    min_z: 0.18199187517166138
+    max_z: 0.18759886920452118
+    semantic_labels:
+    - Terrain
+    bbox_clearance_verified: true
+    clearance_heights_m:
+    - 0.3
+    - 0.8
+    - 1.35
+  vehicle_dimensions_m:
+    length: 4.89238166809082
+    width: 1.8367133140563965
+    height: 1.490277647972107
+  vehicle_bbox_offset_x_m: -0.006293945014476776
+  planning_margin_m: 0.3
+  coordinate_frame: 'ROS map: longitudinal=(cos yaw,sin yaw), lateral=(-sin yaw,cos
+    yaw)'
+scene_runtime:
+  actors:
+    left:
+      id: 158
+      model: vehicle.lincoln.mkz_2020
+      pose: *id002
+      bbox:
+      - -87.90664672851562
+      - 56.154296875
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005221804081075472
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+    right:
+      id: 160
+      model: vehicle.lincoln.mkz_2020
+      pose: *id003
+      bbox:
+      - -87.93963623046875
+      - 61.75419998168945
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005186102504654286
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+  collisions: []
+  kept: true
+  cleanup_errors: []
+handoff:
+  actual_pose:
+  - -54.89707946777344
+  - 73.30776977539062
+  - -1.5648914328679184
+  speed_mps: 3.5621025062937406e-07
+  stable_seconds: 2.450000036507845
+  road_csv: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_010.csv
+  road_cleanup_complete: true
+vehicle:
+  wheelbase: 2.860469868117912
+  length: 4.89238166809082
+  width: 1.8367133140563965
+  rear_offset: 1.38863035251802
+  bbox_offset: -0.006293945014476776
+  max_steer: 0.55
+  margin: 0.1
+planning_margin_m: 0.3
+execution_margin_m: 0.1
+swept_path:
+  samples: 2037
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    left: 0.8512205809002923
+    right: 0.9151370870049895
+  conservative_clearance_m:
+    left: 0.8387205809002923
+    right: 0.9026370870049896
+swept_drive:
+  samples: 2578
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    left: 0.8537637459798096
+    right: 0.877362240654798
+  conservative_clearance_m: *id004
+max_forward_speed_mps: 0.7361414432525635
+max_reverse_speed_mps: 0.0
+post_run_audit:
+  world_id: 4296607521369839665
+  map: Carla/Maps/Town05
+  vehicles:
+    ego_vehicle:
+      id: 138
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.73180389404297
+        y: 58.95180130004883
+        z: 0.17413115501403809
+        yaw: -3.1334026342894723
+      bbox:
+      - -87.72634887695312
+      - 58.95185852050781
+      - -3.1334026342894723
+      - 2.44619083404541
+      - 0.9183566570281982
+      speed_mps: 2.4248906811408233e-06
+      hand_brake: false
+      brake: 0.5999996662139893
+    parking_static_right:
+      id: 160
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.94508361816406
+        y: 61.754154205322266
+        z: 0.17364409565925598
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.93963623046875
+      - 61.75419998168945
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      speed_mps: 0.0
+      hand_brake: true
+      brake: 1.0
+    parking_static_left:
+      id: 158
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.91209411621094
+        y: 56.15425109863281
+        z: 0.17372237145900726
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.90664672851562
+      - 56.154296875
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      speed_mps: 0.0
+      hand_brake: true
+      brake: 1.0
+  barrier_enabled:
+    '1404381692456462090': true
+    '11245956043486948969': true
+  traffic_light_count: 54
+  frozen_traffic_lights: 0
+evidence:
+  A_geometry: results/parking/scene_20260930T150844_161954Z/result.yaml
+  B_static: results/parking/scene_20260930T151026_777749Z/result.yaml
+  C_initial_planning: results/parking/20260930T151306_273659Z/result.yaml
+  D_fixture: results/parking/20260930T151405_382010Z/result.yaml
+  D_repeat_fresh_world: results/parking/20260930T151713_948100Z/result.yaml
+  D_actual_handoff_after_swept_fix: results/parking/20260930T153638_654804Z/result.yaml
+  E_mission: results/parking/mission_20260930T154325Z
+  E_parking: results/parking/20260930T154329_727128Z/result.yaml
+  E_road: results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_010.json
+  E_signals: results/stock/full_mission_signal_validation/20260930T154327_468012Z/traffic_signal_validation.yaml
+  original_MVP_reverse: results/parking/20260930T152752_903954Z/result.yaml
+  keep_scene_cleanup: results/parking/scene_20260930T152734_930838Z/result.yaml
+  SIGINT_cleanup: results/parking/20260930T153845_466587Z/result.yaml
+signal_checks:
+  status: TRAFFIC_SIGNAL_VERIFIED
+  carla_red_to_autoware_red: true
+  carla_green_to_autoware_green: true
+  planned_stop_verified: true
+  stop_constraint_removed: true
+  red_overshoot: false
+  stop_line_crossing_green: true
+  signal_2395_green_pass: true
+  parking_approach_reached: true
+  minimum_red_stop_line_distance_m: 1.9270451684706273
+  route_uuid: a16b164aaff2bbd6ea2702acb176360a
+  restoration_errors: []
+runtime:
+  carla_quality: Epic
+  sensor_mapping: configs/parking_sensor_mapping.yaml
+  scene_kept: true
+  note: CARLA and Stock stack left running; both parked actors and stopped ego retained
+    for viewing.
+tests:
+  functional_suite: 127 passed
+  python_syntax: PASS
+  shell_syntax: PASS
+  diff_check: PASS
+resolved_attempts:
+- evidence: results/parking/20260930T151151_659415Z/result.yaml
+  issue: Runtime 0.10 m margin reached near entrance without physical collision
+  resolution: Scene planning margin 0.30 m; execution margin remains 0.10 m
+- evidence: results/parking/scene_full_mission.log
+  issue: CARLA Vulkan VK_ERROR_DEVICE_LOST during stack initialization; road not started
+  resolution: Restarted CARLA Epic in a fresh process before integrated verification
+- evidence: results/parking/20260930T153103_566156Z/result.yaml
+  issue: Handoff path samples passed but intermediate 0.30 m inflated footprint failed
+  resolution: Added opt-in conservative SAT sweep validation inside Hybrid A* primitives
+    and analytic connectors; actual handoff replay and LIVE drive verified
+- evidence: results/parking/mission_20260930T153841Z/signals.log
+  issue: Repeated mission latched previous route before manager reset
+  resolution: Require initial route stamp after current signal READY; preserve same-route
+    UUID check after arming; supervise signal failure in mission wrapper
+replay_commands:
+- bash scripts/run_full_mission_parking.sh scene-clean
+- bash scripts/run_full_mission_parking.sh scene-mission --keep-parking-scene
+images:
+  overhead:
+    file: configs/generated/validation/candidate_0136_verified/parking_scene_overhead.png
+    sha256: 4de600d9a8755ce815f2024ff3cfcce0157ca2d3d29519a019e952d45a59525d
+    source: Unedited CARLA RGB sensor after PARKED
+  oblique:
+    file: configs/generated/validation/candidate_0136_verified/parking_scene_oblique.png
+    sha256: 44b65c23354f270f153d664b93dd9cb9e7a08a6857cff9baff7193af89d3e49b
+    source: Unedited CARLA RGB sensor after PARKED

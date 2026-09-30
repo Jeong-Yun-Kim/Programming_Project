@@ -2,7 +2,7 @@
 """Measured-geometry parking MVP: isolated live fixtures, then Stock handoff."""
 import argparse
 import csv
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import json
 import math
@@ -19,7 +19,9 @@ sys.path.insert(0, str(ROOT/'ros2_ws/src/project_support'))
 from full_mission_parking import ParkingSurvey
 from validate_full_mission_route import barrier_ray
 from project_support.hybrid_astar_parking import CollisionMap, HybridAStar, Vehicle, wrap
+from project_support.hybrid_astar_parking import swept_path_clearance
 from project_support.parking_control import ParkingFollower
+from project_support.parking_scene import ParkingScene, apply_layout, draw_layout, snapshot_ready
 
 
 def pose(actor):
@@ -89,18 +91,51 @@ def collision_map(world, carla, ego, vehicle, parking, barriers):
                         parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'])
 
 
-def draw(world, carla, path, parking):
+def draw(world, carla, path, parking, life_time=240.):
     for a, b in zip(path, path[1:]):
         color = carla.Color(20, 255, 40) if b[3] > 0 else carla.Color(255, 30, 30)
         world.debug.draw_line(carla.Location(a[0], -a[1], .45), carla.Location(b[0], -b[1], .45),
-                              thickness=.07, color=color, life_time=240.)
+                              thickness=.04, color=color, life_time=life_time)
     slot = parking['slot_boundary']
     for a, b in zip(slot, slot[1:]+slot[:1]):
         world.debug.draw_line(carla.Location(a['x'], -a['y'], .45), carla.Location(b['x'], -b['y'], .45),
-                              thickness=.06, color=carla.Color(0, 255, 255), life_time=240.)
+                              thickness=.06, color=carla.Color(0, 255, 255), life_time=life_time)
     goal = parking['goal_pose']
     world.debug.draw_string(carla.Location(goal['x'], -goal['y'], 1.5), 'PARKING GOAL',
-                            color=carla.Color(0, 255, 255), life_time=240.)
+                            color=carla.Color(0, 255, 255), life_time=life_time)
+
+
+def capture_scene(world, carla, layout, step, folder):
+    """Actual simulator evidence, with the existing sole tick/control owner."""
+    import queue
+    p = layout['target']['pose']
+    bp = world.get_blueprint_library().find('sensor.camera.rgb')
+    bp.set_attribute('image_size_x', '1280')
+    bp.set_attribute('image_size_y', '960')
+    bp.set_attribute('fov', '75')
+    # Debug line emissives otherwise bloom over the actual vehicle outlines.
+    for name in ('bloom_intensity', 'lens_flare_intensity', 'motion_blur_intensity'):
+        if bp.has_attribute(name):
+            bp.set_attribute(name, '0.0')
+    for name, dx, dy, height in (('overhead', 0., 0., 8.), ('oblique', 8., 7., 4.)):
+        location = carla.Location(p['x']+dx, -p['y']+dy, p['z']+height)
+        rotation = carla.Rotation(pitch=-math.degrees(math.atan2(height-.7, math.hypot(dx, dy))),
+                                  yaw=math.degrees(math.atan2(-dy, -dx)) if dx or dy else 90.)
+        camera = None
+        frames = queue.Queue()
+        try:
+            camera = world.spawn_actor(bp, carla.Transform(location, rotation))
+            camera.listen(frames.put)
+            for _ in range(12):
+                step()
+            frame = frames.get(timeout=8.)
+            while not frames.empty():
+                frame = frames.get_nowait()
+            frame.save_to_disk(str(folder/f'parking_scene_{name}.png'))
+        finally:
+            if camera:
+                camera.stop()
+                camera.destroy()
 
 
 class RosOwner:
@@ -197,11 +232,22 @@ def main():
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=2000)
     parser.add_argument('--output-dir', type=Path, default=ROOT/'results/parking')
+    parser.add_argument('--scene-config', type=Path, help='Opt-in measured three-slot scene; preserves the original MVP default')
+    parser.add_argument('--keep-parking-scene', action='store_true', help='Retain both parked cars and ego after successful PARKED; scene-clean removes fixtures')
     args = parser.parse_args()
     if args.mode == 'handoff' and args.fixture:
         parser.error('handoff uses the existing road ego')
     saved = yaml.safe_load((ROOT/'configs/generated/validation/candidate_0136_verified/validation.yaml').read_text())
     parking = saved['candidate']['parking']
+    layout = None
+    if args.scene_config:
+        document = yaml.safe_load(args.scene_config.read_text())
+        if document.get('map') != 'Town05':
+            parser.error('Scene configuration must describe Town05')
+        layout = document['parking_scene']
+        parking = apply_layout(parking, layout)
+    elif args.keep_parking_scene:
+        parser.error('--keep-parking-scene requires --scene-config')
     folder = args.output_dir/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
     folder.mkdir(parents=True)
     report = dict(PARKING_PATH='FAILED', PARKING_DRIVE='FAILED', mode=args.mode,
@@ -209,6 +255,7 @@ def main():
                   GEAR_CHANGES=[], COLLISIONS=[], barriers_restored=False,
                   geometry_source='configs/generated/validation/candidate_0136_verified/validation.yaml')
     world = ego = sensor = barriers = owner = original_settings = spectator = None
+    scene = None
     samples = []
     collisions = report['COLLISIONS']
     follower = None
@@ -220,12 +267,14 @@ def main():
         client = carla.Client(args.host, args.port)
         client.set_timeout(15.)
         world = client.get_world()
+        snapshot_ready(world, allow_bootstrap_tick=args.fixture)
         if world.get_map().name.rsplit('/', 1)[-1] not in ('Town05', 'Town05_Opt'):
             if not args.load_town05 or not args.fixture or world.get_actors().filter('vehicle.*'):
                 raise RuntimeError('Town05 required; use --fixture --load-town05 only on an empty server')
             client.set_timeout(60.)
             world = client.load_world('Town05')
             client.set_timeout(15.)
+            snapshot_ready(world, allow_bootstrap_tick=True)
         report['world_id'] = world.id
         if args.fixture:
             if world.get_actors().filter('vehicle.*'):
@@ -293,26 +342,59 @@ def main():
         max_angle = math.radians(max(w.max_steer_angle for w in physics.wheels))
         report['vehicle'] = asdict(vehicle)
         report['max_wheel_angle_rad'] = max_angle
+        def stopped_step():
+            if args.fixture:
+                ego.apply_control(carla.VehicleControl(brake=1., hand_brake=False))
+                world.tick()
+            else:
+                direction = -1 if ego.get_control().gear < 0 else 1
+                owner.send([0., 1., 0., direction])
+                world.wait_for_tick(3.)
+        if layout:
+            # The parked actors MUST exist before ParkingSurvey / CollisionMap.
+            scene = ParkingScene(world, carla, layout, stopped_step)
+            report['parking_scene'] = scene.state
+            report['scene_config'] = str(args.scene_config)
+            report['target_pose'] = parking['goal_pose']
+            scene.spawn()
+            draw_layout(world, carla, layout, life_time=240. if args.mode == 'plan' else 30.)
         barriers = Barriers(world, carla, parking['required_barrier_ids'])
         report['barrier_original_enabled'] = barriers.original
         if args.mode != 'plan':
             barriers.open()
         report['path_barrier_model'] = 'two required barriers open; all other obstacles retained'
         grid = collision_map(world, carla, ego, vehicle, parking, barriers)
+        if scene:
+            for side, actual_box in scene.boxes().items():
+                if not any(np.allclose(actual_box, b, atol=1e-5) for b in grid.boxes):
+                    raise RuntimeError(f'{side} actual parked actor missing from rebuilt collision map')
+            report['scene_collision_map_actor_ids'] = [a.id for a in scene.actors.values()]
         start = pose(ego)+[1]
         goal = point(parking['goal_pose'])+[1]
-        planner = HybridAStar(grid)
+        planning_grid = grid
+        if scene:
+            planning_vehicle = replace(vehicle, margin=layout.get('planning_margin_m', .3))
+            planning_grid = CollisionMap(grid.boxes[:-3], grid.bounds, planning_vehicle, goal,
+                parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'])
+            report['planning_margin_m'] = planning_vehicle.margin
+            report['execution_margin_m'] = vehicle.margin
+        planner = HybridAStar(planning_grid, swept=bool(scene))
         print('PLANNING', start, '->', goal, 'boxes', len(grid.boxes), flush=True)
-        path = planner.plan(start, goal, timeout=40.)
-        if not grid.path_free(path):
-            raise RuntimeError('Independent sampled path collision check failed')
-        report.update(PARKING_PATH='SUCCESS', planner=planner.stats, actual_start_pose=start,
-                      path_collision_free=True, static_obstacle_count=len(grid.boxes))
+        path = planner.plan(start, goal, timeout=90. if scene else 40.)
+        report.update(planner=planner.stats, actual_start_pose=start)
         (folder/'path.yaml').write_text(yaml.safe_dump(dict(coordinates='ROS map', path=path), sort_keys=False))
         (folder/'collision_map.yaml').write_text(yaml.safe_dump(dict(bounds=list(grid.bounds), boxes=grid.boxes), sort_keys=False))
-        draw(world, carla, path, parking)
+        if not grid.path_free(path):
+            raise RuntimeError('Independent sampled path collision check failed')
+        if scene:
+            report['swept_path'] = swept_path_clearance(path, vehicle, scene.boxes(), planning_grid)
+            scene.verify_unchanged()
+        report.update(PARKING_PATH='SUCCESS', planner=planner.stats, actual_start_pose=start,
+                      path_collision_free=True, static_obstacle_count=len(grid.boxes))
+        draw(world, carla, path, parking, life_time=30. if scene and args.mode != 'plan' else 240.)
         spectator = world.get_spectator().get_transform()
-        world.get_spectator().set_transform(carla.Transform(carla.Location(-61.5, -65., 33.), carla.Rotation(pitch=-90., yaw=90.)))
+        view = layout['target']['pose'] if layout else dict(x=-61.5, y=65.)
+        world.get_spectator().set_transform(carla.Transform(carla.Location(view['x'], -view['y'], 8. if scene else 33.), carla.Rotation(pitch=-90., yaw=90.)))
         print('PARKING_PATH: SUCCESS', planner.stats, flush=True)
         if args.mode != 'plan':
             sensor = world.spawn_actor(world.get_blueprint_library().find('sensor.other.collision'), carla.Transform(), attach_to=ego)
@@ -337,6 +419,8 @@ def main():
                 control = ego.get_control()
                 if collisions:
                     raise RuntimeError('Collision sensor triggered')
+                if scene and snap.frame % 10 == 0:
+                    scene.verify_unchanged()
                 if not grid.free(p):
                     raise RuntimeError('Measured vehicle footprint violated obstacle/slot boundary')
                 command = follower.command(p, speed, control.gear, snap.timestamp.elapsed_seconds)
@@ -356,11 +440,17 @@ def main():
                     print(f'{follower.phase} segment={follower.segment} v={speed:.3f} gear={control.gear} distance={goal_error:.3f} yaw={yaw_error:.2f}', flush=True)
                     previous_log = wall
                 if follower.done:
+                    if scene:
+                        scene.verify_unchanged()
+                        report['swept_drive'] = swept_path_clearance(
+                            [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, scene.boxes(), grid)
                     report.update(PARKING_DRIVE='SUCCESS', PARKING_FINAL_POSITION_ERROR=goal_error,
                         PARKING_FINAL_YAW_ERROR=yaw_error, GEAR_CHANGES=follower.gear_changes,
                         final_speed_mps=speed, stable_goal_hold_s=1., state='PARKED')
                     if owner:
                         owner.publish_state('PARKED')
+                    if scene:
+                        capture_scene(world, carla, layout, stopped_step, folder)
                     break
                 if args.fixture:
                     time.sleep(max(0., .05-(time.monotonic()-wall)))
@@ -373,6 +463,8 @@ def main():
             owner.publish_state('PARKING_FAILED')
     finally:
         cleanup = []
+        keep_scene = bool(scene and args.keep_parking_scene and report['PARKING_DRIVE'] == 'SUCCESS'
+                          and not report.get('error') and not collisions)
         if ego is not None:
             try:
                 direction = -1 if ego.get_control().gear < 0 else 1
@@ -393,7 +485,22 @@ def main():
                 sensor.destroy()
             except Exception as error:
                 cleanup.append(str(error))
-        if args.fixture and ego is not None:
+        if scene:
+            if scene.collisions:
+                collisions.extend(scene.collisions)
+            if collisions:
+                keep_scene = False
+            try:
+                scene.verify_unchanged() if scene.state['actors'] else None
+                scene.close(keep=keep_scene and not cleanup)
+            except Exception as error:
+                cleanup.append(str(error))
+                keep_scene = False
+                try:
+                    scene.close()
+                except Exception as close_error:
+                    cleanup.append(str(close_error))
+        if args.fixture and ego is not None and not (keep_scene and not cleanup):
             try:
                 ego.destroy()
             except Exception as error:
@@ -409,7 +516,7 @@ def main():
                 world.apply_settings(original_settings)
             except Exception as error:
                 cleanup.append(str(error))
-        if spectator and world:
+        if spectator and world and not keep_scene:
             try:
                 world.get_spectator().set_transform(spectator)
             except Exception as error:
@@ -419,6 +526,14 @@ def main():
                 owner.close()
             except Exception as error:
                 cleanup.append(str(error))
+        if keep_scene and cleanup:
+            try:
+                scene.close()
+                if args.fixture and ego is not None and ego.is_alive:
+                    ego.destroy()
+            except Exception as error:
+                cleanup.append(str(error))
+            keep_scene = False
         if samples:
             with (folder/'telemetry.csv').open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=list(samples[0]))
@@ -430,12 +545,15 @@ def main():
             report['max_forward_speed_mps'] = max((r['speed_mps'] for r in samples if r['actual_gear'] > 0), default=0.)
             report['max_reverse_speed_mps'] = max((r['speed_mps'] for r in samples if r['actual_gear'] < 0), default=0.)
         report['cleanup_errors'] = cleanup
-        if cleanup or collisions:
+        report['scene_kept'] = keep_scene and not cleanup
+        if cleanup or collisions or report.get('error'):
             report['PARKING_DRIVE'] = 'FAILED'
         (folder/'result.yaml').write_text(yaml.safe_dump(report, sort_keys=False))
         print(yaml.safe_dump(report, sort_keys=False), flush=True)
         print('RESULT', folder/'result.yaml', flush=True)
-    return 0 if report['PARKING_PATH'] == 'SUCCESS' and (args.mode == 'plan' or report['PARKING_DRIVE'] == 'SUCCESS') else 2
+    return 0 if (not report.get('error') and not cleanup and not collisions
+                 and report['PARKING_PATH'] == 'SUCCESS'
+                 and (args.mode == 'plan' or report['PARKING_DRIVE'] == 'SUCCESS')) else 2
 
 
 if __name__ == '__main__':

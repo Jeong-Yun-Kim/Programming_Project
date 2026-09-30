@@ -16,6 +16,71 @@ def wrap(angle):
     return math.atan2(math.sin(angle), math.cos(angle))
 
 
+def rectangle_corners(box):
+    """Corners of the same oriented rectangle representation used by CollisionMap."""
+    x, y, yaw, hx, hy = box
+    c, s = math.cos(yaw), math.sin(yaw)
+    return np.array([(x+a*c-b*s, y+a*s+b*c)
+                     for a, b in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))])
+
+
+def rectangle_clearance(a, b):
+    """Euclidean body-to-body distance; SAT overlap/touch returns zero."""
+    pa, pb = rectangle_corners(a), rectangle_corners(b)
+    separated = False
+    for yaw in (a[2], b[2]):
+        for axis in ((math.cos(yaw), math.sin(yaw)), (-math.sin(yaw), math.cos(yaw))):
+            aa, bb = pa @ axis, pb @ axis
+            separated |= aa.max() < bb.min() or bb.max() < aa.min()
+    if not separated:
+        return 0.
+    distance = math.inf
+    for points, polygon in ((pa, pb), (pb, pa)):
+        for p, q in zip(polygon, np.roll(polygon, -1, axis=0)):
+            d = q-p
+            t = np.clip((points-p) @ d / float(d @ d), 0., 1.)
+            distance = min(distance, float(np.linalg.norm(points-(p+t[:, None]*d), axis=1).min()))
+    return distance
+
+
+def vehicle_box(state, vehicle, margin=0.):
+    x, y, yaw = state[:3]
+    return (x+vehicle.bbox_offset*math.cos(yaw), y+vehicle.bbox_offset*math.sin(yaw),
+            yaw, vehicle.length/2+margin, vehicle.width/2+margin)
+
+
+def swept_path_clearance(path, vehicle, obstacles, collision_map=None, spacing=.025):
+    """Densify by maximum body-corner travel, including rotation at segment ends.
+
+    Report conservative clearance lower bounds between samples (distance is
+    Lipschitz in body motion), separately from discrete collision sensor events.
+    Body dimensions are uninflated; CollisionMap retains its planning margin.
+    """
+    if not path or spacing <= 0:
+        raise ValueError('Nonempty path and positive swept spacing required')
+    minimum = {name: math.inf for name in obstacles}
+    radius = math.hypot(vehicle.length/2, vehicle.width/2)+abs(vehicle.bbox_offset)
+    samples = [list(path[0][:3])]
+    for a, b in zip(path, path[1:]):
+        turn = wrap(b[2]-a[2])
+        motion = math.dist(a[:2], b[:2])+radius*abs(turn)
+        count = max(1, math.ceil(motion/spacing))
+        for i in range(1, count+1):
+            u = i/count
+            samples.append([a[0]+u*(b[0]-a[0]), a[1]+u*(b[1]-a[1]), wrap(a[2]+u*turn)])
+    for state in samples:
+        if collision_map is not None and not collision_map.free(state):
+            raise RuntimeError('Dense swept footprint violates collision map')
+        body = vehicle_box(state, vehicle)
+        for name, obstacle in obstacles.items():
+            minimum[name] = min(minimum[name], rectangle_clearance(body, obstacle))
+    lower = {name: max(0., value-spacing/2) for name, value in minimum.items()}
+    if any(value <= 0 for value in lower.values()):
+        raise RuntimeError('Swept footprint has no certified parked-car clearance')
+    return dict(samples=len(samples), max_corner_step_m=spacing,
+                sampled_clearance_m=minimum, conservative_clearance_m=lower)
+
+
 @dataclass
 class Vehicle:
     wheelbase: float = 2.8605
@@ -51,14 +116,14 @@ class CollisionMap:
         self.radii = np.linalg.norm(self.half, axis=1)
         self.checks = 0
 
-    def free(self, state):
+    def free(self, state, extra_margin=0.):
         self.checks += 1
         x, y, yaw = state[:3]
         v = self.vehicle
         c, s = math.cos(yaw), math.sin(yaw)
         center = np.array([x+v.bbox_offset*c, y+v.bbox_offset*s])
         axes = np.array([[c, s], [-s, c]])
-        half = np.array([v.length/2+v.margin, v.width/2+v.margin])
+        half = np.array([v.length/2+v.margin+extra_margin, v.width/2+v.margin+extra_margin])
         extent = np.abs(axes).T @ half
         lo_x, hi_x, lo_y, hi_y = self.bounds
         if (center[0]-extent[0] < lo_x or center[0]+extent[0] > hi_x
@@ -82,12 +147,34 @@ class CollisionMap:
     def path_free(self, path):
         return all(self.free(state) for state in path)
 
+    def edge_free(self, start, end, resolution=.025):
+        """Conservatively certify the entire interpolated body sweep by SAT.
+
+        An inflated midpoint box encloses every intermediate footprint. Only
+        tight passages require subdivision; an unresolved interval is rejected.
+        """
+        turn = wrap(end[2]-start[2])
+        middle = [(start[0]+end[0])/2, (start[1]+end[1])/2, wrap(start[2]+turn/2)]
+        v = self.vehicle
+        radius = math.hypot(v.length/2+v.margin, v.width/2+v.margin)+abs(v.bbox_offset)
+        motion = math.dist(start[:2], end[:2])+radius*abs(turn)
+        if self.free(middle, extra_margin=motion/2+1e-9):
+            return True
+        if motion <= resolution:
+            return False
+        return self.edge_free(start, middle, resolution) and self.edge_free(middle, end, resolution)
+
 
 class HybridAStar:
-    def __init__(self, collision_map, resolution=.4, yaw_resolution=math.radians(5)):
+    def __init__(self, collision_map, resolution=.4, yaw_resolution=math.radians(5), swept=False):
         self.map, self.vehicle = collision_map, collision_map.vehicle
         self.resolution, self.yaw_resolution = resolution, yaw_resolution
         self.stats = {}
+        self.swept = swept
+
+    def path_valid(self, path):
+        return self.map.path_free(path) and (not self.swept or all(
+            self.map.edge_free(a, b) for a, b in zip(path, path[1:])))
 
     def axle(self, state):
         x, y, yaw = state[:3]
@@ -118,6 +205,8 @@ class HybridAStar:
             a[2] = wrap(yaw)
             p = self.origin(a, direction)
             if not self.map.free(p):
+                return None
+            if self.swept and not self.map.edge_free(path[-1] if path else state, p):
                 return None
             path.append(p)
         return path
@@ -153,11 +242,12 @@ class HybridAStar:
                             current[1] += (-math.cos(yaw)+math.cos(current[2]))/k
                         current[2] = wrap(yaw)
                         path.append(self.origin(current, direction))
-                if self.map.path_free(path):
+                if self.path_valid([start, *path]):
                     return path
         distance = float(np.linalg.norm(b[:2]-a[:2]))
         if distance < .01:
-            return [list(goal[:3])+[direction]] if abs(wrap(a[2]-b[2])) < .01 else None
+            target = list(goal[:3])+[direction]
+            return [target] if abs(wrap(a[2]-b[2])) < .01 and self.path_valid([start, target]) else None
         delta = b[:2]-a[:2]
         if np.dot(delta, direction*np.array([math.cos(a[2]), math.sin(a[2])])) < -.1:
             return None
@@ -177,7 +267,7 @@ class HybridAStar:
                 continue
             headings = np.arctan2(direction*velocity[:, 1], direction*velocity[:, 0])
             path = [self.origin([p[0], p[1], yaw], direction) for p, yaw in zip(points, headings)]
-            if self.map.path_free(path):
+            if self.path_valid(path):
                 return path[1:]
         return None
 

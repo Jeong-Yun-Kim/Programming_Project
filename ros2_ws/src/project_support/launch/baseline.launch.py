@@ -13,6 +13,7 @@ from launch.substitutions import LaunchConfiguration
 from launch.conditions import IfCondition
 from project_support.scenarios import load_scenario, carla_spawn_string
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def launch_setup(context):
@@ -76,6 +77,7 @@ def launch_setup(context):
                 'port': LaunchConfiguration('carla_port'),
                 'use_light_weight_sensor_mapping': 'True',
                 'use_e2e_planning': 'True',
+                'max_real_delta_seconds': LaunchConfiguration('carla_wall_step_s'),
                 **({'sensor_mapping_file': sensor_mapping} if sensor_mapping else {}),
 
             }.items(),
@@ -139,6 +141,7 @@ def launch_setup(context):
             output='screen',
             parameters=[
                 {'use_sim_time': use_sim_time},
+                {'publish_objects': ParameterValue(LaunchConfiguration('publish_dummy_objects'), value_type=bool)},
             ],
         ),
     ]
@@ -149,6 +152,8 @@ def generate_launch_description():
     defaults = dict(
         map_path=os.path.expanduser('~/autoware_data/maps/Town05'),
         sensor_mapping_file='',
+        publish_dummy_objects='true',
+        carla_wall_step_s='0.05',
         use_sim_time='true', goal_mode='scenario', scenario='straight_30m', controller='stock',
         scenarios_file=os.path.join(share, 'config', 'scenarios.yaml'),
         results_dir=os.path.expanduser('~/Programming_Project/results'),

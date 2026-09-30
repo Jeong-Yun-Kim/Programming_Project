@@ -251,3 +251,43 @@ def test_restoration_waits_for_streamed_freeze_acknowledgement():
     assert override.restore() == []
     assert len(ticks) == 2
     assert not any(light.is_frozen() for light in lights)
+
+
+def test_repeated_mission_ignores_previous_route_until_new_ready_route():
+    import time
+    import carla
+    from project_support.carla_traffic_light_test_controller import TestController
+    node = object.__new__(TestController)
+    node.start_wall = node.last_clock_wall = time.monotonic()
+    node.override = object()
+    node.last_clock = 11.
+    node.get_parameter = lambda _: SimpleNamespace(value=100.)
+    node.get_clock = lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=11000000000))
+    node.bridge_ready = True
+    node.fresh = lambda *args: True
+    node.world = SimpleNamespace(id=1)
+    node.client = SimpleNamespace(get_world=lambda: node.world)
+    node.targets = {'2413': SimpleNamespace(get_state=lambda: carla.TrafficLightState.Red),
+                    '2395': SimpleNamespace(get_state=lambda: carla.TrafficLightState.Green)}
+    node.sequence = Sequence()
+    node.sequence.events['red_detection_time'] = 10.
+    node.signal_change_deadline = 0.
+    node.signals = SimpleNamespace(stamp=SimpleNamespace(sec=11, nanosec=0), traffic_light_groups=[])
+    node.reg_ids = {'2413': 1, '2395': 2}
+    node.red_seen = True
+    node.odom = node.trajectory = object()
+    node.route_uuid = None
+    node.route = SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=9, nanosec=0)),
+        uuid=SimpleNamespace(uuid=[0]*16), segments=[SimpleNamespace(primitives=[SimpleNamespace(id=1), SimpleNamespace(id=2)])])
+    node.document = dict(signals=[dict(lanelet_id=1), dict(lanelet_id=2)])
+    # Ego is still at the previous mission's finish. This must wait for the
+    # manager's new reset and route, without latching the old UUID or failing.
+    node.sample()
+    assert node.route_uuid is None
+    # A genuinely new route starting away from START must still be rejected.
+    node.route.header.stamp.sec = 11
+    node.ego = SimpleNamespace(get_transform=lambda: SimpleNamespace(location=SimpleNamespace(x=50., y=0.)))
+    node.path = [dict(x=0., y=0.), dict(x=100., y=0.)]
+    node.start_observed = False
+    with pytest.raises(RuntimeError, match='begin near candidate START'):
+        node.sample()

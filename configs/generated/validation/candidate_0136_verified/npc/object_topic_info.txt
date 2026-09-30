@@ -1,0 +1,103 @@
+Type: autoware_perception_msgs/msg/PredictedObjects
+
+Publisher count: 1
+
+Node name: carla_ground_truth_objects
+Node namespace: /
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: PUBLISHER
+GID: 01.10.4a.3f.99.2d.b4.61.e0.5a.8d.b9.00.00.15.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 6
+
+Node name: planning_evaluator
+Node namespace: /planning
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.17.9c.22.1f.7a.4e.07.90.b6.32.00.00.18.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: perception
+Node namespace: /adapi/node
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.5c.3e.a4.83.2d.39.9e.89.f6.25.00.01.5e.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: costmap_generator
+Node namespace: /planning/scenario_planning/parking
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.a0.d4.d1.f4.2b.dc.59.0e.ac.8f.00.00.20.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: behavior_path_planner
+Node namespace: /planning/scenario_planning/lane_driving/behavior_planning
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.cb.de.76.d9.58.38.0b.13.48.29.00.00.24.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: behavior_velocity_planner
+Node namespace: /planning/scenario_planning/lane_driving/behavior_planning
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.cb.de.76.d9.58.38.0b.13.48.29.00.00.c4.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: motion_velocity_planner
+Node namespace: /planning/scenario_planning/lane_driving/motion_planning
+Topic type: autoware_perception_msgs/msg/PredictedObjects
+Endpoint type: SUBSCRIPTION
+GID: 01.10.d3.88.86.bc.71.69.1f.97.a8.c9.00.00.64.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

@@ -13,11 +13,12 @@ class DummyPlanningInputs(Node):
         self.ego_x = 0.0
         self.ego_y = 0.0
 
+        self.declare_parameter('publish_objects', True)
         self.objects_pub = self.create_publisher(
             PredictedObjects,
             '/perception/object_recognition/objects',
             10
-        )
+        ) if self.get_parameter('publish_objects').value else None
 
         self.grid_pub = self.create_publisher(
             OccupancyGrid,
@@ -42,7 +43,7 @@ class DummyPlanningInputs(Node):
 
         self.get_logger().info(
             'Dummy planning inputs started: '
-            'objects + occupancy grid + pointcloud @ 10 Hz'
+            f'objects={self.objects_pub is not None}, occupancy grid + pointcloud @ 10 Hz'
         )
 
     def odometry_callback(self, msg):
@@ -53,10 +54,11 @@ class DummyPlanningInputs(Node):
         stamp = self.get_clock().now().to_msg()
 
         # Empty predicted objects
-        objects = PredictedObjects()
-        objects.header.stamp = stamp
-        objects.header.frame_id = 'map'
-        self.objects_pub.publish(objects)
+        if self.objects_pub is not None:
+            objects = PredictedObjects()
+            objects.header.stamp = stamp
+            objects.header.frame_id = 'map'
+            self.objects_pub.publish(objects)
 
         # Free occupancy grid centered around ego vehicle
         grid = OccupancyGrid()

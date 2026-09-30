@@ -93,3 +93,59 @@ bash scripts/run_full_mission_parking.sh experiment shutdown_on_complete:=true r
 handoff는 기존 manager의 성공·cleanup 완료, Approach 1.5 m/방향 0.25 rad 이내,
 실측 속도 0.1 m/s 미만 0.5초 유지, gate disengage를 모두 기다린다.
 road manager의 CSV/종료 절차와 주차 명령은 겹치지 않는다.
+
+## 실제 parked vehicle 두 대 사이 주차
+
+기존 MVP의 기본 Goal과 validation은 유지한다. `scene-*` 실행만 별도
+`configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml`
+배치를 사용한다. 슬롯은 기존 Goal의 longitudinal/lateral 좌표계에서 탐색하고,
+실측 Terrain/Ground 연결 영역·차선·정적 bbox·슬롯 앞 정렬 공간을 검사한다.
+같은 Lincoln MKZ blueprint를 고정하며 왼쪽은 짙은 회색, 오른쪽은 은색이다.
+
+Epic 품질의 빈 Town05에서 A→D 순서로 실행한다. Stock stack이 이미 실행 중이면
+그 stack을 정상 종료한 뒤 단독 테스트를 실행한다.
+
+```bash
+bash scripts/run_full_mission_parking.sh scene-geometry  # A: spawn 없이 재측정·설정 저장
+bash scripts/run_full_mission_parking.sh scene-static    # B: 두 차량 settle·실제 bbox 검사
+bash scripts/run_full_mission_parking.sh scene-plan      # C: spawn → survey → map → Hybrid A*
+bash scripts/run_full_mission_parking.sh scene-drive     # D: 실제 저속 주차
+```
+
+새 장면은 계획 footprint에 0.30 m 여유, 실행 중 검사에 기존 0.10 m 여유를 사용한다.
+Hybrid A*의 primitive와 analytic 연결은 중간 pose의 확장 SAT rectangle과
+적응적 구간 분할로 회전 중 footprint까지 검사한다. 기존 MVP의 planner 기본값은
+유지한다. 실제 handoff pose와 단독 Approach pose는 저장된 collision-map fixture로
+각각 회귀 검증한다.
+계획과 실제 주행 모두 차량 모서리 이동량 0.025 m 이하로 보간해 두 parked actor에
+대한 swept clearance를 검증한다. 보고한 보수적 최소 여유에는 샘플 사이 최대
+이동량도 반영한다. parked actor의 충돌 센서와 pose 변화도 계속 검사한다.
+
+E 단계는 별도 터미널의 `stack`이 준비된 뒤 실행한다. 같은 Stock 주행·신호등·
+정지 handoff를 사용하고 handoff 이후 두 parked actor를 생성한 다음 계획한다.
+반복 실행 시 이전 route는 이번 신호 READY보다 오래된 stamp로 제외한다.
+새 route를 선택한 이후의 RED→GREEN 구간에서는 기존 UUID 유지 검사를 적용한다.
+신호 검증이 실패하면 mission wrapper가 주행·handoff 프로세스도 정리한다.
+
+```bash
+bash scripts/run_full_mission_parking.sh stack rviz:=false
+# 다른 터미널:
+bash scripts/run_full_mission_parking.sh scene-mission
+```
+
+기본값은 성공·오류·SIGINT/SIGTERM에서 두 parked actor와 센서를 정리한다.
+성공 시 `results/parking/<UTC>/parking_scene_{overhead,oblique}.png`에 실제 CARLA
+영상을 저장한다. 촬영을 위해 성공한 장면을 남기려면 아래 옵션을 사용한다.
+오류가 나면 keep 옵션이 있어도 장면을 정리한다.
+
+```bash
+bash scripts/run_full_mission_parking.sh scene-drive --keep-parking-scene
+# 또는 Stock 통합 시연:
+bash scripts/run_full_mission_parking.sh scene-mission --keep-parking-scene
+# 다음 mission 전에 정지한 장면을 정리:
+bash scripts/run_full_mission_parking.sh scene-clean
+```
+
+`scene-clean`은 `parking_static_left`, `parking_static_right`, 단독 시험의
+`parking_mvp_fixture` 역할만 제거한다. Stock `ego_vehicle`는 해당 interface가
+계속 소유하고, 다음 road experiment가 기존 reset 절차를 수행한다.
