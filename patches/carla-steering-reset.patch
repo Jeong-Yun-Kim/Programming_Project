@@ -1,0 +1,118 @@
+--- a/src/autoware_carla_interface/carla_ros.py
++++ b/src/autoware_carla_interface/carla_ros.py
+@@ -14,8 +14,10 @@
+ 
+ import math
+ import threading
++import time
+ 
+ from autoware_vehicle_msgs.msg import ControlModeReport
++from autoware_vehicle_msgs.msg import Engage
+ from autoware_vehicle_msgs.msg import GearReport
+ from autoware_vehicle_msgs.msg import HazardLightsCommand
+ from autoware_vehicle_msgs.msg import HazardLightsReport
+@@ -30,11 +32,13 @@
+ from geometry_msgs.msg import PoseWithCovarianceStamped
+ import numpy
+ import rclpy
++from rclpy.qos import DurabilityPolicy, QoSProfile
+ from rosgraph_msgs.msg import Clock
+ from sensor_msgs.msg import CameraInfo
+ from sensor_msgs.msg import Imu
+ from sensor_msgs.msg import PointField
+ from std_msgs.msg import Header
++from std_srvs.srv import SetBool
+ from tier4_vehicle_msgs.msg import ActuationCommandStamped
+ from tier4_vehicle_msgs.msg import ActuationStatusStamped
+ from transforms3d.euler import euler2quat
+@@ -147,6 +151,14 @@
+         )
+         self.current_control = carla.VehicleControl()
+ 
++        self.sub_reset_engage = self.ros2_node.create_subscription(
++            Engage, "/api/autoware/get/engage", self.reset_engage_callback,
++            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
++        )
++        self.srv_steering_reset = self.ros2_node.create_service(
++            SetBool, "/carla/steering_reset", self.steering_reset_callback
++        )
++
+     def _load_sensor_configuration(self):
+         """Load sensor configuration and prepare publishers/metadata."""
+         self.sensor_registry.clear()
+@@ -290,6 +302,9 @@
+         # Vehicle and control state
+         self.prev_timestamp = None
+         self.prev_steer_output = 0.0
++        self.steering_reset_active = False
++        self.reset_gate_engaged = True
++        self.reset_gate_wall = 0.0
+         self.tau = 0.2
+         self.timestamp = None
+         self.ego_actor = None
+@@ -670,6 +685,37 @@
+         self.prev_timestamp = self.timestamp
+         return steer_output
+ 
++    def reset_engage_callback(self, msg):
++        with self._state_lock:
++            self.reset_gate_engaged = msg.engage
++            self.reset_gate_wall = time.monotonic()
++            if msg.engage:
++                self.steering_reset_active = False
++
++    def steering_reset_callback(self, request, response):
++        """Select preparation control inside the existing sole CARLA writer."""
++        with self._state_lock:
++            if request.data and (
++                self.reset_gate_engaged or time.monotonic() - self.reset_gate_wall >= 0.5
++                or self.ego_actor is None or self.ego_actor.get_velocity().length() >= 0.05
++            ):
++                response.success = False
++                response.message = "Steering reset requires fresh disengage and a stopped actor"
++                return response
++            self.steering_reset_active = request.data
++            response.success = True
++            response.message = "neutral hold" if request.data else "stock control"
++            return response
++
++    def preparation_control(self):
++        """Called under the state lock; preserve the existing steering dynamics."""
++        steer = self.current_control.steer
++        if (not self.reset_gate_engaged and time.monotonic() - self.reset_gate_wall < 0.5
++                and self.ego_actor.get_velocity().length() < 0.05):
++            steer = self.first_order_steering(0.0)
++        self.current_control = carla.VehicleControl(steer=steer, throttle=0.0, brake=1.0)
++        return self.current_control
++
+     def control_callback(self, in_cmd):
+         """
+         Convert and publish CARLA Ego Vehicle Control to AUTOWARE.
+@@ -681,6 +727,8 @@
+         out_cmd.throttle = in_cmd.actuation.accel_cmd
+ 
+         with self._state_lock:
++            if self.steering_reset_active:
++                return
+             # convert base on steer curve of the vehicle
+             if not self.physics_control or not self.ego_actor:
+                 return  # Skip if vehicle not initialized yet
+@@ -892,6 +940,8 @@
+ 
+         # Thread-safe read of current control command
+         with self._state_lock:
++            if self.steering_reset_active:
++                return self.preparation_control()
+             return self.current_control
+ 
+     def shutdown(self):
+--- a/package.xml
++++ b/package.xml
+@@ -12,6 +12,7 @@
+   <exec_depend>autoware_twist2accel</exec_depend>
+   <exec_depend>autoware_vehicle_velocity_converter</exec_depend>
+   <exec_depend>std_msgs</exec_depend>
++  <exec_depend>std_srvs</exec_depend>
+   <depend>autoware_adapi_v1_msgs</depend>
+   <depend>autoware_perception_msgs</depend>
+   <depend>autoware_vehicle_msgs</depend>

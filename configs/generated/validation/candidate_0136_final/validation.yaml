@@ -1,0 +1,1875 @@
+candidate_id: candidate_0136
+status: not_verified
+source_shortlist: /home/kjy/Programming_Project/configs/generated/conditional/full_mission_01_shortlist.yaml
+source_sha256: 2ce998d891d0d210908bec4ee6ee7e2668a563e3851dd36ac429aae82d629e56
+candidate:
+  route_length_m: 237.523
+  initial_straight_m: 46.0
+  cumulative_heading_change_deg: 179.678
+  first_curve: &id001
+    start_index: 23
+    end_index: 47
+    start_distance_m: 46.0
+    end_distance_m: 85.704
+    heading_change_deg: 90.458
+    start_pose:
+      x: -184.601532
+      y: 110.35257
+      z: 0.05545
+      yaw: 1.5710719639677198
+      road_id: 45
+      section_id: 0
+      lane_id: -2
+      s: 4.806871
+      lane_width_m: 3.5
+      junction_id: null
+    end_pose:
+      x: -159.635635
+      y: 135.576385
+      z: 0.05545
+      yaw: -0.007723964549110863
+      road_id: 45
+      section_id: 0
+      lane_id: -2
+      s: 52.806871
+      lane_width_m: 3.5
+      junction_id: null
+  second_curve: &id002
+    start_index: 82
+    end_index: 113
+    start_distance_m: 155.647
+    end_distance_m: 209.614
+    heading_change_deg: 87.604
+    start_pose:
+      x: -89.695114
+      y: 135.034042
+      z: 0.05545
+      yaw: -0.01865386218410783
+      road_id: 46
+      section_id: 0
+      lane_id: -2
+      s: 19.366871
+      lane_width_m: 3.5
+      junction_id: null
+    end_pose:
+      x: -55.063148
+      y: 100.557823
+      z: 0.05545
+      yaw: -1.5476353474266953
+      road_id: 1290
+      section_id: 0
+      lane_id: -2
+      s: 8.006871
+      lane_width_m: 3.5
+      junction_id: 1126
+  all_curves:
+  - *id001
+  - *id002
+  traffic_light: &id003
+    actor_id: 126
+    opendrive_id: '2413'
+    stop_pose:
+      x: -150.307159
+      y: 135.504333
+      z: 0.05545
+      yaw: -0.007723964549110863
+      road_id: 45
+      section_id: 0
+      lane_id: -2
+      s: 62.135621
+      lane_width_m: 3.5
+      junction_id: null
+    route_index: 52
+    distance_from_start_m: 95.033
+    match_error_m: 0.6713
+    state_at_survey: Red
+  all_traffic_lights: &id005
+  - *id003
+  - actor_id: 95
+    opendrive_id: '2395'
+    stop_pose:
+      x: -56.34618
+      y: 109.204987
+      z: 0.05545
+      yaw: -1.2993528337402431
+      road_id: 46
+      section_id: 0
+      lane_id: -2
+      s: 71.299066
+      lane_width_m: 3.5
+      junction_id: null
+    route_index: 108
+    distance_from_start_m: 200.851
+    match_error_m: 0.059
+    state_at_survey: Red
+  after_light_distance_m: 142.49
+  lane_sequence:
+  - - 44
+    - -2
+  - - 552
+    - -2
+  - - 45
+    - -2
+  - - 1898
+    - -2
+  - - 46
+    - -2
+  - - 1290
+    - -2
+  - - 47
+    - -2
+  lanelet2_static:
+    status: disconnected
+    lanelet_ids:
+    - 21623
+    - 24426
+    - 21960
+    - 32908
+    - 22329
+    - 28569
+    - 30336
+    - 28273
+    - 22666
+    unmatched_indices: []
+    disconnected_pairs:
+    - - 28569
+      - 30336
+    - - 30336
+      - 28273
+    route_service_verified: false
+    method: Lanelet2 local_xy, Vehicle traffic rules, following only
+  autoware: &id004
+    status: not_verified
+    route_service_verified: false
+    trajectory_generated: false
+    reason: Autoware route service unavailable
+  original_start_preserved: false
+  preferred_length_satisfied: true
+  parking:
+    kind: barrier_lot
+    lot_id: lot_01
+    approach_pose:
+      x: -54.893486
+      y: 72.64904
+      z: 0.05545
+      yaw: -1.5649059470958593
+    entrance_pose:
+      x: -61.438404
+      y: 60.610279
+      z: 0.206267
+      yaw: -3.135702273890756
+    goal_pose:
+      x: -68.438283
+      y: 60.569047
+      z: 0.199174
+      yaw: -3.135702273890756
+    approach_lane:
+      road_id: 47
+      lane_id: -2
+      lane_type: Driving
+    entrance_road_pose:
+      x: -54.8228
+      y: 60.649242
+      z: 0.05545
+      yaw: -1.5649059470958593
+    approach_to_entrance_road_distance_m: 12
+    parking_lot_distance_m: 13.704
+    entrance_to_slot_distance_m: 7.0
+    clearance:
+      ground_sample_count: 35
+      min_z: 0.19615904986858368
+      max_z: 0.20218810439109802
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+    slot_dimensions_m:
+      length: 5.8
+      width: 2.8
+    slot_boundary:
+    - x: -65.54657979377639
+      y: 61.98610471481478
+      z: 0.199174
+    - x: -71.34647917400561
+      y: 61.95194071012347
+      z: 0.199174
+    - x: -71.32998620622361
+      y: 59.151989285185216
+      z: 0.199174
+    - x: -65.53008682599439
+      y: 59.18615328987652
+      z: 0.199174
+    adjacent_stationary_vehicle_poses: []
+    both_sides_available: false
+    road_to_entrance_corridor:
+      width_m: 2.8
+      max_ground_height_change_m: 0.15235717967152596
+      ground_sample_spacing_m: 0.3
+      clearance_verified: false
+      modeled_clearance_verified: true
+      collision_model: parking_barriers_open
+      max_sample_step_m: 0.1457672044634819
+      surface_transition_status: curb_review_required
+    entrance_to_slot_corridor:
+      width_m: 2.8
+      max_ground_height_change_m: 0.007093504071235657
+      ground_sample_spacing_m: 0.3
+      clearance_verified: false
+      modeled_clearance_verified: true
+      collision_model: parking_barriers_open
+      max_sample_step_m: 0.00041015446186065674
+      surface_transition_status: smooth_samples
+    entry_surface_verified: true
+    vehicle_maneuver_verified: false
+    entrance_status: requires_barrier_open
+    required_barrier_ids:
+    - 1404381692456462090
+    - 11245956043486948969
+    world_modified: false
+    goal_status: live slot samples checked; conditional entry model
+  score_components:
+    preferred_length: 23.503
+    centered_signal: 14.006
+    separated_curves: 20
+    parking_naturalness: 12
+    parked_neighbors: 0
+    initial_straight: 17.7
+    after_signal_straight: 8
+    visual_readability: 2
+    implementation_simplicity: 4
+    lot_entry: 12
+  score: 113.209
+  eligible: true
+  rejection_reasons: []
+  id: candidate_0136
+  path_index: 135
+  execution_ready: false
+  parking_entry_status: requires_barrier_open
+  start_pose:
+    x: -184.588852
+    y: 64.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+  end_index: 127
+  start_source: live Town05 driving waypoint (reverse directed graph)
+  nearest_spawn_distance_m: 8.429
+  waypoints:
+  - x: -184.598221
+    y: 98.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+  - x: -184.601532
+    y: 110.35257
+    z: 0.05545
+    yaw: 1.5710719639677198
+  - x: -164.612152
+    y: 135.174225
+    z: 0.05545
+    yaw: 0.1825117558253109
+  - x: -159.635635
+    y: 135.576385
+    z: 0.05545
+    yaw: -0.007723964549110863
+  - x: -149.635925
+    y: 135.499146
+    z: 0.05545
+    yaw: -0.007723964549110863
+  - x: -119.636818
+    y: 135.267426
+    z: 0.05545
+    yaw: -0.007724159084706115
+  - x: -89.695114
+    y: 135.034042
+    z: 0.05545
+    yaw: -0.01865386218410783
+  - x: -76.178207
+    y: 132.068939
+    z: 0.05545
+    yaw: -0.41322959027922673
+  - x: -55.063148
+    y: 100.557823
+    z: 0.05545
+    yaw: -1.5476353474266953
+  - x: -55.023071
+    y: 94.648666
+    z: 0.05545
+    yaw: -1.5649059470958593
+  reference_path:
+  - x: -184.588852
+    y: 64.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 44
+    section_id: 0
+    lane_id: -2
+    s: 52.766871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 0.0
+  - x: -184.589401
+    y: 66.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 44
+    section_id: 0
+    lane_id: -2
+    s: 54.766871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 2.0
+  - x: -184.589951
+    y: 68.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 44
+    section_id: 0
+    lane_id: -2
+    s: 56.766871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 4.0
+  - x: -184.5905
+    y: 70.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 44
+    section_id: 0
+    lane_id: -2
+    s: 58.766871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 6.0
+  - x: -184.591049
+    y: 72.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 44
+    section_id: 0
+    lane_id: -2
+    s: 60.766871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 8.0
+  - x: -184.591599
+    y: 74.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 1.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 10.0
+  - x: -184.592163
+    y: 76.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 3.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 12.0
+  - x: -184.592712
+    y: 78.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 5.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 14.0
+  - x: -184.593262
+    y: 80.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 7.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 16.0
+  - x: -184.593811
+    y: 82.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 9.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 18.0
+  - x: -184.59436
+    y: 84.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 11.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 20.0
+  - x: -184.59491
+    y: 86.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 13.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 22.0
+  - x: -184.595474
+    y: 88.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 15.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 24.0
+  - x: -184.596024
+    y: 90.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 17.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 26.0
+  - x: -184.596573
+    y: 92.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 19.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 28.0
+  - x: -184.597122
+    y: 94.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 21.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 30.0
+  - x: -184.597672
+    y: 96.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 23.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 32.0
+  - x: -184.598221
+    y: 98.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 25.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 34.0
+  - x: -184.59877
+    y: 100.352577
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 27.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 36.0
+  - x: -184.599319
+    y: 102.35257
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 29.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 38.0
+  - x: -184.599869
+    y: 104.35257
+    z: 0.05545
+    yaw: 1.5710716976516108
+    road_id: 552
+    section_id: 0
+    lane_id: -2
+    s: 31.076871
+    lane_width_m: 3.5
+    junction_id: 396
+    distance_from_start_m: 40.0
+  - x: -184.600433
+    y: 106.35257
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 0.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 42.0
+  - x: -184.600983
+    y: 108.35257
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 2.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 44.0
+  - x: -184.601532
+    y: 110.35257
+    z: 0.05545
+    yaw: 1.5710719639677198
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 4.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 46.0
+  - x: -184.581985
+    y: 112.139687
+    z: 0.05545
+    yaw: 1.5305740722192118
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 6.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 47.787
+  - x: -184.460434
+    y: 113.781013
+    z: 0.05545
+    yaw: 1.4631710629259607
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 8.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 49.433
+  - x: -184.228607
+    y: 115.410431
+    z: 0.05545
+    yaw: 1.3957675210004912
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 10.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 51.079
+  - x: -183.887558
+    y: 117.020523
+    z: 0.05545
+    yaw: 1.3283650443394575
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 12.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 52.725
+  - x: -183.438858
+    y: 118.604004
+    z: 0.05545
+    yaw: 1.260961502413988
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 14.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 54.371
+  - x: -182.884506
+    y: 120.153656
+    z: 0.05545
+    yaw: 1.1935590257529543
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 16.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 56.016
+  - x: -182.227051
+    y: 121.66246
+    z: 0.05545
+    yaw: 1.1261554838274848
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 18.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 57.662
+  - x: -181.469467
+    y: 123.12355
+    z: 0.05545
+    yaw: 1.0587524745342336
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 20.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 59.308
+  - x: -180.615189
+    y: 124.530304
+    z: 0.05545
+    yaw: 0.9913494652409824
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 22.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 60.954
+  - x: -179.668106
+    y: 125.876328
+    z: 0.05545
+    yaw: 0.923945923315513
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 24.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 62.6
+  - x: -178.632523
+    y: 127.155495
+    z: 0.05545
+    yaw: 0.8565434466544792
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 26.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 64.245
+  - x: -177.513123
+    y: 128.362015
+    z: 0.05545
+    yaw: 0.7891399047290097
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 28.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 65.891
+  - x: -176.315018
+    y: 129.490402
+    z: 0.05545
+    yaw: 0.7217368954357587
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 30.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 67.537
+  - x: -175.043625
+    y: 130.535538
+    z: 0.05545
+    yaw: 0.6543338861425065
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 32.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 69.183
+  - x: -173.704742
+    y: 131.492661
+    z: 0.05545
+    yaw: 0.5869308768492554
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 34.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 70.829
+  - x: -172.304428
+    y: 132.357437
+    z: 0.05545
+    yaw: 0.5195273349237859
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 36.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 72.475
+  - x: -170.84903
+    y: 133.125931
+    z: 0.05545
+    yaw: 0.45212432563053473
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 38.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 74.12
+  - x: -169.3452
+    y: 133.794662
+    z: 0.05545
+    yaw: 0.38472131633728274
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 40.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 75.766
+  - x: -167.799728
+    y: 134.36058
+    z: 0.05545
+    yaw: 0.3173183070440315
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 42.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 77.412
+  - x: -166.219666
+    y: 134.821136
+    z: 0.05545
+    yaw: 0.2499152977507804
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 44.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 79.058
+  - x: -164.612152
+    y: 135.174225
+    z: 0.05545
+    yaw: 0.1825117558253109
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 46.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 80.704
+  - x: -162.984528
+    y: 135.418228
+    z: 0.05545
+    yaw: 0.11510927916427717
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 48.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 82.349
+  - x: -161.344147
+    y: 135.552063
+    z: 0.05545
+    yaw: 0.047705737238807694
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 50.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 83.995
+  - x: -159.635635
+    y: 135.576385
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 52.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 85.704
+  - x: -157.635696
+    y: 135.560944
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 54.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 87.704
+  - x: -155.635757
+    y: 135.545486
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 56.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 89.704
+  - x: -153.635803
+    y: 135.530045
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 58.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 91.704
+  - x: -151.635864
+    y: 135.514603
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 60.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 93.704
+  - x: -149.635925
+    y: 135.499146
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 62.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 95.704
+  - x: -147.635986
+    y: 135.483704
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 64.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 97.704
+  - x: -145.636047
+    y: 135.468246
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 66.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 99.704
+  - x: -143.636108
+    y: 135.452805
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 68.806871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 101.704
+  - x: -141.636169
+    y: 135.437347
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 1.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 103.704
+  - x: -139.63623
+    y: 135.421906
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 3.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 105.704
+  - x: -137.636292
+    y: 135.406448
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 5.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 107.704
+  - x: -135.636353
+    y: 135.391006
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 7.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 109.704
+  - x: -133.636414
+    y: 135.375565
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 9.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 111.704
+  - x: -131.636475
+    y: 135.360107
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 11.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 113.704
+  - x: -129.636536
+    y: 135.344666
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 13.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 115.704
+  - x: -127.636581
+    y: 135.329208
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 15.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 117.704
+  - x: -125.636642
+    y: 135.313766
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 17.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 119.704
+  - x: -123.636703
+    y: 135.298325
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 19.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 121.704
+  - x: -121.636757
+    y: 135.282867
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 21.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 123.704
+  - x: -119.636818
+    y: 135.267426
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 23.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 125.704
+  - x: -117.636879
+    y: 135.251968
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 25.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 127.704
+  - x: -115.63694
+    y: 135.236526
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 27.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 129.704
+  - x: -113.637001
+    y: 135.221085
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 29.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 131.704
+  - x: -111.637062
+    y: 135.205627
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 31.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 133.704
+  - x: -109.637115
+    y: 135.190186
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 1898
+    section_id: 0
+    lane_id: -2
+    s: 33.366871
+    lane_width_m: 3.5
+    junction_id: 1882
+    distance_from_start_m: 135.704
+  - x: -107.637177
+    y: 135.174728
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 1.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 137.704
+  - x: -105.637238
+    y: 135.159286
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 3.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 139.704
+  - x: -103.637291
+    y: 135.143829
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 5.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 141.704
+  - x: -101.637352
+    y: 135.128387
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 7.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 143.704
+  - x: -99.637413
+    y: 135.11293
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 9.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 145.704
+  - x: -97.637474
+    y: 135.097488
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 11.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 147.704
+  - x: -95.637535
+    y: 135.082047
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 13.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 149.704
+  - x: -93.637596
+    y: 135.066589
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 15.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 151.704
+  - x: -91.63765
+    y: 135.051147
+    z: 0.05545
+    yaw: -0.007724159084706115
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 17.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 153.704
+  - x: -89.695114
+    y: 135.034042
+    z: 0.05545
+    yaw: -0.01865386218410783
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 19.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 155.647
+  - x: -87.955864
+    y: 134.958664
+    z: 0.05545
+    yaw: -0.06797583027659229
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 21.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 157.387
+  - x: -86.222443
+    y: 134.797607
+    z: 0.05545
+    yaw: -0.11729779004669837
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 23.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 159.128
+  - x: -84.499069
+    y: 134.551315
+    z: 0.05545
+    yaw: -0.16661975813918278
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 25.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 160.869
+  - x: -82.78994
+    y: 134.220337
+    z: 0.05545
+    yaw: -0.21594171790928887
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 27.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 162.61
+  - x: -81.099205
+    y: 133.805511
+    z: 0.05545
+    yaw: -0.26526369432415176
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 29.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 164.351
+  - x: -79.430977
+    y: 133.307816
+    z: 0.05545
+    yaw: -0.314585637449501
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 31.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 166.092
+  - x: -77.789307
+    y: 132.7285
+    z: 0.05545
+    yaw: -0.36390761386436393
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 33.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 167.833
+  - x: -76.178207
+    y: 132.068939
+    z: 0.05545
+    yaw: -0.41322959027922673
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 35.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 169.574
+  - x: -74.601578
+    y: 131.33075
+    z: 0.05545
+    yaw: -0.462551533404576
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 37.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 171.315
+  - x: -73.063263
+    y: 130.515732
+    z: 0.05545
+    yaw: -0.5118735098194389
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 39.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 173.055
+  - x: -71.567001
+    y: 129.62587
+    z: 0.05545
+    yaw: -0.5611954862343017
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 41.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 174.796
+  - x: -70.116432
+    y: 128.663315
+    z: 0.05545
+    yaw: -0.6105174293596511
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 43.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 176.537
+  - x: -68.71508
+    y: 127.630402
+    z: 0.05545
+    yaw: -0.6598394390640275
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 45.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 178.278
+  - x: -67.366356
+    y: 126.529663
+    z: 0.05545
+    yaw: -0.7091613821893767
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 47.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 180.019
+  - x: -66.07354
+    y: 125.363785
+    z: 0.05545
+    yaw: -0.758483325314726
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 49.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 181.76
+  - x: -64.839783
+    y: 124.135559
+    z: 0.05545
+    yaw: -0.8078053350191025
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 51.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 183.501
+  - x: -63.668072
+    y: 122.848015
+    z: 0.05545
+    yaw: -0.8571272781444518
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 53.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 185.242
+  - x: -62.561268
+    y: 121.504272
+    z: 0.05545
+    yaw: -0.906449221269801
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 55.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 186.983
+  - x: -61.522057
+    y: 120.10759
+    z: 0.05545
+    yaw: -0.9557711643951502
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 57.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 188.723
+  - x: -60.552971
+    y: 118.661369
+    z: 0.05545
+    yaw: -1.0050931740995268
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 59.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 190.464
+  - x: -59.656364
+    y: 117.169128
+    z: 0.05545
+    yaw: -1.0544151838039033
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 61.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 192.205
+  - x: -58.834419
+    y: 115.634506
+    z: 0.05545
+    yaw: -1.1037370603502252
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 63.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 193.946
+  - x: -58.089134
+    y: 114.061218
+    z: 0.05545
+    yaw: -1.1530590034755746
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 65.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 195.687
+  - x: -57.422318
+    y: 112.453102
+    z: 0.05545
+    yaw: -1.202381013179951
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 67.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 197.428
+  - x: -56.835602
+    y: 110.814072
+    z: 0.05545
+    yaw: -1.251702889726273
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 69.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 199.169
+  - x: -56.330399
+    y: 109.148102
+    z: 0.05545
+    yaw: -1.3010248994306495
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 71.366871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 200.91
+  - x: -55.907963
+    y: 107.459251
+    z: 0.05545
+    yaw: -1.3503473086091893
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 0.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 202.65
+  - x: -55.56929
+    y: 105.751633
+    z: 0.05545
+    yaw: -1.3996690519974566
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 2.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 204.391
+  - x: -55.31522
+    y: 104.029396
+    z: 0.05545
+    yaw: -1.4489913280179423
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 4.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 206.132
+  - x: -55.146358
+    y: 102.296715
+    z: 0.05545
+    yaw: -1.4983130714062096
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 6.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 207.873
+  - x: -55.063148
+    y: 100.557823
+    z: 0.05545
+    yaw: -1.5476353474266953
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 8.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 209.614
+  - x: -55.046631
+    y: 98.64859
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 10.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 211.523
+  - x: -55.034851
+    y: 96.648628
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 12.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 213.523
+  - x: -55.023071
+    y: 94.648666
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 14.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 215.523
+  - x: -55.011292
+    y: 92.648697
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 16.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 217.523
+  - x: -54.999508
+    y: 90.648735
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 18.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 219.523
+  - x: -54.987728
+    y: 88.648766
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 20.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 221.523
+  - x: -54.975948
+    y: 86.648796
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 22.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 223.523
+  - x: -54.964169
+    y: 84.648834
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 24.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 225.523
+  - x: -54.952385
+    y: 82.648865
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 26.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 227.523
+  - x: -54.940605
+    y: 80.648903
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 28.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 229.523
+  - x: -54.928825
+    y: 78.648933
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 30.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 231.523
+  - x: -54.917046
+    y: 76.648972
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 32.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 233.523
+  - x: -54.905262
+    y: 74.64901
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 1290
+    section_id: 0
+    lane_id: -2
+    s: 34.006871
+    lane_width_m: 3.5
+    junction_id: 1126
+    distance_from_start_m: 235.523
+  - x: -54.893486
+    y: 72.64904
+    z: 0.05545
+    yaw: -1.5649059470958593
+    road_id: 47
+    section_id: 0
+    lane_id: -2
+    s: 1.976871
+    lane_width_m: 3.5
+    junction_id: null
+    distance_from_start_m: 237.523
+permanent_world_changes: false
+temporary_barriers_hidden: true
+limitations:
+- Route/trajectory acceptance is separate from physical parking entry.
+- A failed probe alone does not prove every vehicle path is impossible.
+live:
+  server_version: 0.9.16
+  world_id: 15027045993730601239
+  map: Carla/Maps/Town05
+  frame: 34282
+  opendrive_sha256: 7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851
+reference_path_max_error_m: 1.526511914562434e-05
+live_traffic_lights:
+- actor_id: 126
+  opendrive_id: '2413'
+  stop_pose:
+    x: -150.307159
+    y: 135.504333
+    z: 0.05545
+    yaw: -0.007723964549110863
+    road_id: 45
+    section_id: 0
+    lane_id: -2
+    s: 62.135621
+    lane_width_m: 3.5
+    junction_id: null
+  route_index: 52
+  distance_from_start_m: 95.033
+  match_error_m: 0.6713
+  state_at_survey: Red
+- actor_id: 95
+  opendrive_id: '2395'
+  stop_pose:
+    x: -56.34618
+    y: 109.204987
+    z: 0.05545
+    yaw: -1.2993528337402431
+    road_id: 46
+    section_id: 0
+    lane_id: -2
+    s: 71.299066
+    lane_width_m: 3.5
+    junction_id: null
+  route_index: 108
+  distance_from_start_m: 200.851
+  match_error_m: 0.059
+  state_at_survey: Red
+barriers:
+- id: 1404381692456462090
+  name: SM_ParkingBarrier3_SM_0
+  pose:
+    x: -61.398449
+    y: 57.092354
+    z: 0.00293
+    yaw: -1.5707965931110055
+  bbox_center:
+    x: -61.38552474975586
+    y: 58.429168701171875
+    z: 0.7030915021896362
+  bbox_extent:
+    x: 1.7354799509048462
+    y: 0.06369943171739578
+    z: 0.49726247787475586
+  bbox_yaw_deg: 90.00001525878906
+  collision_ray_present: true
+- id: 11245956043486948969
+  name: SM_ParkingBarrier4_SM_0
+  pose:
+    x: -61.478359
+    y: 64.128204
+    z: 0.002903
+    yaw: 1.5707983241657142
+  bbox_center:
+    x: -61.49128341674805
+    y: 62.79138946533203
+    z: 0.7030643224716187
+  bbox_extent:
+    x: 1.7354799509048462
+    y: 0.06369943171739578
+    z: 0.49726247787475586
+  bbox_yaw_deg: -90.00011444091797
+  collision_ray_present: true
+closed_barrier_bbox_gap_m: 0.8911180248826724
+autoware: *id004
+sequence:
+  first_curve_to_stop_m: 9.329
+  stop_to_second_curve_m: 60.614
+  second_curve_to_approach_m: 27.909
+  all_traffic_lights: *id005
+hidden_collision_rays_clear: true
+model_open_barriers: false
+ground_profile:
+  path: configs/generated/validation/candidate_0136_final/ground_profile.csv
+  samples: 87
+  missing: 0
+  center_height_range_m: 0.15239684283733368
+  center_max_sample_step_m: 0.15239409357309341
+probe_ground_profile:
+  path: configs/generated/validation/candidate_0136_final/probe_ground_profile.csv
+  samples: 294
+  missing: 0
+  center_height_range_m: 0.15241913124918938
+  center_max_sample_step_m: 0.10351990163326263
+entrance_cross_sections:
+- height_above_entry_m: 0.3
+  left_m: 4.09583910379916
+  right_m: 4.036630024922102
+  width_m: 8.132469128721262
+  bounded: true
+- height_above_entry_m: 0.6
+  left_m: 4.09583910379916
+  right_m: 4.036630024922102
+  width_m: 8.132469128721262
+  bounded: true
+- height_above_entry_m: 1.0
+  left_m: 4.09583910379916
+  right_m: 4.036630024922102
+  width_m: 8.132469128721262
+  bounded: true
+- height_above_entry_m: 1.4
+  left_m: 4.608367822589821
+  right_m: 4.651039646404599
+  width_m: 9.25940746899442
+  bounded: true
+entrance_width_m: 8.132469128721262
+slot_clearance:
+  ground_sample_count: 35
+  min_z: 0.19615904986858368
+  max_z: 0.20218810439109802
+  semantic_labels:
+  - Terrain
+  bbox_clearance_verified: true
+  clearance_heights_m:
+  - 0.3
+  - 0.8
+  - 1.35
+vehicle_probe:
+  dimensions_m:
+    length: 4.89238166809082
+    width: 1.8367133140563965
+    height: 1.490277647972107
+  status: passed
+  reached_goal: true
+  collision_count: 0
+  collisions: []
+  max_abs_pitch_deg: 2.9229724407196045
+  max_abs_roll_deg: 3.402924060821533
+  z_range_m: 0.15231876075267792
+  max_speed_mps: 0.8573673186797062
+  final_goal_distance_m: 0.6360965770562994
+  cleanup_errors: []
+  actors_destroyed: true
+  telemetry_csv: configs/generated/validation/candidate_0136_final/vehicle_telemetry.csv
+slot_dimension_surplus_m:
+  length: 0.9076183319091795
+  width: 0.9632866859436033
+adjacent_vehicle_space:
+  '-1': false
+  '1': false
+barriers_restored: true
+capture:
+  error: No image received; synchronous world requires its existing tick owner. No
+    tick was issued.
+error: 'RuntimeError: time-out of 10000ms while waiting for the simulator, make sure
+  the simulator is ready and connected to localhost:2000'
+spectator_restore_error: time-out of 10000ms while waiting for the simulator, make
+  sure the simulator is ready and connected to localhost:2000

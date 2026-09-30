@@ -20,13 +20,7 @@ def launch_setup(context):
         raise ValueError('baseline.launch.py runs stock MPC/PID; use experiment.launch.py to attach another controller')
     use_sim_time = LaunchConfiguration('use_sim_time')
 
-    home = os.path.expanduser('~')
-    map_path = os.path.join(
-        home,
-        'autoware_data',
-        'maps',
-        'Town05'
-    )
+    map_path = LaunchConfiguration('map_path')
 
     carla_interface_launch = os.path.join(
         get_package_share_directory('autoware_carla_interface'),
@@ -151,6 +145,7 @@ def launch_setup(context):
 def generate_launch_description():
     share = get_package_share_directory('project_support')
     defaults = dict(
+        map_path=os.path.expanduser('~/autoware_data/maps/Town05'),
         use_sim_time='true', goal_mode='scenario', scenario='straight_30m', controller='stock',
         scenarios_file=os.path.join(share, 'config', 'scenarios.yaml'),
         results_dir=os.path.expanduser('~/Programming_Project/results'),

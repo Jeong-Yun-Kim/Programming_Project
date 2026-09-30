@@ -8,6 +8,7 @@ import pytest
 from autoware_planning_msgs.msg import LaneletRoute
 from autoware_vehicle_msgs.msg import SteeringReport
 from nav_msgs.msg import Odometry
+from std_srvs.srv import SetBool
 
 from project_support.baseline_manager import BaselineManager, pose_message
 
@@ -25,6 +26,14 @@ def manager():
     node.state_wall = node.preparation_wall = time.monotonic()
     node.goal_since = node.goal_sample_ros = None
     node.engage_ros = node.reset_ros = 10.0
+    node.reset_wall = time.monotonic()
+    node.steering = None
+    node.steering_wall = node.last_neutral_log = 0.0
+    node.neutral_since = node.neutral_sample_ros = None
+    node.steering_reset_enabled = False
+    node.steering_reset_future = None
+    node.steering_reset_client = Mock()
+    node.steering_reset_client.call_async.return_value.result.return_value = SetBool.Response(success=True)
     node.pending_goal = node.log_event = node.logger_ack = node.future = None
     node.gate_engaged = False
     node.route = LaneletRoute()
@@ -105,52 +114,139 @@ def test_neutral_requires_post_reset_feedback_and_times_out():
     node.steering.steering_tire_angle = 0.02
     node.odom.twist.twist.linear.x = 0.0
     node.step()
+    node.transition.assert_not_called()  # One neutral report is not a hold.
+    for stamp in (11., 11.2, 11.4, 11.6):
+        steering_sample(node, stamp)
+    node.step()
     node.transition.assert_called_once_with('SETTLE')
     node.transition.reset_mock()
     node.steering.steering_tire_angle = -0.04
-    node.state_wall -= 6.0
+    node.reset_wall -= 6.0
     node.step()
     node.finish.assert_called_once_with(False, 'steering_reset_timeout')
+    message = node.get_logger().error.call_args.args[0]
+    assert message.startswith('Steering neutral timeout:')
+    for key in ('angle=', 'report_age=', 'speed=', 'gate_engaged=', 'reset_age=',
+                'report_stamp=', 'reset_ros=', 'carla_velocity='):
+        assert key in message
+    node.vehicle.apply_control.assert_not_called()
 
 
-def test_neutral_control_only_while_preparing_stopped_and_disengaged():
+def test_neutral_hold_requires_both_speeds_and_disengage():
     node = manager()
     node.state = 'NEUTRAL'
     node.odom.twist.twist.linear.x = 0.0
-    node.neutral_control()
-    control = node.vehicle.apply_control.call_args.args[0]
-    assert control.steer == control.throttle == 0.0
-    assert control.brake > 0.0
-    node.vehicle.apply_control.reset_mock()
-    for field, value in (('state', 'DRIVING'), ('state', 'SETTLE'),
-                         ('state', 'LOGGER_RECORD'), ('gate_engaged', True), ('odom_wall', 0.)):
+    for stamp in (11., 11.2, 11.4, 11.6):
+        steering_sample(node, stamp)
+    assert node.steering_stable()
+    for field, value in (('gate_engaged', True), ('odom_wall', 0.)):
         old = getattr(node, field)
         setattr(node, field, value)
-        node.neutral_control()
-        node.vehicle.apply_control.assert_not_called()
+        assert not node.steering_stable()
         setattr(node, field, old)
     node.vehicle.get_velocity.return_value.length.return_value = 0.2
-    node.neutral_control()
+    assert not node.steering_stable()
+    node.vehicle.get_velocity.return_value.length.return_value = 0.0
+    node.odom.twist.twist.linear.x = 0.2
+    assert not node.steering_stable()
     node.vehicle.apply_control.assert_not_called()
 
 
-def test_reset_control_stops_and_neutral_is_observed_for_half_a_second():
+def steering_sample(node, stamp, angle=0.01):
+    msg = SteeringReport(steering_tire_angle=angle)
+    msg.stamp.sec = int(stamp)
+    msg.stamp.nanosec = round((stamp-int(stamp))*1e9)
+    node.ros_time = lambda: stamp
+    node.on_steering(msg)
+
+
+def test_neutral_is_observed_for_half_a_second_before_routing():
     node = manager()
     node.state = 'SETTLE'
     node.mode = 'rviz'
-    node.steering = SteeringReport(steering_tire_angle=0.01)
-    node.steering.stamp.sec = 11
-    node.ros_time = lambda: 11.
     with patch('project_support.baseline_manager.time.monotonic', return_value=100.):
-        node.state_wall = 99.6
+        node.state_wall = 99.4
         node.preparation_wall = node.odom_wall = node.steering_wall = 100.
         node.odom.twist.twist.linear.x = 0.0
+        for stamp in (11., 11.2, 11.4):
+            steering_sample(node, stamp)
         node.step()
-        node.transition.assert_not_called()
-        node.state_wall = 99.4
+        node.transition.assert_called_once_with('NEUTRAL')
+        node.transition.reset_mock()
+        steering_sample(node, 11.6)
         node.step()
         node.transition.assert_called_once_with('ROUTE')
     node.vehicle.apply_control.assert_not_called()
+
+
+@pytest.mark.parametrize('bad', ['excursion', 'duplicate', 'gap', 'reversal', 'wall_gap'])
+def test_every_report_must_be_continuous_and_neutral(bad):
+    node = manager()
+    node.state = 'NEUTRAL'
+    node.odom.twist.twist.linear.x = 0.0
+    for stamp in (11., 11.2, 11.4):
+        steering_sample(node, stamp)
+    if bad == 'excursion':
+        steering_sample(node, 11.45, angle=0.031)
+    elif bad == 'duplicate':
+        steering_sample(node, 11.4)
+    elif bad == 'gap':
+        steering_sample(node, 12.0)
+    elif bad == 'reversal':
+        steering_sample(node, 11.3)
+    else:
+        node.steering_wall -= 1.
+        steering_sample(node, 11.45)
+    steering_sample(node, 12.1 if bad == 'gap' else 11.6)
+    node.step()
+    node.transition.assert_not_called()
+    node.finish.assert_not_called()
+
+
+def test_steering_mode_waits_for_ack_and_propagates_rejection():
+    node = manager()
+    future = node.steering_reset_client.call_async.return_value
+    future.done.return_value = False
+    assert not node.steering_reset_mode(True)
+    assert node.steering_reset_client.call_async.call_args.args[0].data
+    assert not node.steering_reset_mode(True)
+    future.done.return_value = True
+    assert node.steering_reset_mode(True)
+    assert not node.steering_reset_mode(False)
+    assert not node.steering_reset_client.call_async.call_args.args[0].data
+    assert node.steering_reset_mode(False)
+    future.result.return_value = SetBool.Response(success=False, message='not stopped')
+    assert not node.steering_reset_mode(True)
+    with pytest.raises(RuntimeError, match='not stopped'):
+        node.steering_reset_mode(True)
+    node.vehicle.apply_control.assert_not_called()
+
+
+def test_engage_waits_for_release_ack_and_checks_measured_steering_again():
+    node = manager()
+    node.state = 'LOGGER_RECORD'
+    node.completed = 1
+    node.logger_ack = dict(command='record')
+    node.steering_reset_enabled = True
+    node.odom.twist.twist.linear.x = 0.0
+    for stamp in (11., 11.2, 11.4, 11.6):
+        steering_sample(node, stamp)
+    future = node.steering_reset_client.call_async.return_value
+    future.done.return_value = False
+    node.step()
+    assert not node.steering_reset_client.call_async.call_args.args[0].data
+    node.step()
+    node.transition.assert_not_called()
+    future.done.return_value = True
+    node.step()
+    node.transition.assert_called_once_with('DRIVING')
+    assert 'Run 2 start steering neutral: tire_angle=0.010000 rad' in (
+        node.get_logger().info.call_args.args[0])
+    node.transition.reset_mock()
+    steering_sample(node, 11.7, angle=0.04)
+    node.step()
+    node.transition.assert_not_called()
+    node.finish.assert_called_once_with(False, 'steering_not_neutral_before_engage')
 
 
 def test_completion_target_does_not_replace_requested_goal():
@@ -172,6 +268,7 @@ def test_each_run_resets_motion_and_requires_new_steering_feedback(mode):
     node.mode = mode
     node.scenario = dict(vehicle='vehicle.lincoln.mkz_2020', start_pose=node.goal)
     vehicle = Mock(type_id=node.scenario['vehicle'], attributes={'role_name': 'ego_vehicle'})
+    vehicle.get_velocity.return_value.length.return_value = 0.0
     node.world = Mock()
     node.world.get_map.return_value.name = 'Town05'
     node.world.get_actors.return_value.filter.return_value = [vehicle]
@@ -232,6 +329,8 @@ def test_success_and_timeout_cleanup_both_start_the_second_run(success):
     node.future.result.return_value.status = SimpleNamespace(success=True)
     node.step()
     assert node.state == 'RESET'
+    node.step()
+    node.reset_vehicle.assert_not_called()  # Interface must acknowledge first.
     node.step()
     node.reset_vehicle.assert_called_once()
     assert node.state == 'NEUTRAL'

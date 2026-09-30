@@ -20,6 +20,7 @@ from autoware_vehicle_msgs.msg import Engage, SteeringReport
 from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String
+from std_srvs.srv import SetBool
 from tier4_control_msgs.msg import GateMode
 
 from project_support.baseline_logger import quaternion_to_yaw, wrap_angle
@@ -84,6 +85,10 @@ class BaselineManager(Node):
         self.odom_wall = 0.0
         self.steering = None
         self.steering_wall = 0.0
+        self.neutral_since = self.neutral_sample_ros = None
+        self.steering_reset_enabled = False
+        self.steering_reset_future = None
+        self.last_neutral_log = 0.0
         self.goal_sample_ros = None
         self.completion_target = None
         self.route_state = RouteState.UNKNOWN
@@ -110,6 +115,8 @@ class BaselineManager(Node):
             self.create_subscription(PoseStamped, self.config['goal_topic'], self.on_goal, 10)
         self.route_client = self.create_client(SetRoutePoints, '/api/routing/set_route_points')
         self.clear_client = self.create_client(ClearRoute, '/api/routing/clear_route')
+        self.steering_reset_client = self.create_client(
+            SetBool, '/carla/steering_reset')
         self.gate_mode_pub = self.create_publisher(GateMode, '/control/gate_mode_cmd', 10)
         self.engage_pub = self.create_publisher(Engage, '/autoware/engage', 10)
         self.log_pub = self.create_publisher(String, '/experiment/log_event', qos)
@@ -133,7 +140,18 @@ class BaselineManager(Node):
             self.check_goal(msg)
 
     def on_steering(self, msg):
+        previous_wall = self.steering_wall
         self.steering, self.steering_wall = msg, time.monotonic()
+        if self.state in ('NEUTRAL', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD'):
+            sample = stamp_seconds(msg.stamp)
+            previous = self.neutral_sample_ros
+            self.neutral_sample_ros = sample
+            if (not self.steering_neutral() or not self.preparation_stopped()
+                    or (previous is not None and sample <= previous)):
+                self.neutral_since = None
+            elif (self.neutral_since is None or previous is None
+                  or sample-previous >= 0.5 or self.steering_wall-previous_wall >= 0.5):
+                self.neutral_since = sample
 
     def on_trajectory(self, msg):
         self.trajectory = msg
@@ -238,15 +256,55 @@ class BaselineManager(Node):
                 and 0 <= self.ros_time()-stamp_seconds(self.steering.stamp) < 0.5
                 and abs(self.steering.steering_tire_angle) <= self.config['steering_reset_tolerance_rad'])
 
-    def neutral_control(self):
-        """Reset only a stopped, disengaged actor during preparation; never tick."""
-        import carla
-        if (self.state != 'NEUTRAL' or self.gate_engaged or self.odom is None
-                or time.monotonic()-self.odom_wall >= 0.5
-                or abs(self.odom.twist.twist.linear.x) >= 0.05
-                or self.vehicle.get_velocity().length() >= 0.05):
-            return
-        self.vehicle.apply_control(carla.VehicleControl(steer=0.0, throttle=0.0, brake=1.0))
+    def preparation_stopped(self):
+        return (not self.gate_engaged and self.odom is not None
+                and time.monotonic()-self.odom_wall < 0.5
+                and abs(self.odom.twist.twist.linear.x) < 0.05
+                and self.vehicle is not None and self.vehicle.get_velocity().length() < 0.05)
+
+    def steering_stable(self):
+        return (self.preparation_stopped() and self.steering_neutral()
+                and self.neutral_since is not None and self.neutral_sample_ros is not None
+                and self.neutral_sample_ros-self.neutral_since >= 0.5)
+
+    def steering_reset_mode(self, enabled):
+        """Ask the sole CARLA control owner to hold neutral during preparation."""
+        if self.steering_reset_future is not None:
+            if not self.steering_reset_future.done():
+                if time.monotonic()-self.steering_reset_request_wall > 5.0:
+                    raise RuntimeError('CARLA steering reset service response timeout')
+                return False
+            future, self.steering_reset_future = self.steering_reset_future, None
+            response = future.result()
+            if not response.success:
+                raise RuntimeError(f'CARLA steering reset rejected: {response.message}')
+            self.steering_reset_enabled = self.steering_reset_requested
+        if self.steering_reset_enabled == enabled:
+            return True
+        if self.steering_reset_client.service_is_ready():
+            self.steering_reset_requested = enabled
+            self.steering_reset_request_wall = time.monotonic()
+            self.steering_reset_future = self.steering_reset_client.call_async(
+                SetBool.Request(data=enabled))
+        return False
+
+    def steering_diagnostics(self):
+        stamp = stamp_seconds(self.steering.stamp) if self.steering else float('nan')
+        angle = self.steering.steering_tire_angle if self.steering else float('nan')
+        report_age = time.monotonic()-self.steering_wall if self.steering else float('inf')
+        speed = abs(self.odom.twist.twist.linear.x) if self.odom else float('nan')
+        try:
+            velocity = self.vehicle.get_velocity()
+            carla_velocity = f'({velocity.x:.6f},{velocity.y:.6f},{velocity.z:.6f})'
+            carla_speed = velocity.length()
+        except Exception:
+            carla_velocity, carla_speed = 'unavailable', float('nan')
+        return (f'angle={angle:.6f} rad, report_age={report_age:.3f} s, '
+                f'speed={speed:.6f} m/s, gate_engaged={self.gate_engaged}, '
+                f'reset_age={self.ros_time()-self.reset_ros:.3f} s, '
+                f'report_stamp={stamp:.9f}, report_ros_age={self.ros_time()-stamp:.3f} s, '
+                f'reset_ros={self.reset_ros:.9f}, carla_velocity={carla_velocity} m/s, '
+                f'carla_speed={carla_speed:.6f} m/s')
 
     def reset_vehicle(self):
         import carla
@@ -265,6 +323,8 @@ class BaselineManager(Node):
         if len(vehicles) != 1 or vehicles[0].type_id != self.scenario['vehicle']:
             raise RuntimeError('Expected exactly one ego_vehicle: vehicle.lincoln.mkz_2020')
         self.vehicle = vehicles[0]
+        if self.vehicle.get_velocity().length() >= 0.05:
+            raise RuntimeError('CARLA vehicle must be stopped before reset')
         if self.mode == 'scenario':
             p = self.scenario['start_pose']
             self.vehicle.set_transform(carla.Transform(
@@ -274,7 +334,9 @@ class BaselineManager(Node):
         self.vehicle.set_target_angular_velocity(carla.Vector3D())
         # The interface remains the sole CARLA tick/control owner.
         self.reset_ros = self.ros_time()
+        self.reset_wall = time.monotonic()
         self.steering = None
+        self.neutral_since = self.neutral_sample_ros = None
         self.trajectory = None
 
     def freeze_completion_target(self):
@@ -358,6 +420,7 @@ class BaselineManager(Node):
             return
         if self.state == 'DONE':
             self.command_engage(False)
+            self.steering_reset_mode(False)
             return
         if self.log_event and self.state.startswith('LOGGER_') and now-self.last_log_publish > 1:
             self.publish_log_event()
@@ -370,6 +433,9 @@ class BaselineManager(Node):
             self.abort_cleanup(f'Logger error: {self.logger_ack["error"]}')
             return
         preparing = self.state in ('LOGGER_BEGIN', 'STOP', 'CLEAR', 'RESET', 'NEUTRAL', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD')
+        if not preparing and self.state != 'DRIVING':
+            if not self.steering_reset_mode(False):
+                return
         if self.state in ('NEUTRAL', 'SETTLE', 'ROUTE', 'TRAJECTORY', 'LOGGER_RECORD'):
             self.command_engage(False)
         if preparing and now-self.preparation_wall > self.config['preparation_timeout_s']:
@@ -421,24 +487,31 @@ class BaselineManager(Node):
                 self.abort_cleanup('clear_route timeout')
             return
         if self.state == 'RESET':
+            self.command_engage(False)
+            if not self.steering_reset_mode(True):
+                return
             self.reset_vehicle()
+            self.get_logger().info(f'Steering reset: {self.steering_diagnostics()}')
             self.transition('NEUTRAL')
             return
         if self.state == 'NEUTRAL':
-            if stopped and self.steering_neutral():
+            if self.steering_stable():
                 self.get_logger().info(
-                    f'Steering neutral: tire_angle={self.steering.steering_tire_angle:.6f} rad')
-                # Stop all reset control here. SETTLE observes feedback with the
-                # stock command path alone before routing/engaging.
+                    f'Steering neutral: tire_angle={self.steering.steering_tire_angle:.6f} rad, '
+                    f'hold={self.neutral_sample_ros-self.neutral_since:.3f} s, '
+                    f'reset_wall_age={now-self.reset_wall:.3f} s, '
+                    f'reset_ros_age={self.ros_time()-self.reset_ros:.3f} s')
                 self.transition('SETTLE')
-            elif age > self.config['steering_reset_timeout_s']:
+            elif now-self.reset_wall > self.config['steering_reset_timeout_s']:
+                self.get_logger().error(f'Steering neutral timeout: {self.steering_diagnostics()}')
                 self.finish(False, 'steering_reset_timeout')
-            else:
-                self.neutral_control()
+            elif now-self.last_neutral_log >= 1.0:
+                self.get_logger().info(f'Steering neutral waiting: {self.steering_diagnostics()}')
+                self.last_neutral_log = now
             return
         if self.state == 'SETTLE':
             self.command_engage(False)
-            if not self.steering_neutral():
+            if not self.steering_stable():
                 self.transition('NEUTRAL')
                 return
             if age < max(0.5, self.config['settle_s']) or not stopped:
@@ -486,11 +559,14 @@ class BaselineManager(Node):
             return
         if self.state == 'LOGGER_RECORD':
             if self.acknowledged('record'):
-                if not stopped or not self.steering_neutral():
+                if not self.steering_stable():
                     self.finish(False, 'steering_not_neutral_before_engage')
                     return
+                if not self.steering_reset_mode(False):
+                    return
                 self.get_logger().info(
-                    f'Start steering neutral: tire_angle={self.steering.steering_tire_angle:.6f} rad')
+                    f'Run {self.completed + 1} start steering neutral: '
+                    f'tire_angle={self.steering.steering_tire_angle:.6f} rad')
                 self.transition('DRIVING')
             return
         if self.state == 'DRIVING':
@@ -591,6 +667,12 @@ def main(args=None):
     finally:
         if rclpy.ok():
             node.command_engage(False)
+            try:
+                deadline = time.monotonic() + 2.0
+                while not node.steering_reset_mode(False) and time.monotonic() < deadline:
+                    rclpy.spin_once(node, timeout_sec=0.1)
+            except Exception as exc:
+                node.get_logger().error(f'Unable to release steering reset: {exc}')
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

@@ -1,0 +1,66 @@
+coordinate_system: 'ROS map: meters, yaw radians; CARLA y/yaw negated'
+selected_id: candidate_0136
+eligibility_scope: road_sequence_and_modeled_parking_geometry
+shortlist:
+- id: candidate_0136
+  start:
+    x: -184.588852
+    y: 64.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+  total_length_m: 237.523
+  first_curve_distance_m: 46.0
+  first_traffic_light_distance_m: 95.033
+  traffic_light_opendrive_id: '2413'
+  after_light_distance_m: 142.49
+  second_curve_distance_m: 155.647
+  parking_approach: &id001
+    x: -54.893486
+    y: 72.64904
+    z: 0.05545
+    yaw: -1.5649059470958593
+  parking_goal: &id002
+    x: -68.438283
+    y: 60.569047
+    z: 0.199174
+    yaw: -3.135702273890756
+  parking_lot_distance_m: 13.704
+  parking_kind: barrier_lot
+  parking_entry_status: requires_barrier_open
+  autoware_validation_state: not_verified
+- id: candidate_0185
+  start:
+    x: -141.673248
+    y: 95.107208
+    z: 0.0
+    yaw: 3.1400863696772445
+  total_length_m: 246.754
+  first_curve_distance_m: 34.0
+  first_traffic_light_distance_m: 104.263
+  traffic_light_opendrive_id: '2413'
+  after_light_distance_m: 142.491
+  second_curve_distance_m: 164.877
+  parking_approach: *id001
+  parking_goal: *id002
+  parking_lot_distance_m: 13.704
+  parking_kind: barrier_lot
+  parking_entry_status: requires_barrier_open
+  autoware_validation_state: not_verified
+- id: candidate_0148
+  start:
+    x: -184.583878
+    y: 46.352577
+    z: 0.05545
+    yaw: 1.5710719639677198
+  total_length_m: 255.523
+  first_curve_distance_m: 64.0
+  first_traffic_light_distance_m: 113.033
+  traffic_light_opendrive_id: '2413'
+  after_light_distance_m: 142.49
+  second_curve_distance_m: 173.647
+  parking_approach: *id001
+  parking_goal: *id002
+  parking_lot_distance_m: 13.704
+  parking_kind: barrier_lot
+  parking_entry_status: requires_barrier_open
+  autoware_validation_state: not_verified

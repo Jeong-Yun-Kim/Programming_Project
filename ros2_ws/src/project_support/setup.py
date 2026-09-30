@@ -43,6 +43,8 @@ setup(
 
     entry_points={
         'console_scripts': [
+            'carla_traffic_light_bridge = project_support.carla_traffic_light_bridge:main',
+            'carla_traffic_light_test_controller = project_support.carla_traffic_light_test_controller:main',
             'dummy_planning_inputs = project_support.dummy_planning_inputs:main',
             'operation_mode_publisher = project_support.operation_mode_publisher:main',
             'baseline_manager = project_support.baseline_manager:main',

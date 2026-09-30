@@ -1,0 +1,28 @@
+schema_version: 1
+recorded_at_utc: '2026-09-28T17:15:16.152716+00:00'
+status: NOT_VERIFIED
+completion_criterion: TRAFFIC_SIGNAL_VERIFIED
+reason: CARLA and Autoware were not running; servers were not started in this task.
+offline_mapping_status: VERIFIED_AGAINST_SAVED_LIVE_SURVEY_AND_INSTALLED_LANELET_PARSER
+original_map_has_traffic_light_regulatory_elements: false
+validation_map_only: true
+mapping:
+  '2413': 35808
+  '2395': 35815
+tests:
+  functional_pytest_passed: 103
+  new_traffic_signal_tests_passed: 21
+  py_compile: PASS
+  project_support_colcon_build: PASS
+  launch_show_args: PASS
+  shell_syntax: PASS
+live:
+  bridge_delivery: null
+  planner_stop: null
+  stop_line_distance_m: null
+  stop_speed_mps: null
+  overshoot: null
+  restart_latency_s: null
+  parking_approach_reached: null
+protected_existing_files: Unchanged from pre-task SHA256 snapshot; only setup.py,
+  package.xml, baseline.launch.py changed among existing source/config/script files.
