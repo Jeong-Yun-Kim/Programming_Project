@@ -36,6 +36,7 @@ def launch_setup(context):
 
     scenario = load_scenario(LaunchConfiguration("scenarios_file").perform(context),
                              LaunchConfiguration("scenario").perform(context))
+    sensor_mapping = LaunchConfiguration('sensor_mapping_file').perform(context)
     return [
         # --------------------------------------------------
         # CARLA spectator chase camera
@@ -75,6 +76,7 @@ def launch_setup(context):
                 'port': LaunchConfiguration('carla_port'),
                 'use_light_weight_sensor_mapping': 'True',
                 'use_e2e_planning': 'True',
+                **({'sensor_mapping_file': sensor_mapping} if sensor_mapping else {}),
 
             }.items(),
         ),
@@ -146,6 +148,7 @@ def generate_launch_description():
     share = get_package_share_directory('project_support')
     defaults = dict(
         map_path=os.path.expanduser('~/autoware_data/maps/Town05'),
+        sensor_mapping_file='',
         use_sim_time='true', goal_mode='scenario', scenario='straight_30m', controller='stock',
         scenarios_file=os.path.join(share, 'config', 'scenarios.yaml'),
         results_dir=os.path.expanduser('~/Programming_Project/results'),

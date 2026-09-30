@@ -69,6 +69,7 @@ class TestController(Node):
         self.goal_since = None
         self.start_observed = False
         self.last_log = 0.
+        self.signal_change_deadline = 0.
         self.stop_seen = self.clear_seen = self.crossed_main = self.crossed_second = False
         self.green_seen = self.red_seen = False
         self.subscriptions_owned = [
@@ -145,6 +146,9 @@ class TestController(Node):
             self.targets = discover(self.world, self.document)
             self.override = SignalOverride(self.world, self.targets, carla.TrafficLightState.Red, carla.TrafficLightState.Green)
             self.override.start()
+            # CARLA getters read the last streamed frame. A just-issued setter
+            # is visible only after a subsequent simulation snapshot arrives.
+            self.signal_change_deadline = time.monotonic()+2.
             self.report['runtime_actor_ids'] = {k: v.id for k, v in self.targets.items()}
             self.get_logger().info('Signals set: waiting for bridge RED/GREEN receipt before READY')
             return
@@ -162,7 +166,10 @@ class TestController(Node):
         actual = {k: v.get_state() for k, v in self.targets.items()}
         expected = carla.TrafficLightState.Red if self.sequence.phase == 'RED' else carla.TrafficLightState.Green
         if actual['2413'] != expected or actual['2395'] != carla.TrafficLightState.Green:
-            raise RuntimeError('Another controller changed the test signals')
+            if wall < self.signal_change_deadline:
+                return
+            raise RuntimeError(f'Test signal state mismatch: expected 2413={expected}, 2395=Green; got {actual}')
+        self.signal_change_deadline = 0.
         colors = {g.traffic_light_group_id: g.elements[0].color for g in self.signals.traffic_light_groups if g.elements} if self.signals else {}
         signal_fresh = self.fresh('signals') and 0 <= t-stamp_seconds(self.signals.stamp) < 1
         red_evidence = signal_fresh and colors.get(self.reg_ids['2413']) == TrafficLightElement.RED
@@ -219,6 +226,7 @@ class TestController(Node):
             if self.sequence.red_sample(t, remaining, speed,
                     self.stop_seen and red_evidence and second_green and planned_stop):
                 self.targets['2413'].set_state(carla.TrafficLightState.Green)
+                self.signal_change_deadline = time.monotonic()+2.
                 self.get_logger().info('Stable stop confirmed: 2413 GREEN; keeping the same route')
         else:
             self.green_seen |= bool(green_evidence and stamp_seconds(self.signals.stamp) >= self.sequence.events['green_transition_time'])
@@ -280,3 +288,4 @@ def main(args=None):
             rclpy.shutdown()
         for s, handler in old.items():
             signal.signal(s, handler)
+    return 0 if node and node.report.get('status') == 'TRAFFIC_SIGNAL_VERIFIED' else 2

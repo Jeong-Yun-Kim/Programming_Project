@@ -1,0 +1,92 @@
+recorded_at_utc: '2026-09-30T14:18:34.208070+00:00'
+status: PARKED
+phase: PHASE_1
+base_commit: 7f5b3828918e647830e9639bc7a21bad83568202
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: SUCCESS
+PARKING_FINAL_POSITION_ERROR_M: 0.19606773283014778
+PARKING_FINAL_YAW_ERROR_DEG: 0.14118957519530997
+final_speed_mps: 1.7779111658455804e-05
+stable_goal_hold_s: 1.0
+COLLISIONS: 0
+GEAR_CHANGES:
+  integrated_run: 0
+  separate_live_reverse_test:
+  - time_s: 250.0469302382553
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0
+vehicle_actor_id: 138
+handoff:
+  actual_pose:
+  - -54.89668273925781
+  - 73.29690551757812
+  - -1.565247497505662
+  speed_mps: 7.944084927657968e-07
+  stable_seconds: 3.6500000543892384
+  road_csv: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_007.csv
+  road_cleanup_complete: true
+vehicle:
+  wheelbase: 2.86047132608942
+  length: 4.89238166809082
+  width: 1.8367133140563965
+  rear_offset: 1.3886304748798621
+  bbox_offset: -0.006293945014476776
+  max_steer: 0.55
+  margin: 0.1
+max_forward_speed_mps: 0.7559691071510315
+max_reverse_speed_mps_in_reverse_test: 0.18053551018238068
+barriers_restored: true
+post_run_read_only_audit:
+  ego_actor_id: 138
+  speed_mps: 2.9668212846445385e-06
+  barrier_rays:
+    1404381692456462090: true
+    11245956043486948969: true
+  traffic_lights_total: 54
+  traffic_lights_frozen: 0
+signals:
+  red_stop_green_restart_and_2395: LIVE_PASSED
+  raw_report: results/stock/full_mission_signal_validation/20260930T141416_690761Z/traffic_signal_validation.yaml
+  raw_report_note: Driving checks passed. The command exited 2 because immediate is_frozen
+    reads falsely flagged restoration before the next CARLA frame. Raw report preserved.
+    All 54 lights were verified unfrozen afterwards. Added streamed-frame restore
+    acknowledgement and passed its regression test; full mission was not repeated
+    after that final fix.
+live_evidence:
+  A_path: results/parking/20260930T135353_338278Z/result.yaml
+  B_drive: results/parking/20260930T135617_128324Z/result.yaml
+  B_reverse: results/parking/20260930T135751_809752Z/result.yaml
+  C_handoff: results/parking/20260930T141443_652573Z/result.yaml
+runtime:
+  carla_quality: Epic
+  sensor_mapping: configs/parking_sensor_mapping.yaml
+  note: Low quality repeatedly crashed UE4 skeletal-mesh rendering on the road route.
+    Epic completed the integrated drive. RGB camera is disabled for this demo; stock
+    LiDAR/IMU/GNSS preserved.
+  carla_and_stack: left running with stopped parked ego; no further mission started
+tests:
+  full_suite_before_final_signal_restore_fix: 114 passed
+  traffic_signal_suite_after_fix: 23 passed
+  shell_syntax: PASS
+  python_syntax: PASS
+changed_files:
+- configs/generated/validation/candidate_0136_verified/parking_mvp_validation.yaml
+- configs/parking_sensor_mapping.yaml
+- patches/README.md
+- patches/carla-parking-ownership.patch
+- ros2_ws/src/project_support/launch/baseline.launch.py
+- ros2_ws/src/project_support/launch/full_mission_signal.launch.py
+- ros2_ws/src/project_support/project_support/carla_traffic_light_test_controller.py
+- ros2_ws/src/project_support/project_support/hybrid_astar_parking.py
+- ros2_ws/src/project_support/project_support/parking_control.py
+- ros2_ws/src/project_support/project_support/traffic_signal_validation.py
+- ros2_ws/src/project_support/test/test_parking_interface.py
+- scripts/run_full_mission_parking.sh
+- scripts/run_parking.py
+- tests/test_parking.py
+- tests/test_traffic_signals.py
+external_modified_file: /home/kjy/autoware/src/universe/autoware_universe/simulator/autoware_carla_interface/src/autoware_carla_interface/carla_ros.py
+external_change_patch: patches/carla-parking-ownership.patch
+next_command: bash scripts/run_full_mission_parking.sh mission
+npc_implementation: NOT_STARTED

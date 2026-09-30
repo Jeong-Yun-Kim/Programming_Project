@@ -17,6 +17,7 @@ def generate_launch_description():
         DeclareLaunchArgument('carla_host', default_value='localhost'),
         DeclareLaunchArgument('carla_port', default_value='2000'),
         DeclareLaunchArgument('rviz', default_value='true'),
+        DeclareLaunchArgument('sensor_mapping_file', default_value=''),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('project_support'), 'launch', 'baseline.launch.py')),
             launch_arguments={
@@ -27,6 +28,7 @@ def generate_launch_description():
                 'carla_host': LaunchConfiguration('carla_host'),
                 'carla_port': LaunchConfiguration('carla_port'),
                 'rviz': LaunchConfiguration('rviz'),
+                'sensor_mapping_file': LaunchConfiguration('sensor_mapping_file'),
             }.items()),
         Node(package='project_support', executable='carla_traffic_light_bridge', output='screen',
              parameters=[dict(use_sim_time=True,

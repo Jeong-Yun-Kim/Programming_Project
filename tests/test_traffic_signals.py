@@ -203,3 +203,51 @@ def test_signal_restoration_failure_is_not_hidden():
     errors = override.restore()
     assert errors and 'state' in errors[0]
     assert override.restore() == errors
+
+
+def test_setter_waits_for_next_carla_frame_but_mismatch_is_not_ignored():
+    """A cached pre-setter frame used to fail LIVE startup immediately."""
+    import time
+    import carla
+    from project_support.carla_traffic_light_test_controller import TestController
+    node = object.__new__(TestController)
+    node.start_wall = node.last_clock_wall = time.monotonic()
+    node.override = object()
+    node.last_clock = 1.
+    node.get_parameter = lambda _: SimpleNamespace(value=100.)
+    node.get_clock = lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=1000000000))
+    node.bridge_ready = True
+    node.fresh = lambda *args: True
+    node.world = SimpleNamespace(id=1)
+    node.client = SimpleNamespace(get_world=lambda: node.world)
+    node.targets = {key: SimpleNamespace(get_state=lambda: carla.TrafficLightState.Green)
+                    for key in ('2413', '2395')}
+    node.sequence = Sequence()
+    node.signal_change_deadline = time.monotonic()+2.
+    node.sample()  # Last cached frame is GREEN while the RED setter is pending.
+    node.signal_change_deadline = 0.
+    with pytest.raises(RuntimeError, match='signal state mismatch'):
+        node.sample()
+
+
+def test_restoration_waits_for_streamed_freeze_acknowledgement():
+    class AsyncLight(Light):
+        def freeze(self, state):
+            for light in self.all:
+                light.pending_frozen = state
+    lights = [AsyncLight(1, 'Green'), AsyncLight(2, 'Red')]
+    Light.all = lights
+    ticks = []
+    def next_frame(timeout):
+        ticks.append(timeout)
+        for light in lights:
+            light.frozen = light.pending_frozen
+    world = SimpleNamespace(get_actors=lambda: SimpleNamespace(filter=lambda _: lights),
+                            wait_for_tick=next_frame)
+    override = SignalOverride(world, {'2413': lights[0], '2395': lights[1]}, 'Red', 'Green')
+    override.start()
+    next_frame(.1)
+    assert all(light.is_frozen() for light in lights)
+    assert override.restore() == []
+    assert len(ticks) == 2
+    assert not any(light.is_frozen() for light in lights)

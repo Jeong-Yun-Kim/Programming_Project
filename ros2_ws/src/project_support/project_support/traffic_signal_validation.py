@@ -1,5 +1,6 @@
 """Pure validation decisions and reversible CARLA signal overrides."""
 import math
+import time
 
 
 class SignalOverride:
@@ -41,6 +42,18 @@ class SignalOverride:
                 actor.freeze(frozen)
             except Exception as error:
                 errors.append(f'{actor.id} freeze: {error}')
+        # is_frozen(), like get_state(), reads the last streamed CARLA frame.
+        # Wait for restoration to become observable before comparing snapshots.
+        if hasattr(self.world, 'wait_for_tick'):
+            deadline = time.monotonic()+2.
+            try:
+                while any(actor.is_frozen() != frozen for actor, _, frozen in affected):
+                    remaining = deadline-time.monotonic()
+                    if remaining <= 0:
+                        break
+                    self.world.wait_for_tick(min(.5, remaining))
+            except Exception as error:
+                errors.append(f'restoration snapshot: {error}')
         for actor, _, frozen in affected:
             try:
                 if actor.is_frozen() != frozen:
