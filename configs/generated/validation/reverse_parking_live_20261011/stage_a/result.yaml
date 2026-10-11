@@ -1,0 +1,146 @@
+mode: offline
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: NOT_RUN
+FULL_MISSION: NOT_RUN
+goal_heading_status: approved_separate_reverse_maneuver
+actual_start_pose:
+- -54.89348602294922
+- 72.64904022216797
+- -1.5649059470958593
+- 1
+target_pose:
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: 0.005890379699037052
+slot_inward_yaw: -3.135702273890756
+source_sha256:
+  configs/parking/reverse_candidate_0136.yaml: 7689c5ebfc44aa7ede31cf847b4816cf8d9d3da4222d45ac7111658b074054a9
+  /home/kjy/Programming_Project/configs/parking/reverse_collision_map_20261011.yaml: 7855d4050b5535c73c848a9e87f10ebb191ad9ade9abdeb4555b0c30ace44e26
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/validation.yaml: a5031fc29d0aa208834e0be1c25705df0662f9cc2a12bf85e57951d210c7bfbf
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  /home/kjy/Programming_Project/scripts/validate_reverse_parking.py: f1c14290a6ba96c8a612824526b61793bf76296b54fc81e921f3e5ae34cc1b69
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py: f65057dc6d9d960255bd48d3db13186f4385de5dfb20337ef6e04c608ff5b6e4
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py: d6cb19c95fd8fdae608a9c2da8d7780dcbf021518774d81a0f21267835ee99f5
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py: d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65
+planner:
+  stages:
+  - expanded: 1
+    elapsed_s: 0.007895744000052218
+    collision_checks: 339
+    states: 169
+  - expanded: 1
+    elapsed_s: 0.0015226730001813849
+    collision_checks: 434
+    states: 47
+  - expanded: 964
+    elapsed_s: 3.2855466009996235
+    collision_checks: 133508
+    states: 116
+  - expanded: 384
+    elapsed_s: 1.7834076429999186
+    collision_checks: 165592
+    states: 299
+  elapsed_s: 5.1308855440001935
+  states: 628
+  collision_checks: 166883
+  heading_weight: 4.665548310291256
+  lot_interior_max_x: -57.790018
+segments:
+- segment_id: 0
+  direction: 1
+  length_m: 24.81022768128358
+  start_pose:
+  - -54.89348602294922
+  - 72.64904022216797
+  - -1.5649059470958593
+  end_pose:
+  - -68.69873569054393
+  - 58.751438318288045
+  - -2.51388910392433
+- segment_id: 1
+  direction: -1
+  length_m: 5.007850027883912
+  start_pose:
+  - -68.69873569054393
+  - 58.751438318288045
+  - -2.51388910392433
+  end_pose:
+  - -65.54752107185045
+  - 62.359093748803176
+  - -1.485071121392211
+- segment_id: 2
+  direction: 1
+  length_m: 5.007850027883932
+  start_pose:
+  - -65.54752107185045
+  - 62.359093748803176
+  - -1.485071121392211
+  end_pose:
+  - -61.82700034022002
+  - 59.34196651186055
+  - -0.456253138860089
+- segment_id: 3
+  direction: -1
+  length_m: 27.00670167358619
+  start_pose:
+  - -61.82700034022002
+  - 59.34196651186055
+  - -0.456253138860089
+  end_pose:
+  - -87.92910919093674
+  - 58.95421128244409
+  - 0.0058903796990370065
+directions:
+- 1
+- -1
+- 1
+- -1
+cusps:
+- pose:
+  - -68.69873569054393
+  - 58.751438318288045
+  - -2.51388910392433
+  from_segment: 0
+  to_segment: 1
+  from_direction: 1
+  to_direction: -1
+- pose:
+  - -65.54752107185045
+  - 62.359093748803176
+  - -1.485071121392211
+  from_segment: 1
+  to_segment: 2
+  from_direction: -1
+  to_direction: 1
+- pose:
+  - -61.82700034022002
+  - 59.34196651186055
+  - -0.456253138860089
+  from_segment: 2
+  to_segment: 3
+  from_direction: 1
+  to_direction: -1
+swept_path:
+  samples: 3407
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    Car_6: 1.2181164394387405
+    Car_7: 0.5664506167809621
+    Car_8: 0.715348144674884
+    Car_9: 0.6389427305003926
+    Truck_14: 2.186963331371632
+    Truck_15: 0.810117007134738
+    left: 0.958363997693834
+    right: 0.872106546939514
+  conservative_clearance_m:
+    Car_6: 1.2056164394387405
+    Car_7: 0.5539506167809621
+    Car_8: 0.702848144674884
+    Car_9: 0.6264427305003927
+    Truck_14: 2.1744633313716317
+    Truck_15: 0.797617007134738
+    left: 0.945863997693834
+    right: 0.859606546939514
+minimum_clearance_m: 0.5539506167809621
+final_slot_valid: true

@@ -1,0 +1,166 @@
+schema_version: 1
+map: Town05
+source_validation: configs/generated/validation/candidate_0136_verified/validation.yaml
+blueprint_measurement_source: parking_mvp_validation.yaml vehicle / live MKZ actor
+  bbox
+parking_scene:
+  target:
+    pose:
+      x: -87.92910919093674
+      y: 58.95421128244409
+      z: 0.17861053347587585
+      yaw: -3.135702273890756
+    slot_boundary:
+    - x: -85.03740598471313
+      y: 60.37126899725887
+      z: 0.17861053347587585
+    - x: -90.83730536494235
+      y: 60.33710499256757
+      z: 0.17861053347587585
+    - x: -90.82081239716035
+      y: 57.53715356762931
+      z: 0.17861053347587585
+    - x: -85.02091301693113
+      y: 57.571317572320616
+      z: 0.17861053347587585
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17541442811489105
+      max_z: 0.18180663883686066
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+  left:
+    pose:
+      x: -87.91261622315473
+      y: 56.15425985750584
+      z: 0.17864958941936493
+      yaw: -3.135702273890756
+    slot_boundary:
+    - x: -85.02091301693112
+      y: 57.57131757232062
+      z: 0.17864958941936493
+    - x: -90.82081239716034
+      y: 57.53715356762932
+      z: 0.17864958941936493
+    - x: -90.80431942937834
+      y: 54.73720214269106
+      z: 0.17864958941936493
+    - x: -85.00442004914912
+      y: 54.771366147382366
+      z: 0.17864958941936493
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17545348405838013
+      max_z: 0.18184630572795868
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+    vehicle_model: vehicle.lincoln.mkz_2020
+    color: 45,45,48
+  right:
+    pose:
+      x: -87.94560215871876
+      y: 61.75416270738234
+      z: 0.17857177555561066
+      yaw: -3.135702273890756
+    slot_boundary:
+    - x: -85.05389895249515
+      y: 63.17122042219712
+      z: 0.17857177555561066
+    - x: -90.85379833272437
+      y: 63.13705641750582
+      z: 0.17857177555561066
+    - x: -90.83730536494237
+      y: 60.33710499256756
+      z: 0.17857177555561066
+    - x: -85.03740598471315
+      y: 60.371268997258866
+      z: 0.17857177555561066
+    ground_validation:
+      ground_sample_count: 35
+      min_z: 0.17537535727024078
+      max_z: 0.18176788091659546
+      semantic_labels:
+      - Terrain
+      bbox_clearance_verified: true
+      clearance_heights_m:
+      - 0.3
+      - 0.8
+      - 1.35
+    vehicle_model: vehicle.lincoln.mkz_2020
+    color: 220,220,220
+  center_spacing_left_m: 2.8
+  center_spacing_right_m: 2.8
+  body_clearance_left_m: 0.9632866859436096
+  body_clearance_right_m: 0.9632866859436096
+  minimum_static_clearance_m: 0.6692390008920219
+  original_target_checks:
+  - spacing_m: 3.0
+    left: true
+    right: false
+  - spacing_m: 2.9
+    left: true
+    right: false
+  - spacing_m: 2.8
+    left: true
+    right: false
+  - spacing_m: 3.1
+    left: true
+    right: false
+  - spacing_m: 3.2
+    left: false
+    right: false
+  - spacing_m: 3.3
+    left: false
+    right: false
+  - spacing_m: 3.4
+    left: false
+    right: false
+  - spacing_m: 3.5
+    left: false
+    right: false
+  - spacing_m: 2.7
+    left: true
+    right: false
+  candidates_checked: 2802
+  target_changed: true
+  local_offset_m:
+  - 19.5
+  - 1.5
+  slot_dimensions_m:
+    length: 5.8
+    width: 2.8
+  slot_entry_alignment_pose:
+    x: -82.28301630834433
+    y: 58.98746929798587
+    z: 0.17861053347587585
+    yaw: -3.135702273890756
+  slot_entry_ground_validation:
+    ground_sample_count: 35
+    min_z: 0.18199187517166138
+    max_z: 0.18759886920452118
+    semantic_labels:
+    - Terrain
+    bbox_clearance_verified: true
+    clearance_heights_m:
+    - 0.3
+    - 0.8
+    - 1.35
+  vehicle_dimensions_m:
+    length: 4.89238166809082
+    width: 1.8367133140563965
+    height: 1.490277647972107
+  vehicle_bbox_offset_x_m: -0.006293945014476776
+  planning_margin_m: 0.3
+  coordinate_frame: 'ROS map: longitudinal=(cos yaw,sin yaw), lateral=(-sin yaw,cos
+    yaw)'
+lot_surface_file: realistic_parking_scene.surface.json

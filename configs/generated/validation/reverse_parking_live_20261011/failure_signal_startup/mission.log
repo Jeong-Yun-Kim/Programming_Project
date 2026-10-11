@@ -1,0 +1,10 @@
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+[INFO] [1791725840.524678074] [carla_traffic_light_test_controller]: FAILED: 2413: expected one CARLA actor, found 0
+[ros2run]: Process exited with failure 2

@@ -1,0 +1,25 @@
+{
+  "ROAD": "success",
+  "SIGNAL": "TRAFFIC_SIGNAL_VERIFIED",
+  "PARKING_DRIVE": "SUCCESS",
+  "FULL_MISSION": "NOT_RUN",
+  "handoff": {
+    "actual_pose": [
+      -54.89768981933594,
+      73.36963653564453,
+      -1.5646811762998567
+    ],
+    "speed_mps": 2.0653594674513442e-06,
+    "stable_seconds": 1.2500000186264515,
+    "road_csv": "/home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv",
+    "road_cleanup_complete": true
+  },
+  "road_cleanup_success": true,
+  "signal_restoration_errors": [],
+  "parking_audit_passed": true,
+  "evidence": {
+    "road": "/home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.json",
+    "signal": "results/stock/full_mission_signal_validation/20261011T134226_460563Z/traffic_signal_validation.yaml",
+    "parking": "results/parking/reverse_validation/20261011T134228_757140Z/result.yaml"
+  }
+}

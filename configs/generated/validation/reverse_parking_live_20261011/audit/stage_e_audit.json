@@ -1,0 +1,188 @@
+{
+  "runs": [
+    {
+      "folder": "results/parking/reverse_validation/20261011T135457_520579Z",
+      "checks": {
+        "path": true,
+        "drive": true,
+        "directions": true,
+        "cusp": true,
+        "collisions": true,
+        "slot": true,
+        "cleanup": true,
+        "forward": true,
+        "reverse": true,
+        "every_segment": true,
+        "clearance": true,
+        "raw_motion_matches_report": true,
+        "actual_shifts": true,
+        "stable_stop_before_request": true,
+        "confirmation_before_throttle": true,
+        "continuous_final_hold": true
+      },
+      "passed": true,
+      "source_sha256": {
+        "result.yaml": "df4d94d2224c846f4aef90d33450133a4126100255fd72c391c362cf1fa987a2",
+        "telemetry.csv": "b924e259b95ccbd2f2d81d97d7e1af7c20bccf6def2a06bf3cf509eec2c62252",
+        "path.yaml": "2f5cda112dc2240c5c67d062a6a505ff97bc96208550cb631ebbca182a8b7149",
+        "collision_map.yaml": "1a478e0baf73bb4ee3357408935214369563bd0d6e363460638faa3b45dff55e"
+      },
+      "initial_pose": [
+        -54.89820861816406,
+        73.4361572265625,
+        -1.5646689257588422
+      ],
+      "world_id": 3747758123580652086,
+      "vehicle": {
+        "wheelbase": 2.860473610127407,
+        "length": 4.89238166809082,
+        "width": 1.8367133140563965,
+        "rear_offset": 1.3886393273767268,
+        "bbox_offset": -0.006293945014476776,
+        "max_steer": 0.55,
+        "margin": 0.1
+      },
+      "frames": [
+        632612,
+        636082
+      ],
+      "config_and_code": {
+        "/home/kjy/Programming_Project/scripts/run_parking.py": "5cd0d5f2a0ff2cfc678b38f72fe903a78d65a2f8745be38c7a3b8cdd35637d4d",
+        "/home/kjy/Programming_Project/scripts/full_mission_parking.py": "6e50173134a41d07af95d180cf203db6c2e2282f867970cd7e341946e5424b89",
+        "/home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py": "f65057dc6d9d960255bd48d3db13186f4385de5dfb20337ef6e04c608ff5b6e4",
+        "/home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_control.py": "4e6dfc82fedd4ddca2ca7187e79a2b221f48323916a44581d5d0cc17416c54d2",
+        "/home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py": "d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65",
+        "/home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py": "d6cb19c95fd8fdae608a9c2da8d7780dcbf021518774d81a0f21267835ee99f5",
+        "/home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml": "a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a",
+        "configs/parking/reverse_candidate_0136.yaml": "7689c5ebfc44aa7ede31cf847b4816cf8d9d3da4222d45ac7111658b074054a9"
+      },
+      "runtime": {
+        "map": "Carla/Maps/Town05",
+        "server_version": "0.9.16",
+        "weather": "WeatherParameters(cloudiness=10.000000, precipitation=0.000000, precipitation_deposits=0.000000, wind_intensity=5.000000, sun_azimuth_angle=170.000000, sun_altitude_angle=45.000000, fog_density=3.000000, fog_distance=0.750000, fog_falloff=0.900000, wetness=0.000000, scattering_intensity=1.000000, mie_scattering_scale=0.030000, rayleigh_scattering_scale=0.033100, dust_storm=0.000000)",
+        "control_owner": "existing_interface",
+        "fixed_delta_seconds": 0.05
+      },
+      "gear_changes": [
+        {
+          "time_s": 4168.0119392840425,
+          "from_gear": 1.0,
+          "to_gear": -1.0,
+          "speed_mps": 0.00010064269736176357,
+          "previous_speed_mps": 0.0002632350951898843,
+          "safe": true
+        },
+        {
+          "time_s": 4189.011939596967,
+          "from_gear": -1.0,
+          "to_gear": 1.0,
+          "speed_mps": 7.572473987238482e-05,
+          "previous_speed_mps": 0.00016752557712607086,
+          "safe": true
+        },
+        {
+          "time_s": 4203.811939817504,
+          "from_gear": 1.0,
+          "to_gear": -1.0,
+          "speed_mps": 6.255293556023389e-05,
+          "previous_speed_mps": 0.00016690250777173787,
+          "safe": true
+        }
+      ],
+      "gear_requests": [
+        {
+          "time_s": 4167.961939283297,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.0002632350951898843,
+          "segment": 1,
+          "measured_braked_stop_s": 0.3500000052154064
+        },
+        {
+          "time_s": 4188.961939596222,
+          "from_gear": -1,
+          "to_gear": 1,
+          "speed_mps": 0.00016752557712607086,
+          "segment": 2,
+          "measured_braked_stop_s": 0.4000000059604645
+        },
+        {
+          "time_s": 4203.761939816759,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.00016690250777173787,
+          "segment": 3,
+          "measured_braked_stop_s": 0.4000000059604645
+        }
+      ],
+      "actual_gear_confirmation_before_throttle_s": [
+        0.2500000037252903,
+        0.2500000037252903,
+        0.2500000037252903
+      ],
+      "directions": [
+        1,
+        -1,
+        1,
+        -1
+      ],
+      "cusps": [
+        {
+          "pose": [
+            -68.69873356178458,
+            58.75143109823956,
+            -2.513889455699312
+          ],
+          "from_segment": 0,
+          "to_segment": 1,
+          "from_direction": 1,
+          "to_direction": -1
+        },
+        {
+          "pose": [
+            -65.54750461070455,
+            62.359079269142285,
+            -1.485072055194796
+          ],
+          "from_segment": 1,
+          "to_segment": 2,
+          "from_direction": -1,
+          "to_direction": 1
+        },
+        {
+          "pose": [
+            -61.82697663018971,
+            59.341954682164015,
+            -0.45625465469028004
+          ],
+          "from_segment": 2,
+          "to_segment": 3,
+          "from_direction": 1,
+          "to_direction": -1
+        }
+      ],
+      "final_stable_hold_s": 1.0000000149011612,
+      "forward_distance_m": 29.539674565491204,
+      "reverse_distance_m": 30.87095599768022,
+      "max_reverse_speed_mps": 0.6074300408363342,
+      "final_position_error_m": 0.19894916273278054,
+      "final_yaw_error_deg": 0.12127685546876188,
+      "final_speed_mps": 9.415733075002208e-06,
+      "minimum_clearance_m": 0.546112592960158,
+      "clearances": {
+        "Car_19": 1.258638560621707,
+        "Car_20": 0.546112592960158,
+        "Car_21": 0.7643156935936982,
+        "Car_22": 0.6324833007977112,
+        "Car_23": 0.9327051376216782,
+        "Car_24": 0.890551079030563,
+        "Truck_25": 2.198774300661103,
+        "Truck_26": 0.8078158582596862,
+        "left": 0.9327051376216782,
+        "right": 0.8905548810661758
+      },
+      "collisions": 0
+    }
+  ],
+  "all_passed": true
+}

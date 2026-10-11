@@ -178,11 +178,15 @@ class CollisionMap:
 
 
 class HybridAStar:
-    def __init__(self, collision_map, resolution=.4, yaw_resolution=math.radians(5), swept=False):
+    def __init__(self, collision_map, resolution=.4, yaw_resolution=math.radians(5), swept=False,
+                 heading_weight=1.5):
         self.map, self.vehicle = collision_map, collision_map.vehicle
         self.resolution, self.yaw_resolution = resolution, yaw_resolution
         self.stats = {}
         self.swept = swept
+        if not math.isfinite(heading_weight) or heading_weight < 0:
+            raise ValueError('Heading heuristic weight must be finite and nonnegative')
+        self.heading_weight = heading_weight
 
     def path_valid(self, path):
         return self.map.path_free(path) and (not self.swept or all(
@@ -340,7 +344,7 @@ class HybridAStar:
                     costs[key] = score
                     nodes.append((end, index, path, score, float(steer)))
                     heuristic = math.hypot(end[0]-goal[0], end[1]-goal[1])
-                    heuristic += 1.5*abs(wrap(end[2]-goal[2]))
+                    heuristic += self.heading_weight*abs(wrap(end[2]-goal[2]))
                     heapq.heappush(frontier, (score+1.5*heuristic, next(counter), len(nodes)-1))
         raise RuntimeError(f'Hybrid A* could not find a collision-free path ({expanded} expansions)')
 

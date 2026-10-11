@@ -45,7 +45,11 @@ class ParkingSurvey:
         self.failures = Counter()
         self.obstacles = []
         # Level geometry includes parked mesh vehicles that get_actors() misses.
-        for label in ('Buildings','Walls','Fences','Poles','Vehicles','Static','Dynamic'):
+        # 0.9.16 separates Car/Truck/etc.; querying only the legacy Vehicles
+        # name silently omits collision-enabled parked meshes on that version.
+        for label in ('Buildings','Walls','Fences','Poles','Vehicles',
+                      'Car','Truck','Bus','Train','Motorcycle','Bicycle',
+                      'GuardRail','TrafficSigns','TrafficLight','Static','Dynamic'):
             value = getattr(carla.CityObjectLabel, label, None)
             if value is None:
                 continue

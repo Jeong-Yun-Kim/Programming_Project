@@ -1,0 +1,59 @@
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+[INFO] [launch]: All log files can be found below /home/kjy/.ros/log/2026-10-11-22-42-28-811176-kjy-19269
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [baseline_logger-1]: process started with pid [19362]
+[INFO] [baseline_manager-2]: process started with pid [19364]
+[baseline_manager-2] [INFO] [1791726149.274424454] [baseline_manager]: Baseline manager: scenario, scenario=full_mission_01_validation
+[baseline_manager-2] [INFO] [1791726149.354403270] [baseline_manager]: Run 1: LOGGER_BEGIN
+[baseline_logger-1] [INFO] [1791726149.373485315] [baseline_logger]: Baseline logger started: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv
+[baseline_logger-1] [WARN] [1791726149.391128252] [baseline_logger]: Raw CARLA acceleration unavailable: Expected one ego_vehicle, found 0
+[baseline_manager-2] [INFO] [1791726149.454303930] [baseline_manager]: Run 1: STOP
+[baseline_manager-2] [INFO] [1791726151.654445146] [baseline_manager]: Run 1: CLEAR
+[baseline_manager-2] [INFO] [1791726151.854999350] [baseline_manager]: Run 1: RESET
+[baseline_manager-2] [INFO] [1791726152.258431177] [baseline_manager]: Steering reset: angle=nan rad, report_age=inf s, speed=0.000000 m/s, gate_engaged=False, reset_age=0.000 s, report_stamp=nan, report_ros_age=nan s, reset_ros=172.250002566, carla_velocity=(0.000000,0.000000,0.000000) m/s, carla_speed=0.000000 m/s
+[baseline_manager-2] [INFO] [1791726152.258751616] [baseline_manager]: Run 1: NEUTRAL
+[baseline_manager-2] [INFO] [1791726152.259459828] [baseline_manager]: Steering neutral waiting: angle=nan rad, report_age=inf s, speed=0.000000 m/s, gate_engaged=False, reset_age=0.000 s, report_stamp=nan, report_ros_age=nan s, reset_ros=172.250002566, carla_velocity=(0.000000,0.000000,0.000000) m/s, carla_speed=0.000000 m/s
+[baseline_manager-2] [INFO] [1791726153.354464902] [baseline_manager]: Steering neutral waiting: angle=-0.000000 rad, report_age=0.077 s, speed=0.000000 m/s, gate_engaged=False, reset_age=0.650 s, report_stamp=172.900002576, report_ros_age=0.000 s, reset_ros=172.250002566, carla_velocity=(0.000002,-0.000001,0.094928) m/s, carla_speed=0.094928 m/s
+[baseline_manager-2] [INFO] [1791726154.454051882] [baseline_manager]: Steering neutral waiting: angle=-0.000000 rad, report_age=0.076 s, speed=0.000000 m/s, gate_engaged=False, reset_age=1.200 s, report_stamp=173.450002584, report_ros_age=0.000 s, reset_ros=172.250002566, carla_velocity=(-0.000000,-0.000000,0.011857) m/s, carla_speed=0.011857 m/s
+[baseline_manager-2] [INFO] [1791726155.054436959] [baseline_manager]: Steering neutral: tire_angle=-0.000000 rad, hold=0.500 s, reset_wall_age=2.795 s, reset_ros_age=1.500 s
+[baseline_manager-2] [INFO] [1791726155.054981355] [baseline_manager]: Run 1: SETTLE
+[baseline_manager-2] [INFO] [1791726158.154302202] [baseline_manager]: Run 1: ROUTE
+[baseline_manager-2] [INFO] [1791726158.453944728] [baseline_manager]: Run 1: TRAJECTORY
+[baseline_manager-2] [INFO] [1791726164.554405472] [baseline_manager]: Completion target fixed: {'x': -54.893486, 'y': 72.64904, 'z': 0.0554504394531, 'yaw': -1.5649059470958593, 'source': 'accepted_route_goal'}; requested goal: {'x': -54.893486, 'y': 72.64904, 'z': 0.05545, 'yaw': -1.5649059470958593}
+[baseline_manager-2] [INFO] [1791726164.554778208] [baseline_manager]: Run 1: LOGGER_RECORD
+[baseline_manager-2] [INFO] [1791726164.754007378] [baseline_manager]: Run 1 start steering neutral: tire_angle=-0.000000 rad
+[baseline_manager-2] [INFO] [1791726164.754266061] [baseline_manager]: Run 1: DRIVING
+[baseline_manager-2] [INFO] [1791726301.954179776] [baseline_manager]: Goal held: target={'x': -54.893486, 'y': 72.64904, 'z': 0.0554504394531, 'yaw': -1.5649059470958593, 'source': 'accepted_route_goal'}, position=0.731710 m, yaw=0.019287 deg, speed=0.055461 m/s, hold=1.000 s
+[baseline_manager-2] [INFO] [1791726301.954787060] [baseline_manager]: Run 1: LOGGER_FINISH
+[baseline_logger-1] [INFO] [1791726301.956048996] [baseline_logger]: Saved 1373 rows to /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv
+[baseline_manager-2] [INFO] [1791726302.053797216] [baseline_manager]: Result: {'status': 'success', 'reason': 'goal_reached', 'completion_time_s': 68.600001023, 'finish_ros_time_s': 247.10000368200002, 'completion_target': {'x': -54.893486, 'y': 72.64904, 'z': 0.0554504394531, 'yaw': -1.5649059470958593, 'source': 'accepted_route_goal'}}; CSV: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv
+[baseline_manager-2] [INFO] [1791726302.054153782] [baseline_manager]: Run 1: CLEANUP_STOP
+[baseline_manager-2] [INFO] [1791726304.354047500] [baseline_manager]: Run 1: CLEANUP_CLEAR
+[baseline_manager-2] [INFO] [1791726304.554424293] [baseline_manager]: Run 2: DONE
+[baseline_manager-2] [INFO] [1791726304.554654754] [baseline_manager]: Batch complete: runs=1, failures=0
+[INFO] [baseline_manager-2]: process has finished cleanly [pid 19364]
+[INFO] [baseline_logger-1]: sending signal 'SIGINT' to process[baseline_logger-1]
+[baseline_logger-1] Traceback (most recent call last):
+[baseline_logger-1]   File "/home/kjy/Programming_Project/ros2_ws/install/project_support/lib/project_support/baseline_logger", line 33, in <module>
+[baseline_logger-1]     sys.exit(load_entry_point('project-support', 'console_scripts', 'baseline_logger')())
+[baseline_logger-1]   File "/home/kjy/Programming_Project/ros2_ws/build/project_support/project_support/baseline_logger.py", line 521, in main
+[baseline_logger-1]     rclpy.spin(node)
+[baseline_logger-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[baseline_logger-1]     executor.spin_once()
+[baseline_logger-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+[baseline_logger-1]     self._spin_once_impl(timeout_sec)
+[baseline_logger-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+[baseline_logger-1]     handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+[baseline_logger-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+[baseline_logger-1]     return next(self._cb_iter)
+[baseline_logger-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+[baseline_logger-1]     raise ExternalShutdownException()
+[baseline_logger-1] rclpy.executors.ExternalShutdownException
+[ERROR] [baseline_logger-1]: process has died [pid 19362, exit code 1, cmd '/home/kjy/Programming_Project/ros2_ws/install/project_support/lib/project_support/baseline_logger --ros-args -r __node:=baseline_logger --params-file /tmp/launch_params_xk967psq --params-file /tmp/launch_params_gfy4wbfe'].

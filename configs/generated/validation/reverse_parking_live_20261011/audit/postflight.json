@@ -1,0 +1,43 @@
+{
+  "utc": "2026-10-11T14:04:31.274632+00:00",
+  "world_id": 3747758123580652086,
+  "server_version": "0.9.16",
+  "map": "Carla/Maps/Town05",
+  "frame": 636438,
+  "synchronous": true,
+  "fixed_delta_seconds": 0.05,
+  "ego_id": 219,
+  "ego_speed_mps": 2.3285799670702545e-06,
+  "ego_control": {
+    "gear": 1,
+    "throttle": 0.0,
+    "brake": 0.5999996662139893
+  },
+  "retained_fixture_npc_actors": [],
+  "processes": [
+    {
+      "kind": "carla_server",
+      "pid": 8361,
+      "command": [
+        "/home/kjy/carla/CarlaUE4/Binaries/Linux/CarlaUE4-Linux-Shipping",
+        "CarlaUE4",
+        "-quality-level=Epic",
+        "-windowed",
+        "-ResX=1280",
+        "-ResY=720",
+        "-nosound"
+      ]
+    }
+  ],
+  "protected_files": {
+    "protected_hashes.json": {
+      "count": 88,
+      "unchanged": true
+    },
+    "road_stack_source_hashes.json": {
+      "count": 8,
+      "unchanged": true
+    }
+  },
+  "passed": false
+}

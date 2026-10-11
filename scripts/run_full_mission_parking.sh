@@ -62,8 +62,8 @@ PY
     parking_road_args=()
     while [[ $# -gt 0 ]]; do
       case "$1" in
-        --scene-config)
-          [[ $# -ge 2 ]] || { echo '--scene-config requires a path'; exit 2; }
+        --scene-config|--maneuver-config|--output-dir)
+          [[ $# -ge 2 ]] || { echo "$1 requires a path"; exit 2; }
           parking_handoff_args+=("$1" "$2"); shift 2 ;;
         --keep-parking-scene)
           parking_handoff_args+=("$1"); shift ;;

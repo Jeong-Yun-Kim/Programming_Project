@@ -1,0 +1,56 @@
+Integrated mission started. Logs: results/parking/mission_20261011T135453Z
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    Car_19: 1.271138560621707
+    Car_20: 0.558612592960158
+    Car_21: 0.7768156935936982
+    Car_22: 0.6449833007977112
+    Car_23: 0.9452051376216781
+    Car_24: 0.9030510790305629
+    Truck_25: 2.211274300661103
+    Truck_26: 0.8203158582596861
+    left: 0.9452051376216781
+    right: 0.9030548810661757
+  conservative_clearance_m:
+    Car_19: 1.258638560621707
+    Car_20: 0.546112592960158
+    Car_21: 0.7643156935936982
+    Car_22: 0.6324833007977112
+    Car_23: 0.9327051376216782
+    Car_24: 0.890551079030563
+    Truck_25: 2.198774300661103
+    Truck_26: 0.8078158582596862
+    left: 0.9327051376216782
+    right: 0.8905548810661758
+final_speed_mps: 9.415733075002208e-06
+stable_goal_hold_s: 1.0000000149011612
+final_slot_valid: true
+state: PARKED
+gear_requests:
+- time_s: 4124.1119386298815
+  from_gear: 1
+  to_gear: 1
+  speed_mps: 1.1983271974713716e-07
+  segment: 0
+- time_s: 4167.961939283297
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 0.0002632350951898843
+  segment: 1
+- time_s: 4188.961939596222
+  from_gear: -1
+  to_gear: 1
+  speed_mps: 0.00016752557712607086
+  segment: 2
+- time_s: 4203.761939816759
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 0.00016690250777173787
+  segment: 3
+max_forward_speed_mps: 0.7925360798835754
+max_reverse_speed_mps: 0.6074300408363342
+cleanup_errors: []
+collision_count: 0
+scene_kept: false
+
+RESULT results/parking/reverse_validation/20261011T135457_520579Z/result.yaml

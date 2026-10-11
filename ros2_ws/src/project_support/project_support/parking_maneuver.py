@@ -3,7 +3,13 @@ import copy
 import math
 import time
 
-from .hybrid_astar_parking import path_metadata, wrap
+from .hybrid_astar_parking import path_metadata, rectangle_corners, vehicle_box, wrap
+
+
+def reverse_region_free(pose, vehicle, maneuver):
+    """Keep the complete inflated body west of the measured entrance curb."""
+    corners = rectangle_corners(vehicle_box(pose, vehicle, vehicle.margin))
+    return bool(corners[:, 0].max() < maneuver['lot_interior_max_x'])
 
 
 def apply_maneuver(parking, maneuver):
@@ -26,25 +32,42 @@ def plan_maneuver(planner, start, parking, maneuver=None, timeout=90.):
     goal = [parking['goal_pose'][k] for k in ('x', 'y', 'yaw')]
     if maneuver is None:
         return planner.plan(start, goal, timeout=timeout)
-    # The surveyed entrance is a same-direction via pose, not an extra stop.
-    # A physical aisle setup is necessary to back into the one-ended slot.
-    targets = [(parking['entrance_pose'], 1), (maneuver['staging_pose'], 1),
-               (parking['goal_pose'], -1)]
+    # The measured curb is traversable in the validated forward approach.
+    # Turn around inside the lot; never send a reverse segment across that curb.
+    # R*|delta yaw| reflects the arc length needed to change physical heading.
+    # Default/legacy planners retain their original heading weight.
+    if maneuver.get('strategy') != 'inside_lot_turn':
+        raise ValueError('Reverse maneuver requires the validated forward-entry strategy')
+    planner.heading_weight = planner.vehicle.wheelbase/math.tan(planner.vehicle.max_steer)
+    targets = [(parking['entrance_pose'], (1,), 1),
+               (maneuver['forward_entry_pose'], (1,), 1),
+               (maneuver['turnaround_pose'], (1, -1), -1),
+               (parking['goal_pose'], (-1,), -1)]
     path, stages = [list(start[:3])+[1]], []
     began = time.monotonic()
-    for target, direction in targets:
+    for stage, (target, directions, direction) in enumerate(targets):
         remaining = timeout-(time.monotonic()-began)
         if remaining <= 0:
             raise RuntimeError('Reverse-entry planning time budget exhausted')
-        chunk = planner.plan(path[-1], [target[k] for k in ('x', 'y', 'yaw')],
-            timeout=remaining, directions=(direction,), goal_direction=direction)
+        original_bounds = planner.map.bounds
+        try:
+            if stage >= 2:
+                lo_x, hi_x, lo_y, hi_y = original_bounds
+                planner.map.bounds = (lo_x, min(hi_x, maneuver['lot_interior_max_x']), lo_y, hi_y)
+            chunk = planner.plan(path[-1], [target[k] for k in ('x', 'y', 'yaw')],
+                timeout=remaining, directions=directions, goal_direction=direction)
+        finally:
+            planner.map.bounds = original_bounds
         path.extend(chunk[1:])
         stages.append(dict(planner.stats))
     meta = path_metadata(path)
-    if meta['directions'] != [1, -1] or any(s['length_m'] <= 1. for s in meta['segments']):
+    if (len(meta['segments']) < 2 or meta['directions'][0] != 1 or meta['directions'][-1] != -1
+            or any(s['length_m'] <= 1. for s in meta['segments'])):
         raise RuntimeError('Reverse entry requires physical forward approach and reverse entry')
     if not planner.path_valid(path) or not planner.map.in_slot(path[-1]):
         raise RuntimeError('Reverse-entry swept path or final slot footprint is invalid')
     planner.stats = dict(stages=stages, elapsed_s=time.monotonic()-began,
-                         states=len(path), collision_checks=planner.map.checks)
+                         states=len(path), collision_checks=planner.map.checks,
+                         heading_weight=planner.heading_weight,
+                         lot_interior_max_x=maneuver['lot_interior_max_x'])
     return path

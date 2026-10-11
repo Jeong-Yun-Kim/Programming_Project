@@ -22,7 +22,7 @@ from validate_full_mission_route import barrier_ray
 from project_support.hybrid_astar_parking import CollisionMap, HybridAStar, Vehicle, wrap
 from project_support.hybrid_astar_parking import path_metadata, swept_path_clearance
 from project_support.parking_control import ParkingFollower, motion_evidence
-from project_support.parking_maneuver import apply_maneuver, plan_maneuver
+from project_support.parking_maneuver import apply_maneuver, plan_maneuver, reverse_region_free
 from project_support.parking_scene import ParkingScene, apply_layout, draw_layout, snapshot_ready
 
 
@@ -76,8 +76,14 @@ def collision_map(world, carla, ego, vehicle, parking, barriers):
     bounds = (min(goal[0], start[0])-8, max(goal[0], start[0])+7,
               min(goal[1], start[1])-7, max(goal[1], start[1])+7)
     boxes = []
+    static_vehicle_boxes = {}
     for c, axes, half, low, high, label in survey.obstacles:
-        if label == 'actor' and math.hypot(c[0]-center.x, c[1]-center.y) < .1:
+        # Modern get_level_bbs(Car) also contains the live ego, in addition
+        # to ParkingSurvey's actor inventory. Exclude only its measured box.
+        if (label in ('actor', 'Car', 'Vehicles')
+                and math.hypot(c[0]-center.x, c[1]-center.y) < .01
+                and abs(2*half[0]-vehicle.length) < .01
+                and abs(2*half[1]-vehicle.width) < .01):
             continue
         if any(math.hypot(c[0]-x, c[1]-y) < .1 for x, y in barrier_centers):
             continue
@@ -89,9 +95,13 @@ def collision_map(world, carla, ego, vehicle, parking, barriers):
             continue
         boxes.append((float(c[0]), float(-c[1]),
                       -math.atan2(axes[0][1], axes[0][0]), float(half[0]), float(half[1])))
-    return CollisionMap(boxes, bounds, vehicle, goal,
+        if label in ('Vehicles', 'Car', 'Truck', 'Bus', 'Train', 'Motorcycle', 'Bicycle'):
+            static_vehicle_boxes[f'{label}_{len(boxes)-1}'] = boxes[-1]
+    grid = CollisionMap(boxes, bounds, vehicle, goal,
                         parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'],
                         slot_yaw=parking.get('slot_inward_yaw'))
+    grid.static_vehicle_boxes = static_vehicle_boxes
+    return grid
 
 
 def draw(world, carla, path, parking, life_time=240.):
@@ -236,7 +246,7 @@ def main():
     parser.add_argument('--port', type=int, default=2000)
     parser.add_argument('--output-dir', type=Path, default=ROOT/'results/parking')
     parser.add_argument('--scene-config', type=Path, help='Opt-in measured three-slot scene; preserves the original MVP default')
-    parser.add_argument('--maneuver-config', type=Path, help='Explicit reverse-entry body goal and aisle setup; requires its measured scene')
+    parser.add_argument('--maneuver-config', type=Path, help='Explicit reverse body goal and inside-lot maneuver; requires its measured scene')
     parser.add_argument('--keep-parking-scene', action='store_true', help='Retain both parked cars and ego after successful PARKED; scene-clean removes fixtures')
     args = parser.parse_args()
     if args.mode == 'handoff' and args.fixture:
@@ -266,7 +276,7 @@ def main():
                   PARKING_FINAL_POSITION_ERROR=None, PARKING_FINAL_YAW_ERROR=None,
                   GEAR_CHANGES=[], COLLISIONS=[], barriers_restored=False,
                   geometry_source='configs/generated/validation/candidate_0136_verified/validation.yaml')
-    source_files = [Path(__file__)]
+    source_files = [Path(__file__), Path(__file__).with_name('full_mission_parking.py')]
     source_files += [ROOT/'ros2_ws/src/project_support/project_support'/f'{name}.py'
         for name in ('hybrid_astar_parking', 'parking_control', 'parking_scene', 'parking_maneuver')]
     source_files += [p for p in (args.scene_config, args.maneuver_config) if p]
@@ -296,6 +306,8 @@ def main():
             client.set_timeout(15.)
             snapshot_ready(world, allow_bootstrap_tick=True)
         report['world_id'] = world.id
+        report['runtime'] = dict(map=world.get_map().name, server_version=client.get_server_version(),
+            weather=str(world.get_weather()), control_owner='fixture' if args.fixture else 'existing_interface')
         if args.fixture:
             if world.get_actors().filter('vehicle.*'):
                 raise RuntimeError('Isolated parking fixture requires no existing vehicles/controllers')
@@ -363,11 +375,12 @@ def main():
         report['vehicle'] = asdict(vehicle)
         report['max_wheel_angle_rad'] = max_angle
         def stopped_step():
+            direction = -1 if ego.get_control().gear < 0 else 1
             if args.fixture:
-                ego.apply_control(carla.VehicleControl(brake=1., hand_brake=False))
+                ego.apply_control(carla.VehicleControl(brake=1., hand_brake=False,
+                    reverse=direction < 0, gear=direction, manual_gear_shift=True))
                 world.tick()
             else:
-                direction = -1 if ego.get_control().gear < 0 else 1
                 owner.send([0., 1., 0., direction])
                 world.wait_for_tick(3.)
         if layout:
@@ -390,7 +403,7 @@ def main():
                     raise RuntimeError(f'{side} actual parked actor missing from rebuilt collision map')
             report['scene_collision_map_actor_ids'] = [a.id for a in scene.actors.values()]
         start = pose(ego)+[1]
-        goal = point(parking['goal_pose'])+[1]
+        goal = point(parking['goal_pose'])+[-1 if maneuver else 1]
         planning_grid = grid
         if scene:
             planning_vehicle = replace(vehicle, margin=layout.get('planning_margin_m', .3))
@@ -400,18 +413,30 @@ def main():
             report['planning_margin_m'] = planning_vehicle.margin
             report['execution_margin_m'] = vehicle.margin
         planner = HybridAStar(planning_grid, swept=bool(scene))
+        report['runtime']['fixed_delta_seconds'] = world.get_settings().fixed_delta_seconds
+        # Keep the complete measured map even if planning rejects a start/goal.
+        # This permits offline diagnosis without moving a vehicle or weakening
+        # live collision checks.
+        snapshot = dict(bounds=list(grid.bounds), boxes=grid.boxes, vehicle=asdict(vehicle),
+            planning_margin_m=planning_grid.vehicle.margin, approach_actual=start,
+            goal=parking['goal_pose'], slot_inward_yaw=grid.slot_pose[2],
+            parked_actor_boxes=scene.boxes() if scene else {}, runtime=report['runtime'],
+            static_vehicle_boxes=grid.static_vehicle_boxes)
+        (folder/'collision_map.yaml').write_text(yaml.safe_dump(snapshot, sort_keys=False))
         print('PLANNING', start, '->', goal, 'boxes', len(grid.boxes), flush=True)
         path = plan_maneuver(planner, start, parking, maneuver, timeout=90. if scene else 40.)
         report.update(planner=planner.stats, actual_start_pose=start)
         metadata = path_metadata(path)
         report.update({key: metadata[key] for key in ('segments', 'directions', 'cusps')})
         (folder/'path.yaml').write_text(yaml.safe_dump(dict(coordinates='ROS map', path=path, **metadata), sort_keys=False))
-        (folder/'collision_map.yaml').write_text(yaml.safe_dump(dict(bounds=list(grid.bounds), boxes=grid.boxes), sort_keys=False))
         if not grid.path_free(path):
             raise RuntimeError('Independent sampled path collision check failed')
         if scene:
-            report['swept_path'] = swept_path_clearance(path, vehicle, scene.boxes(), planning_grid)
+            clearance_obstacles = dict(grid.static_vehicle_boxes, **scene.boxes())
+            report['swept_path'] = swept_path_clearance(path, vehicle, clearance_obstacles, planning_grid)
             report['minimum_clearance_m'] = min(report['swept_path']['conservative_clearance_m'].values())
+            report['minimum_planned_clearance_m'] = report['minimum_clearance_m']
+            report['minimum_clearance_basis'] = 'planned_swept_path'
             scene.verify_unchanged()
         report.update(PARKING_PATH='SUCCESS', planner=planner.stats, actual_start_pose=start,
                       path_collision_free=True, static_obstacle_count=len(grid.boxes))
@@ -451,6 +476,8 @@ def main():
                     scene.verify_unchanged()
                 if not grid.free(p):
                     raise RuntimeError('Measured vehicle footprint violated obstacle/slot boundary')
+                if maneuver and control.gear < 0 and not reverse_region_free(p, vehicle, maneuver):
+                    raise RuntimeError('Reverse vehicle footprint approached the non-traversable entrance curb')
                 command = follower.command(p, speed, control.gear, snap.timestamp.elapsed_seconds)
                 if args.fixture:
                     ego.apply_control(carla.VehicleControl(throttle=command[0], brake=command[1], steer=command[2],
@@ -487,7 +514,7 @@ def main():
                     if scene:
                         scene.verify_unchanged()
                         report['swept_drive'] = swept_path_clearance(
-                            [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, scene.boxes(), grid)
+                            [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, clearance_obstacles, grid)
                     report.update(PARKING_DRIVE='SUCCESS', PARKING_FINAL_POSITION_ERROR=goal_error,
                         PARKING_FINAL_YAW_ERROR=yaw_error, GEAR_CHANGES=follower.gear_changes,
                         final_speed_mps=speed, stable_goal_hold_s=snap.timestamp.elapsed_seconds-follower.goal_since,
@@ -595,6 +622,7 @@ def main():
             report['max_reverse_speed_mps'] = max((r['speed_mps'] for r in samples if r['actual_gear'] < 0), default=0.)
         if 'swept_drive' in report:
             report['minimum_clearance_m'] = min(report['swept_drive']['conservative_clearance_m'].values())
+            report['minimum_clearance_basis'] = 'measured_swept_drive'
         report['cleanup_errors'] = cleanup
         report['collision_count'] = len(collisions)
         report['scene_kept'] = keep_scene and not cleanup

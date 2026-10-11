@@ -1,0 +1,83 @@
+{
+  "phase": "after_parking_release_stock_disengaged",
+  "parking_hold_audit": "stage_e_audit.json",
+  "diagnostic_correction": "Initial checker assumed carla_ros executable and brake=1 after parking ownership release; installed executable and Stock idle differ. Parking safety acceptance remains unchanged.",
+  "utc": "2026-10-11T14:05:45.574852+00:00",
+  "world_id": 3747758123580652086,
+  "server_version": "0.9.16",
+  "map": "Carla/Maps/Town05",
+  "frame": 637180,
+  "synchronous": true,
+  "fixed_delta_seconds": 0.05,
+  "ego_id": 219,
+  "ego_speed_mps": 3.1066617793840123e-06,
+  "ego_control": {
+    "gear": 1,
+    "throttle": 0.0,
+    "brake": 0.5999995470046997
+  },
+  "retained_fixture_npc_actors": [],
+  "processes": [
+    {
+      "kind": "carla_server",
+      "pid": 8361,
+      "command": [
+        "/home/kjy/carla/CarlaUE4/Binaries/Linux/CarlaUE4-Linux-Shipping",
+        "CarlaUE4",
+        "-quality-level=Epic",
+        "-windowed",
+        "-ResX=1280",
+        "-ResY=720",
+        "-nosound"
+      ]
+    },
+    {
+      "kind": "carla_interface",
+      "pid": 17708,
+      "command": [
+        "python3",
+        "/home/kjy/autoware/install/autoware_carla_interface/lib/autoware_carla_interface/autoware_carla_interface",
+        "--ros-args",
+        "-r",
+        "__node:=autoware_carla_interface",
+        "--params-file",
+        "/tmp/launch_params_vma784dk",
+        "--params-file",
+        "/tmp/launch_params_tiimaffg",
+        "--params-file",
+        "/tmp/launch_params_f67jhkuk",
+        "--params-file",
+        "/tmp/launch_params_x0p5g4pb",
+        "--params-file",
+        "/tmp/launch_params_ja581hnx",
+        "--params-file",
+        "/tmp/launch_params_hqlsqicx",
+        "--params-file",
+        "/tmp/launch_params_hhp9egaq",
+        "--params-file",
+        "/tmp/launch_params_otlwgjt3",
+        "--params-file",
+        "/tmp/launch_params_pzp0da__",
+        "--params-file",
+        "/tmp/launch_params_6mry0mly",
+        "--params-file",
+        "/tmp/launch_params_jokdy93g",
+        "--params-file",
+        "/tmp/launch_params_c1q7ntfb",
+        "--params-file",
+        "/tmp/launch_params_h9_jjwpl"
+      ]
+    }
+  ],
+  "protected_files": {
+    "protected_hashes.json": {
+      "count": 88,
+      "unchanged": true
+    },
+    "road_stack_source_hashes.json": {
+      "count": 8,
+      "unchanged": true
+    }
+  },
+  "passed": true
+}

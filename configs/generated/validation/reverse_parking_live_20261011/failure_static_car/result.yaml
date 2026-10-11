@@ -1,0 +1,192 @@
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: FAILED
+FULL_MISSION: NOT_RUN
+mode: drive
+PARKING_FINAL_POSITION_ERROR: 13.776677877769098
+PARKING_FINAL_YAW_ERROR: 161.09036254882812
+GEAR_CHANGES: []
+COLLISIONS:
+- frame: 311692
+  other_id: 0
+  other_type: static.car
+  impulse: 164.7655792236328
+- frame: 311693
+  other_id: 0
+  other_type: static.car
+  impulse: 36.75077819824219
+barriers_restored: true
+geometry_source: configs/generated/validation/candidate_0136_verified/validation.yaml
+source_sha256:
+  /home/kjy/Programming_Project/scripts/run_parking.py: 8f057ae55638c6b238b6625ada5cd8015799a21c68ba43efeadfc414d3678e0b
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py: b1f0d5381eddb28c7c3e2c775a8a2ccd1027b5172e56274730b22f61ec479c20
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_control.py: 4e6dfc82fedd4ddca2ca7187e79a2b221f48323916a44581d5d0cc17416c54d2
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py: d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py: c1169472e93116ea9108d6f3c680c7b77ea2a8631e54d384a6609678621f00b4
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  configs/parking/reverse_candidate_0136.yaml: 0368d19c337b35b30c7c5cdcde670f6ab3c4ab1b0cbac1d28e83db7d784351a9
+maneuver_config: configs/parking/reverse_candidate_0136.yaml
+goal_heading_status: approved_separate_reverse_maneuver
+slot_inward_yaw: -3.135702273890756
+world_id: 3747758123580652086
+vehicle_actor_id: 151
+vehicle:
+  wheelbase: 2.8604719918872217
+  length: 4.89238166809082
+  width: 1.8367133140563965
+  rear_offset: 1.3886252978150448
+  bbox_offset: -0.0062940665520727634
+  max_steer: 0.55
+  margin: 0.1
+max_wheel_angle_rad: 1.2217303432379762
+parking_scene:
+  actors:
+    left:
+      id: 152
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.91209411621094
+        y: 56.15425109863281
+        z: 0.17372237145900726
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.90664672851562
+      - 56.154296875
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005221804081075472
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+    right:
+      id: 154
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.94508361816406
+        y: 61.754154205322266
+        z: 0.17364409565925598
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.93963623046875
+      - 61.75419998168945
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005186102504654286
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+  collisions: []
+  kept: false
+  cleanup_errors: []
+scene_config: /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+target_pose:
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: 0.005890379699037052
+barrier_original_enabled:
+  1404381692456462090: true
+  11245956043486948969: true
+path_barrier_model: two required barriers open; all other obstacles retained
+scene_collision_map_actor_ids:
+- 152
+- 154
+planning_margin_m: 0.3
+execution_margin_m: 0.1
+planner:
+  stages:
+  - expanded: 1
+    elapsed_s: 0.007111792000159767
+    collision_checks: 339
+    states: 169
+  - expanded: 1
+    elapsed_s: 0.029281317999902967
+    collision_checks: 1317
+    states: 269
+  - expanded: 1
+    elapsed_s: 0.01434056399966721
+    collision_checks: 1690
+    states: 186
+  elapsed_s: 0.08658097699981226
+  states: 622
+  collision_checks: 2933
+actual_start_pose:
+- -54.89348602294922
+- 72.64904022216797
+- -1.5649059470958593
+- 1
+segments:
+- segment_id: 0
+  direction: 1
+  length_m: 39.865365358822636
+  start_pose:
+  - -54.89348602294922
+  - 72.64904022216797
+  - -1.5649059470958593
+  end_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+- segment_id: 1
+  direction: -1
+  length_m: 18.64620210558932
+  start_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+  end_pose:
+  - -87.92910919093698
+  - 58.954211282444255
+  - 0.005890379699034217
+directions:
+- 1
+- -1
+cusps:
+- pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+  from_segment: 0
+  to_segment: 1
+  from_direction: 1
+  to_direction: -1
+swept_path:
+  samples: 3090
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    left: 0.9632815741790043
+    right: 0.9632855609251539
+  conservative_clearance_m:
+    left: 0.9507815741790043
+    right: 0.950785560925154
+minimum_clearance_m: 0.9507815741790043
+path_collision_free: true
+static_obstacle_count: 44
+error: 'RuntimeError: Collision sensor triggered'
+gear_requests:
+- time_s: 1230.3967768389266
+  from_gear: 1
+  to_gear: 1
+  speed_mps: 0.0
+  segment: 0
+forward_distance_m: 29.953160480213292
+reverse_distance_m: 0.0
+actual_reverse_movement_observed: false
+segment_motion_distance_m:
+  0: 29.953160480213292
+actual_gear_transitions:
+- time_s: 1230.0967768344563
+  from_gear: 0
+  to_gear: 1
+  speed_mps: 0.0
+  previous_speed_mps: 0.0
+  previous_brake: 1.0
+final_speed_mps: 0.7194122076034546
+max_forward_speed_mps: 0.7425270676612854
+max_reverse_speed_mps: 0.0
+cleanup_errors: []
+collision_count: 2
+scene_kept: false

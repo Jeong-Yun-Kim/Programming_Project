@@ -13,5 +13,5 @@ case "$npc_stage" in
     exec ros2 launch project_support full_mission_npc.launch.py project_root:="$npc_root" "$@"
     ;;
   bridge|slow|stop|background|mission|clean) exec python3 scripts/run_npc_validation.py "$npc_stage" "$@" ;;
-  *) echo 'Usage: bash scripts/run_full_mission_npc.sh {stack|bridge|slow|stop|background|mission|clean} [--keep-parking-scene]' ;;
+  *) echo 'Usage: bash scripts/run_full_mission_npc.sh {stack|bridge|slow|stop|background|mission|clean} [--maneuver-config PATH] [--keep-parking-scene]' ;;
 esac

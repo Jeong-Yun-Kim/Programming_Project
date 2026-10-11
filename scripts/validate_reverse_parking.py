@@ -24,8 +24,8 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=ROOT/'results/parking/reverse_validation')
     args = parser.parse_args()
     fixture = ROOT/'configs/generated/validation/candidate_0136_verified'
-    sources = [args.maneuver_config, fixture/'parking_scene_collision_map.yaml', fixture/'validation.yaml']
     maneuver = yaml.safe_load(args.maneuver_config.read_text())
+    sources = [args.maneuver_config, ROOT/maneuver['collision_map_file'], fixture/'validation.yaml']
     scene_file = ROOT/maneuver['scene_config']
     sources.append(scene_file)
     scene = yaml.safe_load(scene_file.read_text())['parking_scene']
@@ -49,7 +49,8 @@ def main():
         path = plan_maneuver(planner, saved[args.start], parking, maneuver)
         metadata = path_metadata(path)
         (folder/'path.yaml').write_text(yaml.safe_dump(dict(path=path, **metadata), sort_keys=False))
-        sweep = swept_path_clearance(path, vehicle, saved['parked_actor_boxes'], grid)
+        obstacles = dict(saved.get('static_vehicle_boxes', {}), **saved['parked_actor_boxes'])
+        sweep = swept_path_clearance(path, vehicle, obstacles, grid)
         report.update(PARKING_PATH='SUCCESS', planner=planner.stats,
             segments=metadata['segments'], directions=metadata['directions'], cusps=metadata['cusps'],
             swept_path=sweep, minimum_clearance_m=min(sweep['conservative_clearance_m'].values()),

@@ -168,6 +168,40 @@ def test_live_discovery_checks_lane_and_direction(mapping):
         discover(world, mapping)
 
 
+def test_signal_controller_waits_for_initial_actor_snapshot(mapping, monkeypatch):
+    import time
+    import carla
+    import project_support.carla_traffic_light_test_controller as module
+    events, actors = [], []
+    frame = [0]
+    for i, s in enumerate(mapping['signals']):
+        p = s['carla_stop_pose']
+        wp = SimpleNamespace(road_id=p['road_id'], section_id=p['section_id'], lane_id=p['lane_id'],
+            transform=SimpleNamespace(location=SimpleNamespace(x=p['x'], y=-p['y']),
+                                      rotation=SimpleNamespace(yaw=-math.degrees(p['yaw']))))
+        actors.append(SimpleNamespace(id=i, get_opendrive_id=lambda s=s: s['opendrive_id'],
+                                      get_stop_waypoints=lambda wp=wp: [wp]))
+    def wait(_):
+        events.append('existing_owner_frame')
+        frame[0] = 1
+    world = SimpleNamespace(get_snapshot=lambda: SimpleNamespace(frame=frame[0]),
+        wait_for_tick=wait, get_map=lambda: SimpleNamespace(name='Town05'),
+        get_actors=lambda: SimpleNamespace(filter=lambda _: actors if frame[0] else []))
+    client = SimpleNamespace(set_timeout=lambda _: None, get_world=lambda: world)
+    monkeypatch.setattr(carla, 'Client', lambda *args: client)
+    monkeypatch.setattr(module, 'SignalOverride', lambda *args:
+        SimpleNamespace(start=lambda: events.append('signal_override')))
+    node = object.__new__(module.TestController)
+    node.start_wall, node.override = time.monotonic(), None
+    node.bridge_ready, node.fresh = True, lambda *args: True
+    node.document, node.report = mapping, {}
+    node.get_parameter = lambda key: SimpleNamespace(value=dict(timeout_s=100., host='localhost', port=2000)[key])
+    node.get_logger = lambda: SimpleNamespace(info=lambda _: None)
+    node.sample()
+    assert events == ['existing_owner_frame', 'signal_override']
+    assert set(node.report['runtime_actor_ids']) == {'2413', '2395'}
+
+
 @pytest.mark.parametrize('problem', ['stale_snapshot', 'rpc_failure', 'competing_publisher'])
 def test_bridge_never_restamps_stale_green(mapping, problem):
     import time

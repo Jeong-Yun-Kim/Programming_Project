@@ -1,0 +1,77 @@
+{
+  "token": "3f308c15-359c-4f71-9a1c-555f17578138",
+  "command": "finish",
+  "controller": "stock",
+  "scenario": "full_mission_01_validation",
+  "goal": {
+    "x": -54.893486,
+    "y": 72.64904,
+    "z": 0.05545,
+    "yaw": -1.5649059470958593
+  },
+  "start": {
+    "x": -184.588852,
+    "y": 64.352577,
+    "z": 0.35545,
+    "yaw": 1.5710719639677198
+  },
+  "goal_mode": "scenario",
+  "thresholds": {
+    "position_m": 1.5,
+    "yaw_rad": 0.20000000000000004,
+    "speed_mps": 0.15,
+    "hold_s": 1.0
+  },
+  "scenario_definition": {
+    "map": "Town05",
+    "vehicle": "vehicle.lincoln.mkz_2020",
+    "start_pose": {
+      "x": -184.588852,
+      "y": 64.352577,
+      "z": 0.35545,
+      "yaw": 1.5710719639677198
+    },
+    "goal_pose": {
+      "x": -54.893486,
+      "y": 72.64904,
+      "z": 0.05545,
+      "yaw": -1.5649059470958593
+    },
+    "waypoints": [
+      {
+        "x": -159.635635,
+        "y": 135.576385,
+        "z": 0.05545,
+        "yaw": -0.007723964549110863,
+        "road_id": 45,
+        "section_id": 0,
+        "lane_id": -2,
+        "s": 52.806871,
+        "lane_width_m": 3.5,
+        "junction_id": null
+      }
+    ],
+    "timeout_s": 180.0,
+    "goal_position_tolerance_m": 1.5,
+    "goal_yaw_tolerance_rad": 0.2,
+    "stopped_speed_mps": 0.15,
+    "route_length_m": 237.523,
+    "description": "Stationary ADAPI validation only; no experiment manager or engage; road goal is parking approach."
+  },
+  "run_timeout_s": 300.0,
+  "status": "success",
+  "rows": 1373,
+  "csv": "/home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv",
+  "engage_ros_time_s": 178.50000265900002,
+  "reason": "goal_reached",
+  "completion_time_s": 68.600001023,
+  "finish_ros_time_s": 247.10000368200002,
+  "completion_target": {
+    "x": -54.893486,
+    "y": 72.64904,
+    "z": 0.0554504394531,
+    "yaw": -1.5649059470958593,
+    "source": "accepted_route_goal"
+  },
+  "cleanup_success": true
+}

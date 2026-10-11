@@ -44,6 +44,33 @@ def seconds(stamp):
     return stamp.sec+stamp.nanosec*1e-9
 
 
+def verify_reverse_parking(parking, maneuver, config_name, config_sha):
+    """Do not accept a legacy/default parking run for an explicit reverse mission."""
+    target, expected = parking.get('target_pose', {}), maneuver['goal_pose']
+    if (parking.get('source_sha256', {}).get(config_name) != config_sha
+            or any(k not in target for k in ('x', 'y', 'yaw'))
+            or math.hypot(target['x']-expected['x'], target['y']-expected['y']) > 1e-6
+            or abs(math.atan2(math.sin(target['yaw']-expected['yaw']),
+                              math.cos(target['yaw']-expected['yaw']))) > 1e-6):
+        raise RuntimeError('Reverse parking configuration/target evidence mismatch')
+    directions = parking.get('directions', [])
+    if (len(directions) < 2 or directions[0] != 1 or directions[-1] != -1
+            or any(a != -b for a, b in zip(directions, directions[1:]))
+            or not parking.get('actual_reverse_movement_observed')
+            or parking.get('reverse_distance_m', 0.) <= .5
+            or any(parking.get('segment_motion_distance_m', {}).get(i, 0.) <= .5
+                   for i in range(len(directions)))):
+        raise RuntimeError('Reverse parking physical segment evidence missing')
+    expected_changes = list(zip(directions, directions[1:]))
+    confirmed, actual = parking.get('GEAR_CHANGES', []), parking.get('actual_gear_transitions', [])
+    if ([(e['from_gear'], e['to_gear']) for e in confirmed] != expected_changes
+            or [(e['from_gear'], e['to_gear']) for e in actual] != expected_changes
+            or any(e['confirmed_hold_s'] < .2 or e['speed_mps'] >= .08 for e in confirmed)
+            or any(max(e['speed_mps'], e['previous_speed_mps']) >= .08 or e['previous_brake'] < .99
+                   for e in actual)):
+        raise RuntimeError('Reverse parking brake-held actual gear evidence missing/unsafe')
+
+
 class Validation(Node):
     def __init__(self, args):
         super().__init__('npc_validation', parameter_overrides=[rclpy.parameter.Parameter('use_sim_time', value=True)])
@@ -62,11 +89,15 @@ class Validation(Node):
             following_distance_basis='actual CARLA front/rear bbox vertices projected onto reference path')
         source_files = ['scripts/run_npc_validation.py', 'scripts/run_full_mission_npc.sh',
             'scripts/run_full_mission_parking.sh', 'scripts/run_parking.py',
+            'scripts/full_mission_parking.py',
             'ros2_ws/src/project_support/launch/full_mission_npc.launch.py']
         source_files += ['ros2_ws/src/project_support/project_support/'+name+'.py' for name in
             ('carla_ground_truth_objects', 'npc_scenario', 'dummy_planning_inputs', 'baseline_manager',
-             'hybrid_astar_parking', 'parking_control', 'parking_scene')]
+             'hybrid_astar_parking', 'parking_control', 'parking_scene', 'parking_maneuver')]
         source_files += [str(p.relative_to(ROOT)) for p in (FIXTURE/'validation.yaml', FIXTURE/'realistic_parking_scene.yaml')]
+        if args.maneuver_config:
+            source_files.append(str(args.maneuver_config))
+            self.report['maneuver_config'] = str(args.maneuver_config)
         self.report['source_sha256'] = {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in source_files}
         self.actors, self.sensors, self.children, self.logs = [], [], [], []
         self.objects = self.trajectory = self.upstream = self.module = None
@@ -234,6 +265,9 @@ class Validation(Node):
         if self.args.stage == 'mission':
             self.prior_signals = set((ROOT/'results/stock/full_mission_signal_validation').glob('*/traffic_signal_validation.yaml'))
             command = ['bash', 'scripts/run_full_mission_parking.sh', 'scene-mission']
+            if self.args.maneuver_config:
+                command += ['--maneuver-config', str(self.args.maneuver_config),
+                            '--output-dir', 'results/parking/reverse_validation']
             if self.args.keep_parking_scene:
                 command.append('--keep-parking-scene')
         else:
@@ -434,10 +468,19 @@ class Validation(Node):
             FINAL_PARKING_YAW_ERROR=parking.get('PARKING_FINAL_YAW_ERROR'),
             SIGNAL='SUCCESS' if signals['status'] == 'TRAFFIC_SIGNAL_VERIFIED' and not signals['restoration_errors'] else 'FAILED',
             PARKING=parking['PARKING_DRIVE'], parking_barriers_restored=parking['barriers_restored'],
-            parking_target=yaml.safe_load((FIXTURE/'realistic_parking_scene.yaml').read_text())['parking_scene']['target']['pose'])
+            parking_target=parking['target_pose'])
         if (self.report['SIGNAL'] != 'SUCCESS' or self.report['PARKING'] != 'SUCCESS'
                 or parking['COLLISIONS'] or not parking['barriers_restored'] or parking.get('cleanup_errors')):
             raise RuntimeError('Signal/parking regression in integrated NPC run')
+        if self.args.maneuver_config:
+            name = str(self.args.maneuver_config)
+            maneuver = yaml.safe_load((ROOT/self.args.maneuver_config).read_text())
+            verify_reverse_parking(parking, maneuver, name, self.report['source_sha256'][name])
+            self.report['reverse_parking'] = {k: parking[k] for k in (
+                'directions', 'cusps', 'GEAR_CHANGES', 'actual_gear_transitions',
+                'forward_distance_m', 'reverse_distance_m', 'max_reverse_speed_mps',
+                'final_speed_mps', 'stable_goal_hold_s', 'final_slot_valid',
+                'minimum_clearance_m', 'minimum_clearance_basis', 'collision_count')}
         self.report['FULL_MISSION'] = 'SUCCESS'
 
     def setup_background(self):
@@ -575,7 +618,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=['bridge', 'slow', 'stop', 'background', 'mission', 'clean', 'preflight'])
     parser.add_argument('--keep-parking-scene', action='store_true')
+    parser.add_argument('--maneuver-config', type=Path, help='Explicit reverse maneuver for the full mission only')
     args = parser.parse_args()
+    if args.maneuver_config and args.stage != 'mission':
+        parser.error('--maneuver-config requires mission')
     if args.stage in ('clean', 'preflight'):
         client = carla.Client('127.0.0.1', 2000)
         client.set_timeout(3.)

@@ -20,6 +20,7 @@ from std_msgs.msg import String
 from project_support.carla_traffic_light_bridge import TOPIC, discover
 from project_support.traffic_signal_mapping import project, verify_mapping
 from project_support.traffic_signal_validation import SignalOverride, Sequence
+from project_support.parking_scene import snapshot_ready
 
 
 def stamp_seconds(stamp):
@@ -143,6 +144,9 @@ class TestController(Node):
             self.client = carla.Client(self.get_parameter('host').value, self.get_parameter('port').value)
             self.client.set_timeout(1.)
             self.world = self.client.get_world()
+            # A new client has no actor cache until its first streamed frame.
+            # Wait for the existing interface; this helper must never tick it.
+            snapshot_ready(self.world)
             self.targets = discover(self.world, self.document)
             self.override = SignalOverride(self.world, self.targets, carla.TrafficLightState.Red, carla.TrafficLightState.Green)
             self.override.start()

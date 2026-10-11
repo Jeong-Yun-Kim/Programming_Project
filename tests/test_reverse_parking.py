@@ -13,6 +13,40 @@ from project_support.hybrid_astar_parking import (
 from project_support.parking_control import ParkingFollower, motion_evidence
 
 
+def test_survey_includes_modern_carla_static_car_and_truck_labels():
+    from types import SimpleNamespace as NS
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+    from full_mission_parking import ParkingSurvey
+    labels = NS(Any=0, Car=1, Truck=2)  # No legacy Vehicles member in 0.9.16.
+    boxes = {kind: [NS(location=NS(x=x, y=-5., z=1.), rotation=NS(yaw=90.),
+                      extent=NS(x=2.5, y=1., z=1.))] for kind, x in ((1, -10.), (2, -15.))}
+    world = NS(get_environment_objects=lambda _: [], get_level_bbs=lambda label: boxes[label],
+               get_actors=lambda: [])
+    survey = ParkingSurvey(world, None, NS(CityObjectLabel=labels),
+                           dict(length=4.9, width=1.84, height=1.49))
+    assert [o[-1] for o in survey.obstacles] == ['Car', 'Truck']
+    assert [o[0][0] for o in survey.obstacles] == [-10., -15.]
+
+
+def test_live_map_excludes_only_measured_ego_from_modern_car_inventory(monkeypatch):
+    from types import SimpleNamespace as NS
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+    import run_parking
+    vehicle = Vehicle()
+    half = (vehicle.length/2, vehicle.width/2)
+    obstacles = [(np.array([x, 0.]), (np.array([1., 0.]), np.array([0., 1.])),
+                  half, 0., 1.5, label) for x, label in ((0., 'Car'), (0., 'actor'), (5., 'Car'))]
+    monkeypatch.setattr(run_parking, 'ParkingSurvey', lambda *a, **kw: NS(obstacles=obstacles))
+    ego = NS(bounding_box=NS(location=None),
+             get_transform=lambda: NS(transform=lambda _: NS(x=0., y=0.)))
+    parking = dict(goal_pose=dict(x=15., y=0., yaw=0.),
+                   approach_pose=dict(x=0., y=0., yaw=0.), slot_dimensions_m=dict(length=5.8, width=2.8))
+    grid = run_parking.collision_map(NS(get_map=lambda: None), None, ego, vehicle, parking, NS(objects=[]))
+    assert len(grid.boxes) == 4  # one other car and three slot walls
+    assert grid.boxes[0][:2] == (5., 0.)
+    assert len(grid.static_vehicle_boxes) == 1
+
+
 def follower(direction=-1):
     return ParkingFollower([[0, 0, 0, direction], [direction*3, 0, 0, direction]], Vehicle(), 1.2)
 
@@ -64,6 +98,14 @@ def test_zero_length_direction_markers_are_not_motion_segments():
     assert path_metadata([[0, 0, 0, 1], [-1, 0, 0, -1]])['directions'] == [-1]
     with pytest.raises(ValueError, match='direction'):
         split_directions([[0, 0, 0, 0]])
+
+
+def test_reverse_region_checks_full_body_and_margin_at_entrance_curb():
+    from project_support.parking_maneuver import reverse_region_free
+    maneuver = dict(lot_interior_max_x=-57.790018)
+    assert not reverse_region_free([-59.03, 61.15, .0574], Vehicle(), maneuver)
+    assert not reverse_region_free([-58.88, 61.72, .1341], Vehicle(), maneuver)
+    assert reverse_region_free([-65, 60.6, 0], Vehicle(), maneuver)
 
 
 def test_reverse_goal_keeps_slot_open_mouth_and_exact_terminal():
@@ -227,17 +269,17 @@ def test_straight_arc_connector_accepts_roundoff_at_zero_tangent():
 
 
 @pytest.mark.parametrize('start_key,vehicle_key', [('approach_actual', 'vehicle'), ('handoff_actual', 'handoff_vehicle')])
-def test_realistic_reverse_proposal_preserves_slot_and_has_two_safe_segments(start_key, vehicle_key):
+def test_realistic_reverse_maneuver_preserves_slot_and_turns_inside_lot(start_key, vehicle_key):
     import copy
     import yaml
     from project_support.parking_scene import apply_layout
     from project_support.parking_maneuver import apply_maneuver, plan_maneuver
     root = Path(__file__).resolve().parents[1]
     fixture = root/'configs/generated/validation/candidate_0136_verified'
-    saved = yaml.safe_load((fixture/'parking_scene_collision_map.yaml').read_text())
     original = yaml.safe_load((fixture/'validation.yaml').read_text())['candidate']['parking']
     layout = yaml.safe_load((fixture/'realistic_parking_scene.yaml').read_text())['parking_scene']
     maneuver = yaml.safe_load((root/'configs/parking/reverse_candidate_0136.yaml').read_text())
+    saved = yaml.safe_load((root/maneuver['collision_map_file']).read_text())
     realistic = apply_layout(original, layout)
     before = copy.deepcopy(realistic)
     parking = apply_maneuver(realistic, maneuver)
@@ -252,11 +294,22 @@ def test_realistic_reverse_proposal_preserves_slot_and_has_two_safe_segments(sta
     planner = HybridAStar(grid, swept=True)
     path = plan_maneuver(planner, saved[start_key], parking, maneuver)
     meta = path_metadata(path)
-    assert meta['directions'] == [1, -1] and len(meta['cusps']) == 1
+    assert meta['directions'] == [1, -1, 1, -1] and len(meta['cusps']) == 3
+    assert all(s['length_m'] > 1. for s in meta['segments'])
+    # Every reverse footprint stays wholly west of the measured curb; the
+    # prior road-cusp alternatives contacted it in CARLA despite a free 2D map.
+    for x, y, yaw, direction in path:
+        if direction == -1:
+            east_corner = x+vehicle.bbox_offset*math.cos(yaw)+vehicle.length/2*abs(math.cos(yaw))+vehicle.width/2*abs(math.sin(yaw))
+            assert east_corner < -57.790018-vehicle.margin
     assert path[-1][:3] == pytest.approx(goal)
     assert grid.in_slot(path[-1])
-    result = swept_path_clearance(path, Vehicle(**saved[vehicle_key]), saved['parked_actor_boxes'], grid)
-    assert min(result['conservative_clearance_m'].values()) > .9
+    result = swept_path_clearance(path, Vehicle(**saved[vehicle_key]),
+        dict(saved['static_vehicle_boxes'], **saved['parked_actor_boxes']), grid)
+    assert min(result['conservative_clearance_m'].values()) > saved['planning_margin_m']
+    # Modern static Nissan/CarlaCola boxes must block the failed old maneuver.
+    assert not grid.free([-74.55925750732422, 62.27745056152344, 2.8174475994074526])
+    assert not grid.free([-78.71746001999031, 70.06283740312014, 1.5766867064939336])
     for field, value in [('x', goal[0]+.1), ('yaw', realistic['goal_pose']['yaw'])]:
         bad = copy.deepcopy(maneuver)
         bad['goal_pose'][field] = value

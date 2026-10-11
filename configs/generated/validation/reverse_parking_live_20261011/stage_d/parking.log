@@ -1,0 +1,533 @@
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_common/share/autoware_tensorrt_common/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_classifier/share/autoware_tensorrt_classifier/local_setup.bash"
+not found: "/home/kjy/autoware/install/autoware_tensorrt_plugins/share/autoware_tensorrt_plugins/local_setup.bash"
+not found: "/home/kjy/autoware/install/bevdet_vendor/share/bevdet_vendor/local_setup.bash"
+ROAD_DRIVING
+PARKING
+PLANNING [-54.89768981933594, 73.36963653564453, -1.5646811762998567, 1] -> [-87.92910919093674, 58.95421128244409, 0.005890379699037052, -1] boxes 52
+PARKING_PATH: SUCCESS {'stages': [{'expanded': 1, 'elapsed_s': 0.010559127999840712, 'collision_checks': 353, 'states': 176}, {'expanded': 1, 'elapsed_s': 0.0034163700001954567, 'collision_checks': 448, 'states': 47}, {'expanded': 964, 'elapsed_s': 3.1488972269999067, 'collision_checks': 133529, 'states': 116}, {'expanded': 384, 'elapsed_s': 1.7953792239995892, 'collision_checks': 165613, 'states': 299}], 'elapsed_s': 5.018252298999869, 'states': 635, 'collision_checks': 166918, 'heading_weight': 4.665550511525146, 'lot_interior_max_x': -57.790018}
+BRAKE segment=0 v=0.000 gear=1 distance=36.040 yaw=89.99
+FOLLOW segment=0 v=0.066 gear=1 distance=36.033 yaw=89.99
+FOLLOW segment=0 v=0.441 gear=1 distance=35.971 yaw=90.01
+FOLLOW segment=0 v=0.681 gear=1 distance=35.753 yaw=90.04
+FOLLOW segment=0 v=0.721 gear=1 distance=35.491 yaw=90.05
+FOLLOW segment=0 v=0.721 gear=1 distance=35.238 yaw=90.06
+FOLLOW segment=0 v=0.721 gear=1 distance=34.998 yaw=90.07
+FOLLOW segment=0 v=0.721 gear=1 distance=34.772 yaw=90.07
+FOLLOW segment=0 v=0.721 gear=1 distance=34.559 yaw=90.07
+FOLLOW segment=0 v=0.721 gear=1 distance=34.360 yaw=90.07
+FOLLOW segment=0 v=0.727 gear=1 distance=34.166 yaw=90.07
+FOLLOW segment=0 v=0.727 gear=1 distance=33.996 yaw=90.07
+FOLLOW segment=0 v=0.727 gear=1 distance=33.840 yaw=90.07
+FOLLOW segment=0 v=0.727 gear=1 distance=33.700 yaw=90.07
+FOLLOW segment=0 v=0.726 gear=1 distance=33.568 yaw=90.30
+FOLLOW segment=0 v=0.718 gear=1 distance=33.389 yaw=92.63
+FOLLOW segment=0 v=0.712 gear=1 distance=33.118 yaw=97.76
+FOLLOW segment=0 v=0.712 gear=1 distance=32.749 yaw=104.86
+FOLLOW segment=0 v=0.710 gear=1 distance=32.292 yaw=113.06
+FOLLOW segment=0 v=0.734 gear=1 distance=31.736 yaw=121.81
+FOLLOW segment=0 v=0.735 gear=1 distance=31.136 yaw=130.47
+FOLLOW segment=0 v=0.648 gear=1 distance=30.566 yaw=138.14
+FOLLOW segment=0 v=0.713 gear=1 distance=29.916 yaw=146.65
+FOLLOW segment=0 v=0.721 gear=1 distance=29.225 yaw=155.25
+FOLLOW segment=0 v=0.694 gear=1 distance=28.568 yaw=162.65
+FOLLOW segment=0 v=0.700 gear=1 distance=27.896 yaw=170.30
+FOLLOW segment=0 v=0.705 gear=1 distance=27.205 yaw=176.93
+FOLLOW segment=0 v=0.701 gear=1 distance=26.517 yaw=179.09
+FOLLOW segment=0 v=0.702 gear=1 distance=25.820 yaw=177.86
+FOLLOW segment=0 v=0.725 gear=1 distance=25.089 yaw=178.16
+FOLLOW segment=0 v=0.719 gear=1 distance=24.364 yaw=178.83
+FOLLOW segment=0 v=0.720 gear=1 distance=23.640 yaw=179.38
+FOLLOW segment=0 v=0.722 gear=1 distance=22.914 yaw=179.82
+FOLLOW segment=0 v=0.698 gear=1 distance=22.199 yaw=178.30
+FOLLOW segment=0 v=0.695 gear=1 distance=21.512 yaw=173.97
+FOLLOW segment=0 v=0.702 gear=1 distance=20.854 yaw=167.61
+FOLLOW segment=0 v=0.706 gear=1 distance=20.258 yaw=159.13
+FOLLOW segment=0 v=0.490 gear=1 distance=19.894 yaw=153.42
+FOLLOW segment=0 v=0.203 gear=1 distance=19.717 yaw=150.39
+FOLLOW segment=0 v=0.106 gear=1 distance=19.595 yaw=147.88
+FOLLOW segment=0 v=0.076 gear=1 distance=19.533 yaw=146.34
+FOLLOW segment=0 v=0.067 gear=1 distance=19.498 yaw=145.33
+FOLLOW segment=0 v=0.065 gear=1 distance=19.465 yaw=144.27
+FOLLOW segment=0 v=0.063 gear=1 distance=19.436 yaw=143.25
+FOLLOW segment=0 v=0.063 gear=1 distance=19.404 yaw=142.34
+SHIFT segment=1 v=0.000 gear=-1 distance=19.387 yaw=141.93
+FOLLOW segment=1 v=0.321 gear=-1 distance=19.459 yaw=141.34
+FOLLOW segment=1 v=0.322 gear=-1 distance=19.754 yaw=138.24
+FOLLOW segment=1 v=0.162 gear=-1 distance=20.035 yaw=134.91
+FOLLOW segment=1 v=0.096 gear=-1 distance=20.298 yaw=131.51
+FOLLOW segment=1 v=0.131 gear=-1 distance=20.562 yaw=127.84
+FOLLOW segment=1 v=0.224 gear=-1 distance=20.809 yaw=124.21
+FOLLOW segment=1 v=0.202 gear=-1 distance=21.080 yaw=119.85
+FOLLOW segment=1 v=0.161 gear=-1 distance=21.333 yaw=115.37
+FOLLOW segment=1 v=0.166 gear=-1 distance=21.571 yaw=110.97
+FOLLOW segment=1 v=0.302 gear=-1 distance=21.757 yaw=107.38
+FOLLOW segment=1 v=0.324 gear=-1 distance=21.962 yaw=103.25
+FOLLOW segment=1 v=0.405 gear=-1 distance=22.139 yaw=99.48
+FOLLOW segment=1 v=0.293 gear=-1 distance=22.294 yaw=95.85
+FOLLOW segment=1 v=0.032 gear=-1 distance=22.404 yaw=92.90
+FOLLOW segment=1 v=0.005 gear=-1 distance=22.462 yaw=91.17
+FOLLOW segment=1 v=0.059 gear=-1 distance=22.502 yaw=89.98
+FOLLOW segment=1 v=0.120 gear=-1 distance=22.542 yaw=88.69
+FOLLOW segment=1 v=0.050 gear=-1 distance=22.575 yaw=87.54
+FOLLOW segment=1 v=0.093 gear=-1 distance=22.603 yaw=86.61
+FOLLOW segment=1 v=0.065 gear=-1 distance=22.624 yaw=85.92
+FOLLOW segment=2 v=0.000 gear=1 distance=22.627 yaw=85.79
+FOLLOW segment=2 v=0.071 gear=1 distance=22.636 yaw=85.33
+FOLLOW segment=2 v=0.559 gear=1 distance=22.755 yaw=80.29
+FOLLOW segment=2 v=0.688 gear=1 distance=23.028 yaw=72.15
+FOLLOW segment=2 v=0.714 gear=1 distance=23.430 yaw=63.29
+FOLLOW segment=2 v=0.711 gear=1 distance=23.938 yaw=53.79
+FOLLOW segment=2 v=0.707 gear=1 distance=24.514 yaw=45.09
+FOLLOW segment=2 v=0.335 gear=1 distance=25.010 yaw=38.80
+FOLLOW segment=2 v=0.394 gear=1 distance=25.306 yaw=35.34
+FOLLOW segment=2 v=0.216 gear=1 distance=25.513 yaw=32.73
+FOLLOW segment=2 v=0.104 gear=1 distance=25.645 yaw=30.93
+FOLLOW segment=2 v=0.113 gear=1 distance=25.748 yaw=29.35
+FOLLOW segment=2 v=0.073 gear=1 distance=25.836 yaw=27.94
+FOLLOW segment=2 v=0.107 gear=1 distance=25.918 yaw=26.73
+FOLLOW segment=3 v=0.000 gear=-1 distance=25.953 yaw=26.29
+FOLLOW segment=3 v=0.408 gear=-1 distance=25.842 yaw=25.44
+FOLLOW segment=3 v=0.429 gear=-1 distance=25.575 yaw=22.91
+FOLLOW segment=3 v=0.398 gear=-1 distance=25.294 yaw=19.78
+FOLLOW segment=3 v=0.486 gear=-1 distance=25.000 yaw=16.17
+FOLLOW segment=3 v=0.533 gear=-1 distance=24.718 yaw=12.65
+FOLLOW segment=3 v=0.519 gear=-1 distance=24.417 yaw=9.15
+FOLLOW segment=3 v=0.463 gear=-1 distance=24.098 yaw=5.93
+FOLLOW segment=3 v=0.079 gear=-1 distance=23.828 yaw=3.67
+FOLLOW segment=3 v=0.160 gear=-1 distance=23.535 yaw=1.63
+FOLLOW segment=3 v=0.100 gear=-1 distance=23.225 yaw=0.04
+FOLLOW segment=3 v=0.154 gear=-1 distance=22.928 yaw=0.96
+FOLLOW segment=3 v=0.296 gear=-1 distance=22.634 yaw=1.42
+FOLLOW segment=3 v=0.455 gear=-1 distance=22.322 yaw=1.73
+FOLLOW segment=3 v=0.432 gear=-1 distance=22.020 yaw=1.73
+FOLLOW segment=3 v=0.006 gear=-1 distance=21.726 yaw=1.60
+FOLLOW segment=3 v=0.090 gear=-1 distance=21.480 yaw=1.39
+FOLLOW segment=3 v=0.582 gear=-1 distance=21.129 yaw=1.17
+FOLLOW segment=3 v=0.011 gear=-1 distance=20.820 yaw=0.97
+FOLLOW segment=3 v=0.095 gear=-1 distance=20.541 yaw=0.67
+FOLLOW segment=3 v=0.224 gear=-1 distance=20.262 yaw=0.27
+FOLLOW segment=3 v=0.445 gear=-1 distance=19.949 yaw=0.25
+FOLLOW segment=3 v=0.431 gear=-1 distance=19.618 yaw=1.15
+FOLLOW segment=3 v=0.513 gear=-1 distance=19.274 yaw=2.41
+FOLLOW segment=3 v=0.540 gear=-1 distance=18.928 yaw=3.80
+FOLLOW segment=3 v=0.007 gear=-1 distance=18.598 yaw=4.91
+FOLLOW segment=3 v=0.007 gear=-1 distance=18.258 yaw=5.94
+FOLLOW segment=3 v=0.229 gear=-1 distance=17.986 yaw=6.74
+FOLLOW segment=3 v=0.256 gear=-1 distance=17.686 yaw=7.70
+FOLLOW segment=3 v=0.299 gear=-1 distance=17.370 yaw=8.75
+FOLLOW segment=3 v=0.344 gear=-1 distance=17.044 yaw=9.74
+FOLLOW segment=3 v=0.296 gear=-1 distance=16.749 yaw=10.60
+FOLLOW segment=3 v=0.399 gear=-1 distance=16.420 yaw=11.35
+FOLLOW segment=3 v=0.550 gear=-1 distance=16.084 yaw=11.86
+FOLLOW segment=3 v=0.524 gear=-1 distance=15.808 yaw=12.10
+FOLLOW segment=3 v=0.007 gear=-1 distance=15.535 yaw=11.97
+FOLLOW segment=3 v=0.084 gear=-1 distance=15.251 yaw=11.32
+FOLLOW segment=3 v=0.163 gear=-1 distance=14.954 yaw=10.10
+FOLLOW segment=3 v=0.210 gear=-1 distance=14.680 yaw=8.72
+FOLLOW segment=3 v=0.353 gear=-1 distance=14.395 yaw=6.91
+FOLLOW segment=3 v=0.360 gear=-1 distance=14.071 yaw=4.40
+FOLLOW segment=3 v=0.486 gear=-1 distance=13.765 yaw=1.65
+FOLLOW segment=3 v=0.458 gear=-1 distance=13.458 yaw=1.23
+FOLLOW segment=3 v=0.515 gear=-1 distance=13.121 yaw=4.10
+FOLLOW segment=3 v=0.582 gear=-1 distance=12.794 yaw=6.50
+FOLLOW segment=3 v=0.098 gear=-1 distance=12.489 yaw=8.30
+FOLLOW segment=3 v=0.212 gear=-1 distance=12.202 yaw=9.75
+FOLLOW segment=3 v=0.290 gear=-1 distance=11.915 yaw=10.84
+FOLLOW segment=3 v=0.401 gear=-1 distance=11.578 yaw=11.82
+FOLLOW segment=3 v=0.539 gear=-1 distance=11.262 yaw=12.47
+FOLLOW segment=3 v=0.570 gear=-1 distance=10.917 yaw=13.00
+FOLLOW segment=3 v=0.221 gear=-1 distance=10.679 yaw=13.35
+FOLLOW segment=3 v=0.239 gear=-1 distance=10.382 yaw=13.67
+FOLLOW segment=3 v=0.259 gear=-1 distance=10.062 yaw=14.10
+FOLLOW segment=3 v=0.320 gear=-1 distance=9.744 yaw=14.56
+FOLLOW segment=3 v=0.418 gear=-1 distance=9.429 yaw=15.06
+FOLLOW segment=3 v=0.505 gear=-1 distance=9.128 yaw=15.62
+FOLLOW segment=3 v=0.547 gear=-1 distance=8.785 yaw=16.39
+FOLLOW segment=3 v=0.564 gear=-1 distance=8.490 yaw=17.29
+FOLLOW segment=3 v=0.184 gear=-1 distance=8.243 yaw=18.03
+FOLLOW segment=3 v=0.177 gear=-1 distance=7.892 yaw=19.39
+FOLLOW segment=3 v=0.368 gear=-1 distance=7.583 yaw=20.50
+FOLLOW segment=3 v=0.367 gear=-1 distance=7.235 yaw=21.47
+FOLLOW segment=3 v=0.429 gear=-1 distance=6.936 yaw=21.77
+FOLLOW segment=3 v=0.554 gear=-1 distance=6.630 yaw=21.33
+FOLLOW segment=3 v=0.008 gear=-1 distance=6.338 yaw=20.31
+FOLLOW segment=3 v=0.539 gear=-1 distance=6.016 yaw=18.59
+FOLLOW segment=3 v=0.082 gear=-1 distance=5.722 yaw=16.62
+FOLLOW segment=3 v=0.250 gear=-1 distance=5.439 yaw=14.50
+FOLLOW segment=3 v=0.344 gear=-1 distance=5.159 yaw=12.34
+FOLLOW segment=3 v=0.208 gear=-1 distance=4.765 yaw=9.44
+FOLLOW segment=3 v=0.343 gear=-1 distance=4.494 yaw=7.63
+FOLLOW segment=3 v=0.323 gear=-1 distance=4.141 yaw=5.55
+FOLLOW segment=3 v=0.288 gear=-1 distance=3.813 yaw=3.98
+FOLLOW segment=3 v=0.334 gear=-1 distance=3.506 yaw=2.87
+FOLLOW segment=3 v=0.439 gear=-1 distance=3.175 yaw=1.97
+FOLLOW segment=3 v=0.561 gear=-1 distance=2.852 yaw=1.20
+FOLLOW segment=3 v=0.198 gear=-1 distance=2.567 yaw=0.47
+FOLLOW segment=3 v=0.268 gear=-1 distance=2.293 yaw=0.10
+FOLLOW segment=3 v=0.256 gear=-1 distance=2.035 yaw=0.01
+FOLLOW segment=3 v=0.286 gear=-1 distance=1.723 yaw=0.05
+FOLLOW segment=3 v=0.482 gear=-1 distance=1.418 yaw=0.19
+FOLLOW segment=3 v=0.475 gear=-1 distance=1.082 yaw=0.22
+FOLLOW segment=3 v=0.005 gear=-1 distance=0.829 yaw=0.24
+FOLLOW segment=3 v=0.285 gear=-1 distance=0.648 yaw=0.30
+FOLLOW segment=3 v=0.051 gear=-1 distance=0.543 yaw=0.30
+FOLLOW segment=3 v=0.114 gear=-1 distance=0.455 yaw=0.29
+FOLLOW segment=3 v=0.095 gear=-1 distance=0.390 yaw=0.24
+FOLLOW segment=3 v=0.103 gear=-1 distance=0.335 yaw=0.24
+FOLLOW segment=3 v=0.096 gear=-1 distance=0.281 yaw=0.23
+FOLLOW segment=3 v=0.112 gear=-1 distance=0.219 yaw=0.23
+PARKED_HOLD segment=3 v=0.000 gear=-1 distance=0.198 yaw=0.27
+PARKED
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: SUCCESS
+FULL_MISSION: NOT_RUN
+mode: handoff
+PARKING_FINAL_POSITION_ERROR: 0.19759618479453891
+PARKING_FINAL_YAW_ERROR: 0.2656249403953671
+GEAR_CHANGES:
+- time_s: 3788.0619336223463
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 9.112819680012763e-05
+  segment: 1
+  request_time_s: 3787.811933618621
+  confirmed_hold_s: 0.20000000298023224
+- time_s: 3808.8119339315454
+  from_gear: -1
+  to_gear: 1
+  speed_mps: 9.85289880190976e-05
+  segment: 2
+  request_time_s: 3808.56193392782
+  confirmed_hold_s: 0.20000000298023224
+- time_s: 3822.961934142397
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 0.0001275663817068562
+  segment: 3
+  request_time_s: 3822.7119341386715
+  confirmed_hold_s: 0.20000000298023224
+COLLISIONS: []
+barriers_restored: true
+geometry_source: configs/generated/validation/candidate_0136_verified/validation.yaml
+source_sha256:
+  /home/kjy/Programming_Project/scripts/run_parking.py: 5cd0d5f2a0ff2cfc678b38f72fe903a78d65a2f8745be38c7a3b8cdd35637d4d
+  /home/kjy/Programming_Project/scripts/full_mission_parking.py: 6e50173134a41d07af95d180cf203db6c2e2282f867970cd7e341946e5424b89
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py: f65057dc6d9d960255bd48d3db13186f4385de5dfb20337ef6e04c608ff5b6e4
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_control.py: 4e6dfc82fedd4ddca2ca7187e79a2b221f48323916a44581d5d0cc17416c54d2
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py: d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py: d6cb19c95fd8fdae608a9c2da8d7780dcbf021518774d81a0f21267835ee99f5
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  configs/parking/reverse_candidate_0136.yaml: 7689c5ebfc44aa7ede31cf847b4816cf8d9d3da4222d45ac7111658b074054a9
+maneuver_config: configs/parking/reverse_candidate_0136.yaml
+goal_heading_status: approved_separate_reverse_maneuver
+slot_inward_yaw: -3.135702273890756
+world_id: 3747758123580652086
+runtime:
+  map: Carla/Maps/Town05
+  server_version: 0.9.16
+  weather: WeatherParameters(cloudiness=10.000000, precipitation=0.000000, precipitation_deposits=0.000000,
+    wind_intensity=5.000000, sun_azimuth_angle=170.000000, sun_altitude_angle=45.000000,
+    fog_density=3.000000, fog_distance=0.750000, fog_falloff=0.900000, wetness=0.000000,
+    scattering_intensity=1.000000, mie_scattering_scale=0.030000, rayleigh_scattering_scale=0.033100,
+    dust_storm=0.000000)
+  control_owner: existing_interface
+  fixed_delta_seconds: 0.05
+handoff:
+  actual_pose:
+  - -54.89768981933594
+  - 73.36963653564453
+  - -1.5646811762998567
+  speed_mps: 2.0653594674513442e-06
+  stable_seconds: 1.2500000186264515
+  road_csv: /home/kjy/Programming_Project/results/stock/full_mission_signal_validation/baseline/stock/full_mission_01_validation/run_016.csv
+  road_cleanup_complete: true
+vehicle_actor_id: 219
+vehicle:
+  wheelbase: 2.8604733414751955
+  length: 4.89238166809082
+  width: 1.8367133140563965
+  rear_offset: 1.388638803700752
+  bbox_offset: -0.006293945014476776
+  max_steer: 0.55
+  margin: 0.1
+max_wheel_angle_rad: 1.2217303432379762
+parking_scene:
+  actors:
+    left:
+      id: 223
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.91209411621094
+        y: 56.15425109863281
+        z: 0.17372237145900726
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.90664672851562
+      - 56.154296875
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005221804081075472
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+    right:
+      id: 225
+      model: vehicle.lincoln.mkz_2020
+      pose:
+        x: -87.94508361816406
+        y: 61.754154205322266
+        z: 0.17364409565925598
+        yaw: -3.1357009423102107
+      bbox:
+      - -87.93963623046875
+      - 61.75419998168945
+      - -3.1357009423102107
+      - 2.44619083404541
+      - 0.9183566570281982
+      drift_m: 0.0
+      position_error_m: 0.0005186102504654286
+      yaw_error_deg: 7.629394533216562e-05
+      speed_mps: 0.0
+      hand_brake: true
+  collisions: []
+  kept: false
+  cleanup_errors: []
+scene_config: /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+target_pose:
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: 0.005890379699037052
+barrier_original_enabled:
+  1404381692456462090: true
+  11245956043486948969: true
+path_barrier_model: two required barriers open; all other obstacles retained
+scene_collision_map_actor_ids:
+- 223
+- 225
+planning_margin_m: 0.3
+execution_margin_m: 0.1
+planner:
+  stages:
+  - expanded: 1
+    elapsed_s: 0.010559127999840712
+    collision_checks: 353
+    states: 176
+  - expanded: 1
+    elapsed_s: 0.0034163700001954567
+    collision_checks: 448
+    states: 47
+  - expanded: 964
+    elapsed_s: 3.1488972269999067
+    collision_checks: 133529
+    states: 116
+  - expanded: 384
+    elapsed_s: 1.7953792239995892
+    collision_checks: 165613
+    states: 299
+  elapsed_s: 5.018252298999869
+  states: 635
+  collision_checks: 166918
+  heading_weight: 4.665550511525146
+  lot_interior_max_x: -57.790018
+actual_start_pose:
+- -54.89768981933594
+- 73.36963653564453
+- -1.5646811762998567
+- 1
+segments:
+- segment_id: 0
+  direction: 1
+  length_m: 25.532740227694642
+  start_pose:
+  - -54.89768981933594
+  - 73.36963653564453
+  - -1.5646811762998567
+  end_pose:
+  - -68.6987335710655
+  - 58.75143124719694
+  - -2.513889397299401
+- segment_id: 1
+  direction: -1
+  length_m: 5.007853799471433
+  start_pose:
+  - -68.6987335710655
+  - 58.75143124719694
+  - -2.513889397299401
+  end_pose:
+  - -65.54750538350847
+  - 62.359079884806114
+  - -1.485071900169591
+- segment_id: 2
+  direction: 1
+  length_m: 5.007853799471429
+  start_pose:
+  - -65.54750538350847
+  - 62.359079884806114
+  - -1.485071900169591
+  end_pose:
+  - -61.82697714023688
+  - 59.3419558612506
+  - -0.4562544030397806
+- segment_id: 3
+  direction: -1
+  length_m: 27.006732630350687
+  start_pose:
+  - -61.82697714023688
+  - 59.3419558612506
+  - -0.4562544030397806
+  end_pose:
+  - -87.92910919093674
+  - 58.95421128244409
+  - 0.005890379699036944
+directions:
+- 1
+- -1
+- 1
+- -1
+cusps:
+- pose:
+  - -68.6987335710655
+  - 58.75143124719694
+  - -2.513889397299401
+  from_segment: 0
+  to_segment: 1
+  from_direction: 1
+  to_direction: -1
+- pose:
+  - -65.54750538350847
+  - 62.359079884806114
+  - -1.485071900169591
+  from_segment: 1
+  to_segment: 2
+  from_direction: -1
+  to_direction: 1
+- pose:
+  - -61.82697714023688
+  - 59.3419558612506
+  - -0.4562544030397806
+  from_segment: 2
+  to_segment: 3
+  from_direction: 1
+  to_direction: -1
+swept_path:
+  samples: 3435
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    Car_19: 1.2181175004111078
+    Car_20: 0.5664438954378996
+    Car_21: 0.715339057126279
+    Car_22: 0.6389409823226123
+    Car_23: 0.9583641506777256
+    Car_24: 0.8721017407425627
+    Truck_25: 2.1869578062838237
+    Truck_26: 0.8101126522924952
+    left: 0.9583641506777256
+    right: 0.8721055439921662
+  conservative_clearance_m:
+    Car_19: 1.2056175004111078
+    Car_20: 0.5539438954378997
+    Car_21: 0.702839057126279
+    Car_22: 0.6264409823226124
+    Car_23: 0.9458641506777257
+    Car_24: 0.8596017407425628
+    Truck_25: 2.1744578062838236
+    Truck_26: 0.7976126522924952
+    left: 0.9458641506777257
+    right: 0.8596055439921663
+minimum_clearance_m: 0.5588902108929035
+minimum_planned_clearance_m: 0.5539438954378997
+minimum_clearance_basis: measured_swept_drive
+path_collision_free: true
+static_obstacle_count: 52
+forward_distance_m: 29.471293734159985
+reverse_distance_m: 30.870654253554132
+actual_reverse_movement_observed: true
+segment_motion_distance_m:
+  0: 24.976001131819366
+  1: 4.4847034068029865
+  2: 4.495292602340605
+  3: 26.38595084675112
+actual_gear_transitions:
+- time_s: 3787.861933619366
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 7.302195444935933e-05
+  previous_speed_mps: 0.0001856762683019042
+  previous_brake: 1.0
+- time_s: 3808.611933928565
+  from_gear: -1
+  to_gear: 1
+  speed_mps: 7.881258352426812e-05
+  previous_speed_mps: 0.00017835477774497122
+  previous_brake: 1.0
+- time_s: 3822.7619341394166
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 9.935688285622746e-05
+  previous_speed_mps: 0.00027286511613056064
+  previous_brake: 1.0
+swept_drive:
+  samples: 5153
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    Car_19: 1.267465187879917
+    Car_20: 0.5713902108929034
+    Car_21: 0.777937138505571
+    Car_22: 0.6565646533987907
+    Car_23: 0.9461196422188244
+    Car_24: 0.8998050422005428
+    Truck_25: 2.210020207293013
+    Truck_26: 0.8100307510520357
+    left: 0.9461196422188244
+    right: 0.89980884064532
+  conservative_clearance_m:
+    Car_19: 1.254965187879917
+    Car_20: 0.5588902108929035
+    Car_21: 0.765437138505571
+    Car_22: 0.6440646533987907
+    Car_23: 0.9336196422188244
+    Car_24: 0.8873050422005428
+    Truck_25: 2.197520207293013
+    Truck_26: 0.7975307510520357
+    left: 0.9336196422188244
+    right: 0.88730884064532
+final_speed_mps: 1.4681076208944432e-05
+stable_goal_hold_s: 1.0000000149011612
+final_slot_valid: true
+state: PARKED
+gear_requests:
+- time_s: 3743.161932953284
+  from_gear: 1
+  to_gear: 1
+  speed_mps: 6.012390940668411e-07
+  segment: 0
+- time_s: 3787.811933618621
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 0.0001856762683019042
+  segment: 1
+- time_s: 3808.56193392782
+  from_gear: -1
+  to_gear: 1
+  speed_mps: 0.00017835477774497122
+  segment: 2
+- time_s: 3822.7119341386715
+  from_gear: 1
+  to_gear: -1
+  speed_mps: 0.00027286511613056064
+  segment: 3
+max_forward_speed_mps: 0.7759324908256531
+max_reverse_speed_mps: 0.6064252257347107
+cleanup_errors: []
+collision_count: 0
+scene_kept: false
+
+RESULT results/parking/reverse_validation/20261011T134228_757140Z/result.yaml
