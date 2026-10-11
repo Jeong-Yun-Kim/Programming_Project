@@ -1,0 +1,88 @@
+mode: offline
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: NOT_RUN
+FULL_MISSION: NOT_RUN
+goal_heading_status: proposed_pending_user_clarification
+actual_start_pose:
+- -54.89348602294922
+- 72.64904022216797
+- -1.5649059470958593
+- 1
+target_pose:
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: 0.005890379699037052
+slot_inward_yaw: -3.135702273890756
+source_sha256:
+  configs/parking/reverse_candidate_0136.yaml: 57257c0a5476d25c4827c5861580b1e5ad86aa235ce65b20420e802f5fad1ebb
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/parking_scene_collision_map.yaml: fbe7c0d85b7c48cdcb9db9cb0fc40a1f076351a73ade660e24a139e8f894a984
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/validation.yaml: a5031fc29d0aa208834e0be1c25705df0662f9cc2a12bf85e57951d210c7bfbf
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  /home/kjy/Programming_Project/scripts/validate_reverse_parking.py: aead84ab0734332e5eca994f3c4dc63e0d01704617f3f575b666285f7dc38683
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py: b1f0d5381eddb28c7c3e2c775a8a2ccd1027b5172e56274730b22f61ec479c20
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py: c1169472e93116ea9108d6f3c680c7b77ea2a8631e54d384a6609678621f00b4
+  /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py: d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65
+planner:
+  stages:
+  - expanded: 1
+    elapsed_s: 0.006899617999806651
+    collision_checks: 339
+    states: 169
+  - expanded: 1
+    elapsed_s: 0.02795603000004121
+    collision_checks: 1317
+    states: 269
+  - expanded: 1
+    elapsed_s: 0.013921444000061456
+    collision_checks: 1690
+    states: 186
+  elapsed_s: 0.08447047399977237
+  states: 622
+  collision_checks: 2933
+segments:
+- segment_id: 0
+  direction: 1
+  length_m: 39.865365358822636
+  start_pose:
+  - -54.89348602294922
+  - 72.64904022216797
+  - -1.5649059470958593
+  end_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+- segment_id: 1
+  direction: -1
+  length_m: 18.64620210558932
+  start_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+  end_pose:
+  - -87.92910919093698
+  - 58.954211282444255
+  - 0.005890379699034217
+directions:
+- 1
+- -1
+cusps:
+- pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939332
+  from_segment: 0
+  to_segment: 1
+  from_direction: 1
+  to_direction: -1
+swept_path:
+  samples: 3090
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    left: 0.9632815741790043
+    right: 0.9632855609251539
+  conservative_clearance_m:
+    left: 0.9507815741790043
+    right: 0.950785560925154
+minimum_clearance_m: 0.9507815741790043
+final_slot_valid: true

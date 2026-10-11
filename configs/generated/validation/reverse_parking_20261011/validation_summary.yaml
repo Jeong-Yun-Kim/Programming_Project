@@ -1,0 +1,40 @@
+recorded_at_utc: '2026-10-11T12:40:22.965552+00:00'
+status: AWAITING_GOAL_HEADING_DECISION
+completed: false
+source_head: 3dec922137d2cd953116f50e1d252f81b661528a
+protected_files: 30
+protected_files_changed: []
+requested_goal_center_preserved: true
+proposed_goal_heading_rad: 0.005890379699037052
+original_goal_heading_rad: -3.135702273890756
+proposal_offline:
+  PARKING_PATH: SUCCESS
+  evidence: results/parking/reverse_validation/20261011T123915_992718Z/result.yaml
+  directions:
+  - 1
+  - -1
+  cusps: 1
+reverse_live:
+  PARKING_DRIVE: NOT_RUN
+  repeat_run_1: NOT_RUN
+  repeat_run_2: NOT_RUN
+  repeat_run_3: NOT_RUN
+  road_handoff: NOT_RUN
+  FULL_MISSION: NOT_RUN
+  reason: Explicit outward target-heading clarification pending; original target is
+    inward-facing.
+forward_regression:
+  PARKING_DRIVE: SUCCESS
+  evidence: results/parking/reverse_validation/20261011T123801_237575Z/result.yaml
+tests:
+  focused_passed: 46
+  regression_passed: 196
+  regression_failed: 0
+  skips: 0
+  warnings: 2
+  build: SUCCESS
+logs:
+  focused: results/parking/reverse_validation/20261011T122716_205814Z/focused.log
+  regression: results/parking/reverse_validation/20261011T122716_205814Z/regression_final.log
+  build: results/parking/reverse_validation/20261011T122716_205814Z/build.log
+plan: docs/exec-plans/active/reverse_parking.md

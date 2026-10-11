@@ -1,0 +1,38 @@
+status: PARTIAL_OFFLINE_REVERSE_VALIDATED
+reverse_live: NOT_RUN
+full_mission: NOT_RUN
+note: Forward live evidence is the unchanged original forward fixture, not reverse
+  acceptance. Goal heading proposal remains pending.
+test_workspace: Regression includes pre-existing local Demo HUD work, preserved outside
+  the reverse parking commit.
+files:
+- file: validation_summary.yaml
+  original_local_path: results/parking/reverse_validation/20261011T122716_205814Z/validation_summary.yaml
+  sha256: 2b8e17aeaf3b5b403e753e4e1ca0483c6f7ba5620b62d03fdd1fce4e67dbc44f
+- file: offline_approach.yaml
+  original_local_path: results/parking/reverse_validation/20261011T123915_992718Z/result.yaml
+  sha256: e5c1b9fee28d0ada831be621b704954a5c6dbdd48a2eb7210a545a9419d21cb3
+- file: offline_handoff.yaml
+  original_local_path: results/parking/reverse_validation/20261011T123543_371449Z/result.yaml
+  sha256: 4a48604a65d681ac08a15995cf7c85002b693c1684362b97f3496e865bb54721
+- file: offline_path.yaml
+  original_local_path: results/parking/reverse_validation/20261011T123915_992718Z/path.yaml
+  sha256: cd0c874a2e81408fcfd650dfe4346c9d0dfb910e04f7b55f5f7d4e18929163aa
+- file: forward_live.yaml
+  original_local_path: results/parking/reverse_validation/20261011T123801_237575Z/result.yaml
+  sha256: cd112598e9b711ab3004313825c553aa15a9ee3b8d489476d553faf796161b75
+- file: forward_telemetry.csv
+  original_local_path: results/parking/reverse_validation/20261011T123801_237575Z/telemetry.csv
+  sha256: 8a5cf7eb2f0343883de5e474b479e37d3d5a163571751ca10b27b0840bea8131
+- file: forward_collision_map.yaml
+  original_local_path: results/parking/reverse_validation/20261011T123801_237575Z/collision_map.yaml
+  sha256: 5cf80a5d034f3c30721ca0da02fc65d795d96e1e38a1d0f491e4aa535a33acb9
+- file: focused_tests.txt
+  original_local_path: results/parking/reverse_validation/20261011T122716_205814Z/focused.log
+  sha256: c829fd6d338e1359d64381f76eb4a84934c7c717df41830f4517f2f611d56529
+- file: regression_tests.txt
+  original_local_path: results/parking/reverse_validation/20261011T122716_205814Z/regression_final.log
+  sha256: 3ac0d6d741be0373c739fa0187e0e51116ff45e74529cb943cfdc7bbd23aa80e
+- file: build.txt
+  original_local_path: results/parking/reverse_validation/20261011T122716_205814Z/build.log
+  sha256: acb975bfb79858bb96433df83a4bd399de34b0990fae777b4bd13dcb0334e91a

@@ -1,0 +1,84 @@
+mode: offline
+PARKING_PATH: SUCCESS
+PARKING_DRIVE: NOT_RUN
+FULL_MISSION: NOT_RUN
+goal_heading_status: proposed_pending_user_clarification
+actual_start_pose:
+- -54.89679718017578
+- 73.25657653808594
+- -1.5645352350721202
+- 1
+target_pose:
+  x: -87.92910919093674
+  y: 58.95421128244409
+  z: 0.17861053347587585
+  yaw: 0.005890379699037052
+slot_inward_yaw: -3.135702273890756
+source_sha256:
+  configs/parking/reverse_candidate_0136.yaml: 57257c0a5476d25c4827c5861580b1e5ad86aa235ce65b20420e802f5fad1ebb
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/parking_scene_collision_map.yaml: fbe7c0d85b7c48cdcb9db9cb0fc40a1f076351a73ade660e24a139e8f894a984
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/validation.yaml: a5031fc29d0aa208834e0be1c25705df0662f9cc2a12bf85e57951d210c7bfbf
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+planner:
+  stages:
+  - expanded: 1
+    elapsed_s: 0.008064152999850194
+    collision_checks: 351
+    states: 175
+  - expanded: 1
+    elapsed_s: 0.029978223999933107
+    collision_checks: 1329
+    states: 269
+  - expanded: 1
+    elapsed_s: 0.01582239400022445
+    collision_checks: 1704
+    states: 187
+  elapsed_s: 0.09430512700009785
+  states: 629
+  collision_checks: 2961
+segments:
+- segment_id: 0
+  direction: 1
+  length_m: 40.4762036564294
+  start_pose:
+  - -54.89679718017578
+  - 73.25657653808594
+  - -1.5645352350721202
+  end_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939334
+- segment_id: 1
+  direction: -1
+  length_m: 18.64620600129635
+  start_pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939334
+  end_pose:
+  - -87.92910919093623
+  - 58.954211282444284
+  - 0.005890379699034495
+directions:
+- 1
+- -1
+cusps:
+- pose:
+  - -78.71746001999031
+  - 70.06283740312014
+  - 1.5766867064939334
+  from_segment: 0
+  to_segment: 1
+  from_direction: 1
+  to_direction: -1
+swept_path:
+  samples: 3068
+  max_corner_step_m: 0.025
+  sampled_clearance_m:
+    left: 0.9632815741792102
+    right: 0.9632855609251327
+  conservative_clearance_m:
+    left: 0.9507815741792103
+    right: 0.9507855609251328
+minimum_clearance_m: 0.9507815741792103
+final_slot_valid: true

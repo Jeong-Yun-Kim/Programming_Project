@@ -2,6 +2,7 @@
 """Measured-geometry parking MVP: isolated live fixtures, then Stock handoff."""
 import argparse
 import csv
+import hashlib
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import json
@@ -19,8 +20,9 @@ sys.path.insert(0, str(ROOT/'ros2_ws/src/project_support'))
 from full_mission_parking import ParkingSurvey
 from validate_full_mission_route import barrier_ray
 from project_support.hybrid_astar_parking import CollisionMap, HybridAStar, Vehicle, wrap
-from project_support.hybrid_astar_parking import swept_path_clearance
-from project_support.parking_control import ParkingFollower
+from project_support.hybrid_astar_parking import path_metadata, swept_path_clearance
+from project_support.parking_control import ParkingFollower, motion_evidence
+from project_support.parking_maneuver import apply_maneuver, plan_maneuver
 from project_support.parking_scene import ParkingScene, apply_layout, draw_layout, snapshot_ready
 
 
@@ -88,7 +90,8 @@ def collision_map(world, carla, ego, vehicle, parking, barriers):
         boxes.append((float(c[0]), float(-c[1]),
                       -math.atan2(axes[0][1], axes[0][0]), float(half[0]), float(half[1])))
     return CollisionMap(boxes, bounds, vehicle, goal,
-                        parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'])
+                        parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'],
+                        slot_yaw=parking.get('slot_inward_yaw'))
 
 
 def draw(world, carla, path, parking, life_time=240.):
@@ -233,6 +236,7 @@ def main():
     parser.add_argument('--port', type=int, default=2000)
     parser.add_argument('--output-dir', type=Path, default=ROOT/'results/parking')
     parser.add_argument('--scene-config', type=Path, help='Opt-in measured three-slot scene; preserves the original MVP default')
+    parser.add_argument('--maneuver-config', type=Path, help='Explicit reverse-entry body goal and aisle setup; requires its measured scene')
     parser.add_argument('--keep-parking-scene', action='store_true', help='Retain both parked cars and ego after successful PARKED; scene-clean removes fixtures')
     args = parser.parse_args()
     if args.mode == 'handoff' and args.fixture:
@@ -248,12 +252,28 @@ def main():
         parking = apply_layout(parking, layout)
     elif args.keep_parking_scene:
         parser.error('--keep-parking-scene requires --scene-config')
+    maneuver = None
+    if args.maneuver_config:
+        if not layout or args.reverse_fixture_m:
+            parser.error('--maneuver-config requires the realistic scene and no reverse-only fixture offset')
+        maneuver = yaml.safe_load(args.maneuver_config.read_text())
+        if (ROOT/maneuver['scene_config']).resolve() != args.scene_config.resolve():
+            parser.error('Maneuver scene_config must match the supplied measured scene')
+        parking = apply_maneuver(parking, maneuver)
     folder = args.output_dir/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
     folder.mkdir(parents=True)
-    report = dict(PARKING_PATH='FAILED', PARKING_DRIVE='FAILED', mode=args.mode,
+    report = dict(PARKING_PATH='FAILED', PARKING_DRIVE='NOT_RUN', FULL_MISSION='NOT_RUN', mode=args.mode,
                   PARKING_FINAL_POSITION_ERROR=None, PARKING_FINAL_YAW_ERROR=None,
                   GEAR_CHANGES=[], COLLISIONS=[], barriers_restored=False,
                   geometry_source='configs/generated/validation/candidate_0136_verified/validation.yaml')
+    source_files = [Path(__file__)]
+    source_files += [ROOT/'ros2_ws/src/project_support/project_support'/f'{name}.py'
+        for name in ('hybrid_astar_parking', 'parking_control', 'parking_scene', 'parking_maneuver')]
+    source_files += [p for p in (args.scene_config, args.maneuver_config) if p]
+    report['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files}
+    if maneuver:
+        report.update(maneuver_config=str(args.maneuver_config),
+            goal_heading_status=maneuver['goal_heading_status'], slot_inward_yaw=parking['slot_inward_yaw'])
     world = ego = sensor = barriers = owner = original_settings = spectator = None
     scene = None
     samples = []
@@ -375,19 +395,23 @@ def main():
         if scene:
             planning_vehicle = replace(vehicle, margin=layout.get('planning_margin_m', .3))
             planning_grid = CollisionMap(grid.boxes[:-3], grid.bounds, planning_vehicle, goal,
-                parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'])
+                parking['slot_dimensions_m']['length'], parking['slot_dimensions_m']['width'],
+                slot_yaw=parking.get('slot_inward_yaw'))
             report['planning_margin_m'] = planning_vehicle.margin
             report['execution_margin_m'] = vehicle.margin
         planner = HybridAStar(planning_grid, swept=bool(scene))
         print('PLANNING', start, '->', goal, 'boxes', len(grid.boxes), flush=True)
-        path = planner.plan(start, goal, timeout=90. if scene else 40.)
+        path = plan_maneuver(planner, start, parking, maneuver, timeout=90. if scene else 40.)
         report.update(planner=planner.stats, actual_start_pose=start)
-        (folder/'path.yaml').write_text(yaml.safe_dump(dict(coordinates='ROS map', path=path), sort_keys=False))
+        metadata = path_metadata(path)
+        report.update({key: metadata[key] for key in ('segments', 'directions', 'cusps')})
+        (folder/'path.yaml').write_text(yaml.safe_dump(dict(coordinates='ROS map', path=path, **metadata), sort_keys=False))
         (folder/'collision_map.yaml').write_text(yaml.safe_dump(dict(bounds=list(grid.bounds), boxes=grid.boxes), sort_keys=False))
         if not grid.path_free(path):
             raise RuntimeError('Independent sampled path collision check failed')
         if scene:
             report['swept_path'] = swept_path_clearance(path, vehicle, scene.boxes(), planning_grid)
+            report['minimum_clearance_m'] = min(report['swept_path']['conservative_clearance_m'].values())
             scene.verify_unchanged()
         report.update(PARKING_PATH='SUCCESS', planner=planner.stats, actual_start_pose=start,
                       path_collision_free=True, static_obstacle_count=len(grid.boxes))
@@ -397,6 +421,7 @@ def main():
         world.get_spectator().set_transform(carla.Transform(carla.Location(view['x'], -view['y'], 8. if scene else 33.), carla.Rotation(pitch=-90., yaw=90.)))
         print('PARKING_PATH: SUCCESS', planner.stats, flush=True)
         if args.mode != 'plan':
+            report['PARKING_DRIVE'] = 'FAILED'
             sensor = world.spawn_actor(world.get_blueprint_library().find('sensor.other.collision'), carla.Transform(), attach_to=ego)
             sensor.listen(lambda e: collisions.append(dict(frame=e.frame, other_id=e.other_actor.id,
                 other_type=e.other_actor.type_id, impulse=e.normal_impulse.length())))
@@ -417,6 +442,9 @@ def main():
                 p = pose(ego)
                 speed = ego.get_velocity().length()
                 control = ego.get_control()
+                if samples and control.gear != samples[-1]['actual_gear']:
+                    if max(speed, samples[-1]['speed_mps']) >= .08 or samples[-1]['brake'] < .99:
+                        raise RuntimeError('Actual gear changed without a brake-held standstill')
                 if collisions:
                     raise RuntimeError('Collision sensor triggered')
                 if scene and snap.frame % 10 == 0:
@@ -433,22 +461,37 @@ def main():
                 yaw_error = abs(math.degrees(wrap(p[2]-goal[2])))
                 samples.append(dict(frame=snap.frame, time_s=snap.timestamp.elapsed_seconds,
                     x=p[0], y=p[1], yaw=p[2], speed_mps=speed, actual_gear=control.gear,
+                    signed_speed_mps=ego.get_velocity().x*math.cos(p[2])-ego.get_velocity().y*math.sin(p[2]),
                     segment=follower.segment, phase=follower.phase,
+                    target_signed_speed_mps=follower.target_signed_speed_mps,
                     throttle=command[0], brake=command[1], steer=command[2], requested_gear=command[3],
                     goal_error_m=goal_error, yaw_error_deg=yaw_error))
                 if wall-previous_log > 2:
                     print(f'{follower.phase} segment={follower.segment} v={speed:.3f} gear={control.gear} distance={goal_error:.3f} yaw={yaw_error:.2f}', flush=True)
                     previous_log = wall
                 if follower.done:
+                    if not grid.in_slot(p):
+                        raise RuntimeError('Final vehicle footprint is not contained in the target slot')
+                    measured_motion = motion_evidence(samples)
+                    if any(max(event['speed_mps'], event['previous_speed_mps']) >= .08
+                           or event['previous_brake'] < .99
+                           for event in measured_motion['actual_gear_transitions']):
+                        raise RuntimeError('Actual gear transition violated brake-held standstill')
+                    if maneuver:
+                        if any(measured_motion['segment_motion_distance_m'].get(i, 0.) <= .5
+                               for i in range(len(follower.segments))):
+                            raise RuntimeError('Required forward/reverse segment did not physically execute')
+                        if not measured_motion['actual_reverse_movement_observed'] or not follower.gear_changes:
+                            raise RuntimeError('Missing actual reverse motion or confirmed cusp gear change')
+                    report.update(measured_motion)
                     if scene:
                         scene.verify_unchanged()
                         report['swept_drive'] = swept_path_clearance(
                             [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, scene.boxes(), grid)
                     report.update(PARKING_DRIVE='SUCCESS', PARKING_FINAL_POSITION_ERROR=goal_error,
                         PARKING_FINAL_YAW_ERROR=yaw_error, GEAR_CHANGES=follower.gear_changes,
-                        final_speed_mps=speed, stable_goal_hold_s=1., state='PARKED')
-                    if owner:
-                        owner.publish_state('PARKED')
+                        final_speed_mps=speed, stable_goal_hold_s=snap.timestamp.elapsed_seconds-follower.goal_since,
+                        final_slot_valid=True, state='PARKED')
                     if scene:
                         capture_scene(world, carla, layout, stopped_step, folder)
                     break
@@ -523,6 +566,9 @@ def main():
                 cleanup.append(str(error))
         if owner:
             try:
+                if args.mode != 'plan':
+                    owner.publish_state('PARKED' if report['PARKING_DRIVE'] == 'SUCCESS'
+                        and not cleanup and not collisions and not report.get('error') else 'PARKING_FAILED')
                 owner.close()
             except Exception as error:
                 cleanup.append(str(error))
@@ -542,9 +588,15 @@ def main():
             report['PARKING_FINAL_POSITION_ERROR'] = samples[-1]['goal_error_m']
             report['PARKING_FINAL_YAW_ERROR'] = samples[-1]['yaw_error_deg']
             report['GEAR_CHANGES'] = follower.gear_changes
+            report['gear_requests'] = follower.gear_requests
+            report.update(motion_evidence(samples))
+            report['final_speed_mps'] = samples[-1]['speed_mps']
             report['max_forward_speed_mps'] = max((r['speed_mps'] for r in samples if r['actual_gear'] > 0), default=0.)
             report['max_reverse_speed_mps'] = max((r['speed_mps'] for r in samples if r['actual_gear'] < 0), default=0.)
+        if 'swept_drive' in report:
+            report['minimum_clearance_m'] = min(report['swept_drive']['conservative_clearance_m'].values())
         report['cleanup_errors'] = cleanup
+        report['collision_count'] = len(collisions)
         report['scene_kept'] = keep_scene and not cleanup
         if cleanup or collisions or report.get('error'):
             report['PARKING_DRIVE'] = 'FAILED'

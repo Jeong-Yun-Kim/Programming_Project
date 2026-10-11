@@ -58,6 +58,8 @@ def test_reverse_waits_for_stable_stop_then_gear_feedback():
 
 def test_parked_requires_speed_and_continuous_one_second_hold():
     follower = ParkingFollower([[-3, 0, 0, 1], [0, 0, 0, 1]], Vehicle(), 1.2)
+    # Test terminal hold after the separately tested gear supervisor succeeds.
+    follower.phase, follower.last_direction = 'FOLLOW', 1
     follower.command([-.15, 0, 0], .08, 1, 1.)
     assert not follower.done
     follower.command([-.15, 0, 0], 0., 1, 2.)

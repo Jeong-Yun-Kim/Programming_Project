@@ -98,16 +98,20 @@ class CollisionMap:
     Each obstacle is (center_x, center_y, yaw, half_length, half_width).
     Slot entry remains open. Area bounds constrain the complete footprint.
     """
-    def __init__(self, boxes, bounds, vehicle, goal, slot_length=5.8, slot_width=2.8):
+    def __init__(self, boxes, bounds, vehicle, goal, slot_length=5.8, slot_width=2.8,
+                 slot_yaw=None):
         self.vehicle, self.bounds, self.goal = vehicle, bounds, goal
+        # The slot's inward axis is geometry, independent of vehicle heading.
+        self.slot_pose = [goal[0], goal[1], goal[2] if slot_yaw is None else slot_yaw]
+        self.slot_length, self.slot_width = slot_length, slot_width
         self.boxes = list(boxes)
-        c, s = math.cos(goal[2]), math.sin(goal[2])
-        # Goal heading points into the slot, so its +longitudinal end is closed.
+        c, s = math.cos(self.slot_pose[2]), math.sin(self.slot_pose[2])
+        # +longitudinal is closed, even when the vehicle backs into the slot.
         for lateral in (-slot_width / 2, slot_width / 2):
             self.boxes.append((goal[0]-lateral*s, goal[1]+lateral*c,
-                               goal[2], slot_length/2, .025))
+                               self.slot_pose[2], slot_length/2, .025))
         self.boxes.append((goal[0]+slot_length/2*c, goal[1]+slot_length/2*s,
-                           goal[2], .025, slot_width/2))
+                           self.slot_pose[2], .025, slot_width/2))
         b = np.asarray(self.boxes, dtype=float).reshape((-1, 5))
         self.centers = b[:, :2]
         self.half = b[:, 3:5]
@@ -115,6 +119,14 @@ class CollisionMap:
                               np.column_stack((-np.sin(b[:, 2]), np.cos(b[:, 2])))), axis=1)
         self.radii = np.linalg.norm(self.half, axis=1)
         self.checks = 0
+
+    def in_slot(self, state):
+        """Require the complete measured body inside the finite slot polygon."""
+        corners = rectangle_corners(vehicle_box(state, self.vehicle))
+        yaw = self.slot_pose[2]
+        axes = np.array([[math.cos(yaw), math.sin(yaw)], [-math.sin(yaw), math.cos(yaw)]])
+        local = (corners-np.array(self.slot_pose[:2])) @ axes.T
+        return bool(np.all(np.abs(local) <= [self.slot_length/2, self.slot_width/2]))
 
     def free(self, state, extra_margin=0.):
         self.checks += 1
@@ -226,8 +238,9 @@ class HybridAStar:
                 arc_delta = np.array([(math.sin(b[2])-math.sin(a[2]))/curvature,
                                       (-math.cos(b[2])+math.cos(a[2]))/curvature])
                 lengths = np.linalg.solve(matrix, b[:2]-a[:2]-arc_delta)
-                if np.min(lengths) < 0:
+                if np.min(lengths) < -1e-8:
                     continue
+                lengths = np.maximum(lengths, 0.)
                 current = a.copy()
                 path = []
                 for length, k in ((lengths[0], 0.), (abs(turn/curvature), curvature), (lengths[1], 0.)):
@@ -271,7 +284,12 @@ class HybridAStar:
                 return path[1:]
         return None
 
-    def plan(self, start, goal, timeout=30., max_nodes=60000):
+    def plan(self, start, goal, timeout=30., max_nodes=60000, goal_direction=None,
+             directions=(1, -1)):
+        if goal_direction not in (None, -1, 1):
+            raise ValueError('Goal direction must be +1 or -1')
+        if not directions or any(d not in (-1, 1) for d in directions):
+            raise ValueError('Search directions must be +1 or -1')
         start = list(start[:3])+[int(start[3]) if len(start) > 3 else 1]
         if not self.map.free(start):
             raise ValueError('Actual start footprint collides with a static box/area boundary')
@@ -292,6 +310,10 @@ class HybridAStar:
             distance = math.hypot(state[0]-goal[0], state[1]-goal[1])
             if expanded == 1 or expanded % 8 == 0 or distance < 4:
                 for direction in (int(state[3]), -int(state[3])):
+                    if direction not in directions:
+                        continue
+                    if goal_direction is not None and direction != goal_direction:
+                        continue
                     tail = self.connect(state, goal, direction)
                     if tail is not None:
                         chunks = [tail]
@@ -304,7 +326,7 @@ class HybridAStar:
                         self.stats = dict(expanded=expanded, elapsed_s=time.monotonic()-began,
                                           collision_checks=self.map.checks, states=len(result))
                         return result
-            for direction in (1, -1):
+            for direction in directions:
                 for steer in np.linspace(-self.vehicle.max_steer, self.vehicle.max_steer, 7):
                     path = self.primitive(state, direction, float(steer))
                     if path is None:
@@ -326,6 +348,8 @@ class HybridAStar:
 def split_directions(path):
     segments = []
     for p in path:
+        if len(p) != 4 or p[3] not in (-1, 1) or not all(math.isfinite(v) for v in p):
+            raise ValueError('Expected finite [x, y, body yaw, direction (+1/-1)] samples')
         if not segments or p[3] != segments[-1][-1][3]:
             previous = segments[-1][-1] if segments else None
             segments.append([])
@@ -333,4 +357,33 @@ def split_directions(path):
                 segments[-1].append(list(previous[:3])+[p[3]])
         segments[-1].append(p)
     # A start direction marker does not itself require a physical segment.
-    return [segment for segment in segments if len(segment) > 1]
+    return [segment for segment in segments if any(
+        math.dist(a[:2], b[:2]) > 1e-9 for a, b in zip(segment, segment[1:]))]
+
+
+def path_metadata(path):
+    """Small reference layer; cusp pose belongs to both adjacent segments.
+
+    Direction labels the incoming motion to a sample. Yaw is always body yaw;
+    a reverse segment's desired signed speed is negative without changing yaw.
+    """
+    segments = split_directions(path)
+    samples, descriptions, cusps = [], [], []
+    for sid, segment in enumerate(segments):
+        direction = int(segment[-1][3])
+        descriptions.append(dict(segment_id=sid, direction=direction,
+            length_m=sum(math.dist(a[:2], b[:2]) for a, b in zip(segment, segment[1:])),
+            start_pose=list(segment[0][:3]), end_pose=list(segment[-1][:3])))
+        for index, p in enumerate(segment):
+            at_end = index == len(segment)-1
+            cusp = (at_end and sid < len(segments)-1) or (index == 0 and sid > 0)
+            samples.append(dict(x=p[0], y=p[1], yaw=p[2], direction=direction,
+                segment_id=sid, is_stop=at_end or cusp, is_cusp=cusp,
+                is_final_goal=at_end and sid == len(segments)-1))
+        if sid < len(segments)-1:
+            cusps.append(dict(pose=list(segment[-1][:3]), from_segment=sid,
+                to_segment=sid+1, from_direction=direction,
+                to_direction=int(segments[sid+1][-1][3])))
+    return dict(reference_point='CARLA actor origin in ROS map', yaw='physical body heading',
+                segments=descriptions, directions=[s['direction'] for s in descriptions],
+                cusps=cusps, samples=samples)
