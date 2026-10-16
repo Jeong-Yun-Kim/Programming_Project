@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "CARLA / Autoware Experiment Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-carla-autoware-20261001-235256/carla-autoware.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jeong-Yun-Kim/Programmig_Project.git",
+      "revision": "3dec922137d2cd953116f50e1d252f81b661528a",
+      "provider": "github",
+      "link_mode": "web"
+    }
+  },
+  "components": [
+    {
+      "id": "configuration",
+      "type": "database",
+      "label": "Scenario & map configuration",
+      "sublabel": "YAML scenarios / Town05 map paths",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "ros2_ws/src/project_support/project_support/scenarios.py",
+          "line": 17,
+          "end_line": 37,
+          "label": "Scenario loading and coordinate conversion"
+        },
+        {
+          "path": "ros2_ws/src/project_support/launch/baseline.launch.py",
+          "line": 150,
+          "end_line": 167,
+          "label": "Default map, scenario and timing"
+        },
+        {
+          "path": "ros2_ws/src/project_support/launch/full_mission_signal.launch.py",
+          "line": 23,
+          "end_line": 41,
+          "label": "Opt-in annotated map and signal mapping"
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "Experiment entry points",
+      "sublabel": "Python CLI / ROS 2 launch / RViz",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "scripts/run_experiment.py",
+          "line": 19,
+          "end_line": 67,
+          "label": "Batch launch or attach to running session"
+        },
+        {
+          "path": "ros2_ws/src/project_support/launch/baseline.launch.py",
+          "line": 19,
+          "end_line": 146,
+          "label": "External stack and support node composition"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_manager.py",
+          "line": 176,
+          "end_line": 184,
+          "label": "RViz goal validation and queue"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "Experiment session",
+      "sublabel": "baseline_manager + baseline_logger",
+      "pos": [
+        440,
+        280
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_manager.py",
+          "line": 106,
+          "end_line": 124,
+          "label": "Routing, engage, reset and logger channels"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_manager.py",
+          "line": 459,
+          "end_line": 648,
+          "label": "Readiness, engage, completion and cleanup"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_logger.py",
+          "line": 81,
+          "end_line": 281,
+          "label": "ROS samples, run files and CARLA reads"
+        }
+      ],
+      "tag": "Prepare / record / drive / clean up"
+    },
+    {
+      "id": "autoware",
+      "type": "external",
+      "label": "External Autoware runtime",
+      "sublabel": "API + planning + MPC/PID + interface",
+      "pos": [
+        840,
+        280
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "ros2_ws/src/project_support/launch/baseline.launch.py",
+          "line": 60,
+          "end_line": 146,
+          "label": "Road runtime, gate and support composition"
+        },
+        {
+          "path": "patches/carla-parking-ownership.patch",
+          "line": 43,
+          "end_line": 139,
+          "label": "Interface ownership and command selection"
+        },
+        {
+          "path": "patches/README.md",
+          "line": 14,
+          "end_line": 24,
+          "label": "Steering reset through the sole writer"
+        }
+      ],
+      "tag": "Interface owns ego commands + ticks"
+    },
+    {
+      "id": "parking",
+      "type": "backend",
+      "label": "Optional parking handoff",
+      "sublabel": "Hybrid A* + low-speed path follower",
+      "pos": [
+        840,
+        40
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "scripts/run_parking.py",
+          "line": 154,
+          "end_line": 215,
+          "label": "ROS ownership request and parking commands"
+        },
+        {
+          "path": "scripts/run_parking.py",
+          "line": 299,
+          "end_line": 431,
+          "label": "Stopped handoff, path planning and following"
+        },
+        {
+          "path": "patches/carla-parking-ownership.patch",
+          "line": 43,
+          "end_line": 102,
+          "label": "Ownership checks and stale-command brake"
+        }
+      ],
+      "tag": "Road success + cleanup + stopped"
+    },
+    {
+      "id": "carla",
+      "type": "external",
+      "label": "CARLA simulator",
+      "sublabel": "Town05 / Lincoln MKZ / world physics",
+      "pos": [
+        440,
+        580
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 1,
+          "end_line": 10,
+          "label": "CARLA 0.9.16 experiment scope"
+        },
+        {
+          "path": "ros2_ws/src/project_support/launch/baseline.launch.py",
+          "line": 68,
+          "end_line": 84,
+          "label": "External interface and ego spawn settings"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_manager.py",
+          "line": 309,
+          "end_line": 339,
+          "label": "Direct reset only when stopped/disengaged"
+        }
+      ],
+      "tag": "External server; default TCP :2000"
+    },
+    {
+      "id": "inputs",
+      "type": "backend",
+      "label": "Planning input adapters",
+      "sublabel": "Dummy inputs / optional truth bridges",
+      "pos": [
+        840,
+        580
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "ros2_ws/src/project_support/project_support/dummy_planning_inputs.py",
+          "line": 9,
+          "end_line": 90,
+          "label": "Default empty objects, free grid and cloud"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/carla_ground_truth_objects.py",
+          "line": 84,
+          "end_line": 140,
+          "label": "Guarded NPC object publication"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/carla_traffic_light_bridge.py",
+          "line": 70,
+          "end_line": 159,
+          "label": "Map validation and guarded signal publication"
+        }
+      ],
+      "tag": "Truth modes require fresh, valid data"
+    },
+    {
+      "id": "results",
+      "type": "database",
+      "label": "Run artifacts",
+      "sublabel": "results/<controller>/<scenario>/",
+      "pos": [
+        40,
+        580
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_logger.py",
+          "line": 207,
+          "end_line": 248,
+          "label": "Create run CSV and metadata, then acknowledge"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/baseline_manager.py",
+          "line": 638,
+          "end_line": 648,
+          "label": "Manager appends cleanup result"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/scenarios.py",
+          "line": 40,
+          "end_line": 57,
+          "label": "Atomic JSON and exclusive CSV allocation"
+        }
+      ],
+      "tag": "run_*.csv + run_*.json"
+    },
+    {
+      "id": "analysis",
+      "type": "backend",
+      "label": "Offline analysis",
+      "sublabel": "NumPy metrics + Matplotlib plots",
+      "pos": [
+        40,
+        840
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "scripts/analyze_experiment.py",
+          "line": 94,
+          "end_line": 114,
+          "label": "Read CSV and matching JSON metadata"
+        },
+        {
+          "path": "scripts/analyze_experiment.py",
+          "line": 181,
+          "end_line": 221,
+          "label": "Metrics, summaries and filtered signals"
+        },
+        {
+          "path": "scripts/analyze_experiment.py",
+          "line": 291,
+          "end_line": 311,
+          "label": "Read results and write analysis directory"
+        }
+      ],
+      "tag": "Writes analysis/ summaries + figures"
+    },
+    {
+      "id": "fixtures",
+      "type": "backend",
+      "label": "Optional mission fixtures",
+      "sublabel": "NPC drivers / signals / parking scene",
+      "pos": [
+        440,
+        840
+      ],
+      "size": [
+        260,
+        86
+      ],
+      "sources": [
+        {
+          "path": "scripts/run_npc_validation.py",
+          "line": 351,
+          "end_line": 374,
+          "label": "Drive and retire the lead NPC after resume"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/traffic_signal_validation.py",
+          "line": 8,
+          "end_line": 65,
+          "label": "Apply and restore traffic-light overrides"
+        },
+        {
+          "path": "ros2_ws/src/project_support/project_support/parking_scene.py",
+          "line": 265,
+          "end_line": 287,
+          "label": "Spawn parked actors and collision sensors"
+        }
+      ],
+      "tag": "Own their actors and environment edits"
+    }
+  ],
+  "connections": [
+    {
+      "id": "config-to-entry",
+      "from": "configuration",
+      "to": "entry",
+      "label": "Scenario + map paths",
+      "variant": "default"
+    },
+    {
+      "id": "entry-to-session",
+      "from": "entry",
+      "to": "session",
+      "label": "Launch / goal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session-to-runtime",
+      "from": "session",
+      "to": "autoware",
+      "label": "Route / engage*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "runtime-to-session",
+      "from": "autoware",
+      "to": "session",
+      "label": "ROS feedback",
+      "variant": "default"
+    },
+    {
+      "id": "runtime-to-world",
+      "from": "autoware",
+      "to": "carla",
+      "label": "Ego commands / ticks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "world-to-runtime",
+      "from": "carla",
+      "to": "autoware",
+      "label": "State / sensors",
+      "variant": "default"
+    },
+    {
+      "id": "session-world-reset",
+      "from": "session",
+      "to": "carla",
+      "label": "Read; reset if stopped",
+      "variant": "dashed"
+    },
+    {
+      "id": "session-to-results",
+      "from": "session",
+      "to": "results",
+      "label": "CSV + JSON",
+      "variant": "default"
+    },
+    {
+      "id": "analysis-reads-results",
+      "from": "analysis",
+      "to": "results",
+      "label": "Read run files",
+      "variant": "default"
+    },
+    {
+      "id": "world-to-adapters",
+      "from": "carla",
+      "to": "inputs",
+      "label": "Opt-in truth",
+      "variant": "dashed"
+    },
+    {
+      "id": "adapters-to-runtime",
+      "from": "inputs",
+      "to": "autoware",
+      "label": "ROS planning inputs",
+      "variant": "default"
+    },
+    {
+      "id": "runtime-to-adapters",
+      "from": "autoware",
+      "to": "inputs",
+      "label": "Odometry",
+      "variant": "default"
+    },
+    {
+      "id": "parking-requests-runtime",
+      "from": "parking",
+      "to": "autoware",
+      "label": "If disengaged + stopped",
+      "variant": "dashed"
+    },
+    {
+      "id": "fixtures-edit-world",
+      "from": "fixtures",
+      "to": "carla",
+      "label": "Optional actor / signal edits",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Start a run",
+      "items": [
+        "scripts/run_experiment.py launches the stock baseline, or attaches manager/logger with --reuse-session. RViz goals use the same manager.",
+        "The configuration paths select scenarios, map data and optional sensor mappings. Full-mission launch variants opt into the annotated Town05 signal map."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "* Readiness controls engagement",
+      "items": [
+        "The manager waits for stopped/disengaged ego, route cleanup, reset, measured neutral steering, a fresh accepted trajectory and logger record acknowledgement before driving.",
+        "Manager and logger form one experiment subsystem. They exchange /experiment/log_event and /experiment/logger_ack; the logger samples ROS feedback and raw CARLA acceleration.",
+        "The manager directly resets CARLA pose/velocity only while stopped and disengaged. It does not tick the world or send continuous ego driving commands."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "External runtime boundary",
+      "items": [
+        "The external Autoware launch provides map/planning/API/RViz. The CARLA interface launch supplies the state bridge, stock lateral MPC, longitudinal PID and vehicle command gate.",
+        "The interface remains the ego command/tick owner during integrated road and parking runs. This repository contains patches for steering reset and exclusive parking control.",
+        "External internals are represented by repository launch and patch contracts. This diagram does not verify the installed underlay or live simulator state."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Simulation inputs have distinct modes",
+      "items": [
+        "Baseline: empty PredictedObjects, a free occupancy grid and empty obstacle pointcloud. The support operation-mode publisher supplies synthetic autonomous-mode state (operation_mode_publisher.py:23-57).",
+        "NPC launch disables only dummy objects and enables the truth bridge. It publishes real non-ego vehicles with constant-velocity prediction; the grid and cloud remain dummy (full_mission_npc.launch.py:21-30).",
+        "Signal launch adds a read-only traffic-light bridge. It requires the matching active map hash, validated actors, a fresh snapshot and a single publisher; communication failure withholds publication.",
+        "These are simulator inputs, not a full onboard perception stack."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Parking handoff and mission fixtures",
+      "items": [
+        "run_parking.py requires successful road completion and cleanup JSON, approach pose/alignment, measured standstill and fresh disengagement before requesting /carla/parking_mode.",
+        "Hybrid A* plans from the measured pose; ParkingFollower sends /carla/parking/control through the existing interface. The interface brakes on stale commands and rejects moving ownership transfers.",
+        "The isolated --fixture path is separate: it requires an empty world and directly controls/ticks its own test vehicle (run_parking.py:279-297, 408-431).",
+        "NPC and traffic-light test controllers modify their actors/signals; read-only truth bridges report those states. Parking scene code owns its parked vehicles and sensors.",
+        "Optional mission tools write separate result YAML, telemetry and child logs under results/parking, results/npc and the signal-validation directory."
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Evidence and evaluation",
+      "items": [
+        "Every component links to inspected repository sources pinned at commit 3dec922137d2cd953116f50e1d252f81b661528a. The worktree was clean before diagram generation.",
+        "Baseline artifacts preserve every run. The logger writes CSV/JSON; the manager updates cleanup status after the logger closes the file.",
+        "analyze_experiment.py reads those files and writes summary metrics, filter configuration, filtered CSV and figures under analysis/. Failed or unknown runs remain represented.",
+        "Route surveying/validation scripts and calibration/ support offline preparation. The active ROS nodes live in ros2_ws/src/project_support; src/evaluation/logger.py is only a placeholder."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "diagram_type": "architecture",
+  "output": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/carla-autoware.html",
+  "specification": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/candidate.json",
+  "specification_sha256": "258a3cea87355d7b839b348413685e231682dbff19d297834d4dde81ae0fa656",
+  "artifact_sha256": "54cf6258c117cac3c52f48676df7ad763b2ddf00a40f0187d1bdf6410ae55f27",
+  "repository_revision": "3dec922137d2cd953116f50e1d252f81b661528a",
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  },
+  "browser_evidence": "passed",
+  "browser_receipt": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/review-2/carla-autoware.browser-check.json",
+  "visual_review": "passed",
+  "visual_review_scope": "Diagram inspected in light and dark desktop captures at 1440x900 and 2048x1320. Explanatory cards below the captured viewport were not visually inspected.",
+  "visual_observations": [
+    "Main paths and relationship labels are legible; no visible node or label clipping.",
+    "One resolved crossover remains at the experiment session; arrows and routes remain traceable.",
+    "The smaller viewport uses document-level vertical scrolling."
+  ],
+  "capture_receipt": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/visual-check/carla-autoware.visual-check.json",
+  "finalize_receipt": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/review-2/carla-autoware.finalize.json",
+  "correction_rounds": 1
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "26aaf117-c807-4a4f-bfaa-32e3a638b4b4",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/candidate.json",
+  "output": "/home/kjy/Programming_Project/.archify/architecture-carla-autoware-20261001-235256/carla-autoware.html",
+  "specification": {
+    "sha256": "258a3cea87355d7b839b348413685e231682dbff19d297834d4dde81ae0fa656",
+    "bytes": 16374
+  },
+  "artifact": {
+    "sha256": "54cf6258c117cac3c52f48676df7ad763b2ddf00a40f0187d1bdf6410ae55f27",
+    "bytes": 784649
+  }
+}

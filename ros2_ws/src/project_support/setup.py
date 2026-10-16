@@ -28,7 +28,7 @@ setup(
         ),
         (
             os.path.join('share', package_name, 'config'),
-            ['../../../configs/scenarios.yaml'],
+            ['../../../configs/scenarios.yaml', '../../../configs/demo_hud.yaml'],
         ),
     ],
 
@@ -43,6 +43,7 @@ setup(
 
     entry_points={
         'console_scripts': [
+            'demo_hud = project_support.demo_hud:main',
             'carla_ground_truth_objects = project_support.carla_ground_truth_objects:main',
             'carla_traffic_light_bridge = project_support.carla_traffic_light_bridge:main',
             'carla_traffic_light_test_controller = project_support.carla_traffic_light_test_controller:main',

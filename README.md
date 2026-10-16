@@ -13,3 +13,5 @@ python3 scripts/analyze_experiment.py --controller stock --scenario curve_01
 ```
 
 [전체 실행·분석 workflow](docs/experiment_workflow.md)에서 빌드, 세션 재사용, RViz, 필터 조건과 결과 경로를 확인할 수 있다. 결과는 `results/<controller>/<scenario>/`, 그래프와 지표는 그 아래 `analysis/`에 저장한다.
+
+[Demo HUD](docs/demo_hud.md)는 기존 Stock/full mission 위에 독립 실행하는 발표용 CARLA camera·상태 화면이다. 차량 제어나 simulation tick을 소유하지 않는다.
