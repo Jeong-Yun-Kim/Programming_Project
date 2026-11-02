@@ -166,13 +166,24 @@ matching the terminal pose, heading and zero target speed. It inserts a stopped
 start and stopped cusp copies without altering original poses. Existing
 nondegenerate geometry is retained, with extra speed-profile breakpoints.
 
-`ParkingSpeedProfile` defaults to 0.85 m/s forward and 0.55 m/s reverse, matching
-the verified follower's cruise limits. It rejects higher cruise speeds. Each
+The no-config legacy `ParkingSpeedProfile` defaults to 0.85 m/s forward and 0.55 m/s reverse, matching
+the original follower's cruise limits. It rejects higher cruise speeds unless the
+explicit distance-based profile is provided. Each
 segment gets a deterministic trapezoidal/triangular profile with acceleration
 and deceleration 0.30 m/s², zero speed at both ends, and a nominal 0.50 s cusp
 hold between segments. Short paths receive an intermediate speed breakpoint.
 These are reference design parameters, not new measurements of achievable
 vehicle acceleration or gear-shift duration.
+
+The Main reverse maneuver now explicitly loads
+`ParkingSpeedProfile.from_config(maneuver)` from `parking_speed` in
+`configs/parking/reverse_candidate_0136.yaml`. Pass that same object as `profile`
+to `parking_reference` and `ParkingFollower`; neither infers speed from geometry.
+The replay validator and live runner do this automatically. The shared envelope
+caps F/R at 1.50/1.00 m/s, uses .60 m/s² acceleration/deceleration and preserves
+signed speeds, physical yaw, cusp copies and stopped final metadata. See
+[parking speed validation](parking_speed_profile.md). Historical numbers below
+remain the original .85/.55 replay, not results of the updated validator.
 
 `parking_reference(..., dt=None)` retains exact geometry/timing;
 `parking_reference(...)` defaults to fixed 0.10 s sampling. `resample(dt)` samples

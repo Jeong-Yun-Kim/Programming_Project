@@ -1,0 +1,270 @@
+{
+  "baseline": {
+    "path": "/home/kjy/Programming_Project/configs/generated/validation/reverse_parking_live_20261011/stage_b",
+    "accepted": true,
+    "speed_metrics": {
+      "total_time_s": 171.15000255033374,
+      "segment_time_s": {
+        "0.0": 43.05000064149499,
+        "1.0": 21.450000319629908,
+        "2.0": 15.050000224262476,
+        "3.0": 91.60000136494637
+      },
+      "forward": {
+        "target_max_mps": 0.85,
+        "actual_max_mps": 0.7425270676612854,
+        "peak_over_target_max_mps": 0.0,
+        "follow_max_instantaneous_excess_mps": 0.08478528343863084,
+        "longest_follow_excess_over_0_10_mps_s": 0.0
+      },
+      "reverse": {
+        "target_max_mps": 0.55,
+        "actual_max_mps": 0.6121593713760376,
+        "peak_over_target_max_mps": 0.06215937137603755,
+        "follow_max_instantaneous_excess_mps": 0.11014956432657463,
+        "longest_follow_excess_over_0_10_mps_s": 0.05000000074505806
+      }
+    },
+    "position_error_m": 0.19790834920219202,
+    "yaw_error_deg": 0.06365966796873813,
+    "minimum_clearance_m": 0.5626627052197284,
+    "collision_count": 0,
+    "gear_transitions": [
+      {
+        "time_s": 2675.38054836879,
+        "max_bracketing_speed_mps": 0.00018345382704865187,
+        "previous_brake": 1.0
+      },
+      {
+        "time_s": 2696.83054868842,
+        "max_bracketing_speed_mps": 0.00014264382480178028,
+        "previous_brake": 1.0
+      },
+      {
+        "time_s": 2711.8805489126826,
+        "max_bracketing_speed_mps": 0.00016133079770952463,
+        "previous_brake": 1.0
+      }
+    ],
+    "pre_request_braked_stop_s": [
+      0.3500000052154064,
+      0.4000000059604645,
+      0.3500000052154064,
+      0.4000000059604645
+    ],
+    "gear_confirmations": [
+      {
+        "time_s": 2675.5805483717704,
+        "from_gear": 1,
+        "to_gear": -1,
+        "speed_mps": 8.993765368359163e-05,
+        "segment": 1,
+        "request_time_s": 2675.330548368045,
+        "confirmed_hold_s": 0.20000000298023224
+      },
+      {
+        "time_s": 2697.0305486914003,
+        "from_gear": -1,
+        "to_gear": 1,
+        "speed_mps": 8.155803516274318e-05,
+        "segment": 2,
+        "request_time_s": 2696.780548687675,
+        "confirmed_hold_s": 0.20000000298023224
+      },
+      {
+        "time_s": 2712.080548915663,
+        "from_gear": 1,
+        "to_gear": -1,
+        "speed_mps": 7.716385152889416e-05,
+        "segment": 3,
+        "request_time_s": 2711.8305489119375,
+        "confirmed_hold_s": 0.20000000298023224
+      }
+    ],
+    "sha256": {
+      "result.yaml": "3e9c55fb21cc57c2e445c94ed6903c42894773ae0875ad51181cd836488704c3",
+      "path.yaml": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+      "telemetry.csv": "93d3ee0d8b2fc12d12697050540ad64dca21d340900a65953b2339c1b7571137"
+    }
+  },
+  "parking_only": [
+    {
+      "path": "/home/kjy/Programming_Project/results/parking_speed/live/20261102T083245_533253Z",
+      "accepted": true,
+      "speed_metrics": {
+        "total_time_s": 85.75000127777457,
+        "segment_time_s": {
+          "0.0": 32.100000478327274,
+          "1.0": 10.000000149011612,
+          "2.0": 9.300000138580799,
+          "3.0": 34.35000051185489
+        },
+        "forward": {
+          "target_max_mps": 1.5,
+          "actual_max_mps": 0.9149309992790222,
+          "peak_over_target_max_mps": 0.0,
+          "follow_max_instantaneous_excess_mps": 0.023986896343517028,
+          "longest_follow_excess_over_0_10_mps_s": 0.0
+        },
+        "reverse": {
+          "target_max_mps": 1.0,
+          "actual_max_mps": 1.0086345672607422,
+          "peak_over_target_max_mps": 0.008634567260742188,
+          "follow_max_instantaneous_excess_mps": 0.07442496282952371,
+          "longest_follow_excess_over_0_10_mps_s": 0.0
+        }
+      },
+      "position_error_m": 0.1961714341946583,
+      "yaw_error_deg": 0.060913056135189485,
+      "minimum_clearance_m": 0.5602214583217147,
+      "collision_count": 0,
+      "gear_transitions": [
+        {
+          "time_s": 41.122402652399614,
+          "max_bracketing_speed_mps": 0.0005143200396560133,
+          "previous_brake": 1.0
+        },
+        {
+          "time_s": 51.122402801411226,
+          "max_bracketing_speed_mps": 0.0003466363123152405,
+          "previous_brake": 1.0
+        },
+        {
+          "time_s": 60.422402939992025,
+          "max_bracketing_speed_mps": 0.000578190665692091,
+          "previous_brake": 1.0
+        }
+      ],
+      "pre_request_braked_stop_s": [
+        0.3500000052154064,
+        0.3500000052154064,
+        0.3500000052154064,
+        0.3500000052154064
+      ],
+      "gear_confirmations": [
+        {
+          "time_s": 41.32240265537985,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.00023698376026004553,
+          "segment": 1,
+          "request_time_s": 41.072402651654556,
+          "confirmed_hold_s": 0.20000000298023224
+        },
+        {
+          "time_s": 51.32240280439146,
+          "from_gear": -1,
+          "to_gear": 1,
+          "speed_mps": 0.00017040617240127176,
+          "segment": 2,
+          "request_time_s": 51.07240280066617,
+          "confirmed_hold_s": 0.20000000298023224
+        },
+        {
+          "time_s": 60.62240294297226,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.0002633485128171742,
+          "segment": 3,
+          "request_time_s": 60.37240293924697,
+          "confirmed_hold_s": 0.20000000298023224
+        }
+      ],
+      "sha256": {
+        "result.yaml": "007e43fc109c80cb8ceb5da3ae46ea03ee4b2b5670b034277fa209764b2897db",
+        "path.yaml": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+        "telemetry.csv": "68a92f94ed88ac61a63e02817e8f0ab6cc9cd87bf20e5d0e4556625d592185cf"
+      },
+      "duration_improvement_percent": 49.89775051124744
+    },
+    {
+      "path": "/home/kjy/Programming_Project/results/parking_speed/live/20261102T083444_951494Z",
+      "accepted": true,
+      "speed_metrics": {
+        "total_time_s": 85.75000127777457,
+        "segment_time_s": {
+          "0.0": 32.100000478327274,
+          "1.0": 10.000000149011612,
+          "2.0": 9.300000138580799,
+          "3.0": 34.35000051185489
+        },
+        "forward": {
+          "target_max_mps": 1.5,
+          "actual_max_mps": 0.9149309992790222,
+          "peak_over_target_max_mps": 0.0,
+          "follow_max_instantaneous_excess_mps": 0.023986896343517028,
+          "longest_follow_excess_over_0_10_mps_s": 0.0
+        },
+        "reverse": {
+          "target_max_mps": 1.0,
+          "actual_max_mps": 1.0086345672607422,
+          "peak_over_target_max_mps": 0.008634567260742188,
+          "follow_max_instantaneous_excess_mps": 0.07442496282952371,
+          "longest_follow_excess_over_0_10_mps_s": 0.0
+        }
+      },
+      "position_error_m": 0.1961714341946583,
+      "yaw_error_deg": 0.060913056135189485,
+      "minimum_clearance_m": 0.5602214583217147,
+      "collision_count": 0,
+      "gear_transitions": [
+        {
+          "time_s": 149.487219984876,
+          "max_bracketing_speed_mps": 0.0005143200396560133,
+          "previous_brake": 1.0
+        },
+        {
+          "time_s": 159.4872201338876,
+          "max_bracketing_speed_mps": 0.0003466363123152405,
+          "previous_brake": 1.0
+        },
+        {
+          "time_s": 168.7872202724684,
+          "max_bracketing_speed_mps": 0.000578190665692091,
+          "previous_brake": 1.0
+        }
+      ],
+      "pre_request_braked_stop_s": [
+        0.3500000052154064,
+        0.3500000052154064,
+        0.3500000052154064,
+        0.3500000052154064
+      ],
+      "gear_confirmations": [
+        {
+          "time_s": 149.68721998785622,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.00023698376026004553,
+          "segment": 1,
+          "request_time_s": 149.43721998413093,
+          "confirmed_hold_s": 0.20000000298023224
+        },
+        {
+          "time_s": 159.68722013686784,
+          "from_gear": -1,
+          "to_gear": 1,
+          "speed_mps": 0.00017040617240127176,
+          "segment": 2,
+          "request_time_s": 159.43722013314255,
+          "confirmed_hold_s": 0.20000000298023224
+        },
+        {
+          "time_s": 168.98722027544864,
+          "from_gear": 1,
+          "to_gear": -1,
+          "speed_mps": 0.0002633485128171742,
+          "segment": 3,
+          "request_time_s": 168.73722027172334,
+          "confirmed_hold_s": 0.20000000298023224
+        }
+      ],
+      "sha256": {
+        "result.yaml": "1847e9840c2bcea39f33fdda114bed6550a6ac345ad6ae452b4a963e11ce41e9",
+        "path.yaml": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+        "telemetry.csv": "51350bd771a3ba68aac95e8493a7c4f7a4ae22e290c948fc0ed96a3c53625a47"
+      },
+      "duration_improvement_percent": 49.89775051124744
+    }
+  ]
+}

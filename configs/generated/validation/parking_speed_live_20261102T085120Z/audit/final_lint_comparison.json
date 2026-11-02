@@ -1,0 +1,24 @@
+{
+  "ros2_ws/src/project_support/project_support/parking_speed.py": {
+    "after_flake8": 0
+  },
+  "ros2_ws/src/project_support/project_support/parking_control.py": {
+    "after_flake8": 15,
+    "before_flake8": 15
+  },
+  "ros2_ws/src/project_support/project_support/reference_adapters.py": {
+    "after_flake8": 0,
+    "before_flake8": 0
+  },
+  "scripts/run_parking.py": {
+    "after_flake8": 101,
+    "before_flake8": 101
+  },
+  "scripts/validate_reference_trajectory.py": {
+    "after_flake8": 0,
+    "before_flake8": 0
+  },
+  "tests/test_parking_speed.py": {
+    "after_flake8": 0
+  }
+}

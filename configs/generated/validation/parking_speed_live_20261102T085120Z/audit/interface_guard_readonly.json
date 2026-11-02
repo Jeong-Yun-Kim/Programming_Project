@@ -1,0 +1,19 @@
+{
+  "source": "/home/kjy/autoware/src/universe/autoware_universe/simulator/autoware_carla_interface/src/autoware_carla_interface/carla_ros.py",
+  "sha256": "815b62770ee9688edf2a7a164b9905a9db72b0baef94467319ef996c181b358f",
+  "guard": [
+    "    def parking_control(self):",
+    "        # Called under _state_lock on the sole CARLA tick/control thread.",
+    "        throttle, brake, steer, direction = self.parking_target",
+    "        if self.parking_fault or time.monotonic() - self.parking_command_wall > 0.75:",
+    "            throttle, brake = 0.0, 1.0",
+    "        speed = self.ego_actor.get_velocity().length()",
+    "        if speed > (1.2 if direction > 0 else 0.8):",
+    "            throttle, brake = 0.0, max(brake, 0.6)",
+    "        self.current_control = carla.VehicleControl(throttle=throttle, brake=brake,",
+    "            steer=self.first_order_steering(steer), reverse=direction < 0,",
+    "            gear=direction, manual_gear_shift=True)",
+    "        return self.current_control"
+  ],
+  "modified": false
+}

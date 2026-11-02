@@ -24,6 +24,9 @@ from project_support.hybrid_astar_parking import path_metadata, swept_path_clear
 from project_support.parking_control import ParkingFollower, motion_evidence
 from project_support.parking_maneuver import apply_maneuver, plan_maneuver, reverse_region_free
 from project_support.parking_scene import ParkingScene, apply_layout, draw_layout, snapshot_ready
+from project_support.parking_speed import ParkingSpeedProfile, speed_evidence  # noqa: E402
+from project_support.reference_adapters import parking_reference  # noqa: E402
+from project_support.reference_trajectory import FinalGoal  # noqa: E402
 
 
 def pose(actor):
@@ -270,17 +273,20 @@ def main():
         if (ROOT/maneuver['scene_config']).resolve() != args.scene_config.resolve():
             parser.error('Maneuver scene_config must match the supplied measured scene')
         parking = apply_maneuver(parking, maneuver)
+    speed_profile = ParkingSpeedProfile.from_config(maneuver)
     folder = args.output_dir/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=False)
     report = dict(PARKING_PATH='FAILED', PARKING_DRIVE='NOT_RUN', FULL_MISSION='NOT_RUN', mode=args.mode,
                   PARKING_FINAL_POSITION_ERROR=None, PARKING_FINAL_YAW_ERROR=None,
                   GEAR_CHANGES=[], COLLISIONS=[], barriers_restored=False,
                   geometry_source='configs/generated/validation/candidate_0136_verified/validation.yaml')
     source_files = [Path(__file__), Path(__file__).with_name('full_mission_parking.py')]
     source_files += [ROOT/'ros2_ws/src/project_support/project_support'/f'{name}.py'
-        for name in ('hybrid_astar_parking', 'parking_control', 'parking_scene', 'parking_maneuver')]
+        for name in ('hybrid_astar_parking', 'parking_control', 'parking_scene', 'parking_maneuver',
+                     'parking_speed', 'reference_adapters', 'reference_trajectory')]
     source_files += [p for p in (args.scene_config, args.maneuver_config) if p]
     report['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files}
+    report['parking_speed_profile'] = asdict(speed_profile)
     if maneuver:
         report.update(maneuver_config=str(args.maneuver_config),
             goal_heading_status=maneuver['goal_heading_status'], slot_inward_yaw=parking['slot_inward_yaw'])
@@ -450,7 +456,12 @@ def main():
             sensor = world.spawn_actor(world.get_blueprint_library().find('sensor.other.collision'), carla.Transform(), attach_to=ego)
             sensor.listen(lambda e: collisions.append(dict(frame=e.frame, other_id=e.other_actor.id,
                 other_type=e.other_actor.type_id, impulse=e.normal_impulse.length())))
-            follower = ParkingFollower(path, vehicle, max_angle)
+            reference = parking_reference(
+                path, trajectory_id=folder.name,
+                final_goal=FinalGoal('parking_goal', *goal[:3]), profile=speed_profile, dt=None)
+            (folder/'reference.json').write_text(json.dumps(
+                {k: v for k, v in asdict(reference).items() if not k.startswith('_')}, indent=2))
+            follower = ParkingFollower(path, vehicle, max_angle, profile=speed_profile)
             deadline, previous_log = time.monotonic()+args.timeout, 0.
             last_frame = -1
             while time.monotonic() < deadline:
@@ -614,6 +625,7 @@ def main():
                 writer.writerows(samples)
             report['PARKING_FINAL_POSITION_ERROR'] = samples[-1]['goal_error_m']
             report['PARKING_FINAL_YAW_ERROR'] = samples[-1]['yaw_error_deg']
+            report['speed_metrics'] = speed_evidence(samples)
             report['GEAR_CHANGES'] = follower.gear_changes
             report['gear_requests'] = follower.gear_requests
             report.update(motion_evidence(samples))

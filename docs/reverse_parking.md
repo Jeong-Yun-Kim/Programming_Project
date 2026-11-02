@@ -259,3 +259,10 @@ with signed speed and cusp stop flags → NMPC → existing stop/gear supervisor
 The current four-value actuator request and single CARLA writer remain the
 execution boundary. A future tracker must preserve the supervisor's authority
 to hold brake and require actual gear confirmation.
+
+## Faster Main parking profile (2026-11-02)
+
+The same explicit reverse maneuver config now selects a shared distance-based
+speed envelope. Geometry, F/R/F/R and gear/stop/goal conditions remain unchanged.
+See [parking speed profile and live results](parking_speed_profile.md). The tables
+above describe historical .85/.55 m/s runs and remain immutable.

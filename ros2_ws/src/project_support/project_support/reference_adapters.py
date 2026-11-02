@@ -1,30 +1,14 @@
 """Pure road/parking conversion; no subscriptions, controls or gear supervision."""
 
 from bisect import bisect_left
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 import hashlib
 import json
 import math
 
 from .hybrid_astar_parking import path_metadata, wrap
+from .parking_speed import ParkingSpeedProfile
 from .reference_trajectory import ReferencePoint, ReferenceTrajectory, with_curvature
-
-
-@dataclass(frozen=True)
-class ParkingSpeedProfile:
-    # The accepted ParkingFollower uses .85/.55 m/s cruise limits.
-    forward: float = .85
-    reverse: float = .55
-    acceleration: float = .3
-    deceleration: float = .3
-    cusp_hold: float = .5
-
-    def __post_init__(self):
-        if not all(math.isfinite(v) and v > 0 for v in (
-                self.forward, self.reverse, self.acceleration, self.deceleration, self.cusp_hold)):
-            raise ValueError('Parking profile values must be finite and positive')
-        if self.forward > .85 or self.reverse > .55:
-            raise ValueError('Profile exceeds verified follower cruise speeds')
 
 
 def parking_reference(path, *, trajectory_id, final_goal, stamp=None,
@@ -66,7 +50,16 @@ def parking_reference(path, *, trajectory_id, final_goal, stamp=None,
             2 * length / (1 / profile.acceleration + 1 / profile.deceleration)))
         accelerate_to = peak ** 2 / (2 * profile.acceleration)
         brake_from = length - peak ** 2 / (2 * profile.deceleration)
-        knots = sorted(set(ss + [accelerate_to, brake_from]))
+        extra_knots = []
+        final = sid == len(metadata['segments']) - 1
+        if profile.distance_based:
+            # Dense envelope knots preserve original geometry and bound the
+            # interpolated speed clock, including the final precision region.
+            extra_knots = [length*i/max(2, math.ceil(length/.05))
+                           for i in range(1, max(2, math.ceil(length/.05)))]
+            extra_knots += [max(0., length-profile.final_slowdown_distance),
+                            max(0., length-profile.final_slowdown_distance/3)]
+        knots = sorted(set(ss + [accelerate_to, brake_from] + extra_knots))
         knots = [s for i, s in enumerate(knots) if i == 0 or s - knots[i - 1] > 1e-9]
         # Preserve the exact endpoint even when a profile breakpoint is adjacent.
         knots[-1] = length
@@ -82,7 +75,7 @@ def parking_reference(path, *, trajectory_id, final_goal, stamp=None,
                 x, y = (a[key] + u * (b[key] - a[key]) for key in ('x', 'y'))
                 yaw = wrap(a['yaw'] + u * wrap(b['yaw'] - a['yaw']))
             speed = min(peak, math.sqrt(2 * profile.acceleration * s),
-                        math.sqrt(2 * profile.deceleration * max(0., length - s)))
+                        profile.approach_speed(length - s, direction, final))
             at_start, at_end = i == 0, i == len(knots) - 1
             if at_start or at_end:
                 speed = 0.

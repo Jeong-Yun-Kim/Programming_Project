@@ -1,0 +1,14 @@
+{
+  "changed_preexisting_files": [
+    "scripts/run_parking.py",
+    "scripts/validate_reference_trajectory.py",
+    "configs/parking/reverse_candidate_0136.yaml",
+    "docs/main_full_mission.md",
+    "docs/reverse_parking.md",
+    "docs/reference_trajectory.md",
+    "ros2_ws/src/project_support/project_support/parking_control.py",
+    "ros2_ws/src/project_support/project_support/reference_adapters.py"
+  ],
+  "maneuver_geometry_unchanged": true,
+  "historical_evidence_unchanged": true
+}

@@ -41,7 +41,7 @@ def validate(path_file, maneuver_file, dt, output_root):
         raise ValueError('Source must be accepted zero-collision parking evidence')
     sha = hashlib.sha256(path_file.read_bytes()).hexdigest()
     goal = FinalGoal(maneuver_file.stem, **maneuver['goal_pose'])
-    profile = ParkingSpeedProfile()
+    profile = ParkingSpeedProfile.from_config(maneuver)
     exact = parking_reference(raw['path'], trajectory_id=f'accepted-parking:{sha}',
                               final_goal=goal, profile=profile, dt=None)
     sampled = exact.resample(dt)
@@ -69,7 +69,8 @@ def validate(path_file, maneuver_file, dt, output_root):
         raise ValueError('Source directions/cusps changed')
     sources = [path_file, source_result, map_file, maneuver_file, Path(__file__).resolve(),
                ROOT / 'ros2_ws/src/project_support/project_support/reference_trajectory.py',
-               ROOT / 'ros2_ws/src/project_support/project_support/reference_adapters.py']
+               ROOT / 'ros2_ws/src/project_support/project_support/reference_adapters.py',
+               ROOT / 'ros2_ws/src/project_support/project_support/parking_speed.py']
     summary = {
         'validation': 'OFFLINE_REFERENCE_REPLAY_PASSED', 'live_drive_performed': False,
         'source': str(path_file.relative_to(ROOT)), 'trajectory_id': sampled.trajectory_id,

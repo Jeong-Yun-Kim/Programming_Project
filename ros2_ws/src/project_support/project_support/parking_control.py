@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 from project_support.hybrid_astar_parking import split_directions, wrap
+from project_support.parking_speed import ParkingSpeedProfile
 
 
 def motion_evidence(rows):
@@ -29,7 +30,9 @@ def motion_evidence(rows):
 
 
 class ParkingFollower:
-    def __init__(self, path, vehicle, max_wheel_angle):
+    def __init__(self, path, vehicle, max_wheel_angle, profile=None):
+        self.profile = profile or ParkingSpeedProfile()
+        self.last_command_time = None
         self.segments = split_directions(path)
         if not self.segments:
             raise ValueError('Parking path has no motion segment')
@@ -52,6 +55,10 @@ class ParkingFollower:
         BRAKE -> SHIFT -> FOLLOW requires a stable <0.08 m/s stop, a
         brake-held gear request, and feedback of the selected actual gear.
         """
+        previous_target = abs(self.target_signed_speed_mps)
+        dt = (max(0., min(.1, t-self.last_command_time))
+              if self.last_command_time is not None else 0.)
+        self.last_command_time = t
         self.target_signed_speed_mps = 0.
         if collisions or not footprint_valid:
             self.done = False
@@ -149,12 +156,21 @@ class ParkingFollower:
         self.last_steer = float(max(-.85, min(.85, steer)))
         desired = min(.85 if direction > 0 else .55,
                       max(.12, .6*max(0., end_distance-.12)))
+        if self.profile.distance_based:
+            # The existing .12 m stopping allowance is retained. The reference
+            # terminates at the exact pose; physical completion remains supervised.
+            desired = self.profile.approach_speed(
+                max(0., end_distance-.12), direction, self.segment == len(self.segments)-1)
+            desired = min(previous_target+self.profile.acceleration*dt,
+                          max(previous_target-self.profile.deceleration*dt, desired))
         self.target_signed_speed_mps = direction*desired
         error = desired-speed
         throttle = max(0., min(.30, .20+.55*error))
         brake = min(.65, max(0., -error*.9))
         if brake > .03:
             throttle = 0.
-        if speed > (1.2 if direction > 0 else .8):
+        overspeed = ((self.profile.forward if direction > 0 else self.profile.reverse)+.2
+                     if self.profile.distance_based else (1.2 if direction > 0 else .8))
+        if speed > overspeed:
             throttle, brake = 0., .6
         return [throttle, brake, self.last_steer, direction]

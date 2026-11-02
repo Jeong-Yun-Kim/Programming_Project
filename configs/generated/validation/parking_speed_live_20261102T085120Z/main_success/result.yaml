@@ -1,0 +1,739 @@
+stage: mission
+status: SUCCESS
+config:
+  schema_version: 1
+  road:
+    max_velocity_mps: 11.11
+    carla_wall_step_s: 0.05
+  traffic:
+    enabled: true
+  npc:
+    enabled: false
+  parking:
+    maneuver_config: configs/parking/reverse_candidate_0136.yaml
+evidence_directory: /home/kjy/Programming_Project/results/main_full_mission/mission_20261102T083932_783807Z
+cleanup_errors: []
+source_sha256:
+  /home/kjy/Programming_Project/configs/full_mission_main.yaml: 8fd77be37918683d117e88d557a2688e42014cf6164482ff52688dd736505c22
+  /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml: 2c670ef5de791c213b9b7fbe9db5f1ccd2dfb510892006339d872d767ec99324
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  /home/kjy/Programming_Project/scripts/main_full_mission.py: ff9127693da44eb01dc72d5aac3fa5d0b74b19b4c2cba38cd75ca3dbdaa73352
+  /home/kjy/Programming_Project/scripts/main_mission_speed.py: 07e0e7aebe205b1c6ed6c43d96aee1f3aa80e4551c884ed0671cf374cf43ed71
+  /home/kjy/Programming_Project/scripts/main_mission_telemetry.py: 184290e23f0f09b4e7ea4392d2f9aaba57c7a8e2353312947fa80e2ad39b2a5f
+  /home/kjy/Programming_Project/scripts/main_mission_diagnostics.py: 138610bdd3c926997029140920bd8f41ee575f5fd50f0b7cb0a5f2708f5db935
+  /home/kjy/Programming_Project/scripts/run_full_mission_main.sh: 73eba5fc0dc998baec91376174d1283489d75abe1ff5e7ececda1208d52a4f2e
+  /home/kjy/Programming_Project/scripts/run_full_mission_parking.sh: 80cda490e078dba3bc04589c532de8d1772463d6e133007dc24ed90217347cb5
+  /home/kjy/Programming_Project/scripts/run_full_mission_signal.sh: e05f6da17856a843f3ee20e16e31c77684a7d5a6ab023abd2c0022fd3491e41c
+  /home/kjy/Programming_Project/scripts/run_parking.py: 5c30dde74158285b6d4068c43fba1a4c1c1345fba38ab81c946c183e8c62c2a1
+world_id: 1424649346766761766
+server_version: 0.9.16
+fixed_delta_seconds: 0.05
+before_inventory:
+- id: 154
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 1.9109867466227115e-08
+  pose:
+    x: -169.2707977294922
+    y: 133.16412353515625
+    z: 0.05075069144368172
+    yaw: 0.4447944074937683
+wall_step_s: 0.05
+speed_override:
+  method: component_reload_max_vel_only
+  restored: true
+  initial_component_id: 3
+  original_max_vel: 4.17
+  configured_max_vel: 11.11
+  remaps:
+    ~/input/trajectory: /planning/scenario_planning/scenario_selector/trajectory
+    ~/output/trajectory: /planning/scenario_planning/velocity_smoother/trajectory
+    ~/input/external_velocity_limit_mps: /planning/scenario_planning/max_velocity
+    ~/input/acceleration: /localization/acceleration
+    ~/input/operation_mode_state: /system/operation_mode/state
+    ~/output/current_velocity_limit_mps: /planning/scenario_planning/current_max_velocity
+  installed_launch: /home/kjy/autoware/install/tier4_planning_launch/share/tier4_planning_launch/launch/scenario_planning/scenario_planning.launch.xml
+  runtime_set_accepted: true
+  runtime_set_reason: success
+  runtime_readback_max_vel: 11.11
+  runtime_current_limit_mps: 4.170000076293945
+  reload_reason: Callback leaves constructor-initialized external velocity caps unchanged
+  replacement_component_id: 4
+  max_vel_only_verified: true
+  reloaded_current_limit_mps: 11.109999656677246
+  restored_component_id: 5
+command:
+- bash
+- /home/kjy/Programming_Project/scripts/run_full_mission_parking.sh
+- mission
+- --scene-config
+- /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+- --maneuver-config
+- /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml
+- --output-dir
+- /home/kjy/Programming_Project/results/main_full_mission/mission_20261102T083932_783807Z/parking
+- --keep-parking-scene
+signal:
+  status: TRAFFIC_SIGNAL_VERIFIED
+  reason: Parking Approach stopped; all signal checks passed
+  parking_approach_reached: true
+  restoration_errors: []
+  mapping:
+    schema_version: 1
+    source_map: /home/kjy/autoware_data/maps/Town05/lanelet2_map.osm
+    source_map_sha256: 45cdcfd7eca052969e84c645becdfcbda5b0d9f63002da49d6f22b553fab6ad0
+    original_traffic_light_regulatory_count: 0
+    map_path: /home/kjy/Programming_Project/configs/generated/traffic_signals/Town05/lanelet2_map.osm
+    map_sha256: dbaf2da52ed136173ec3fe8662ebcaa08b43c1dbebab68aee935592223f1cd34
+    source_opendrive_sha256: 7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851
+    route_lanelet_ids:
+    - 21623
+    - 24426
+    - 21960
+    - 32908
+    - 22329
+    - 30336
+    - 22666
+    signals:
+    - opendrive_id: '2413'
+      survey_actor_id: 126
+      actor_id_scope: historical survey only; rediscover by OpenDRIVE ID at runtime
+      carla_actor_pose:
+        x: -112.966469
+        y: 128.849045
+        z: -5.0e-06
+        yaw: -1.5707961936368422
+      carla_stop_pose:
+        x: -150.307159
+        y: 135.504333
+        z: 0.05545
+        yaw: -0.007723964549110863
+        road_id: 45
+        section_id: 0
+        lane_id: -2
+        s: 62.135621
+        lane_width_m: 3.5
+        junction_id: null
+      candidate_distance_m: 95.033
+      origin: added_to_validation_copy_from_live_stop_pose_and_original_lane_bounds
+      lanelet_id: 21960
+      center_error_m: 4.1319137642335775e-06
+      heading_error_rad: 1.2323204747310967e-05
+      regulatory_id: 35808
+      publish_id: 35808
+      stop_line_id: 35804
+      stop_line:
+      - x: -150.29364211475072
+        y: 137.25429137411894
+        z: 0.0554504394531
+      - x: -150.32067582142042
+        y: 133.75438288946208
+        z: 0.0554504394531
+      stop_line_error_m: 0.0
+    - opendrive_id: '2395'
+      survey_actor_id: 95
+      actor_id_scope: historical survey only; rediscover by OpenDRIVE ID at runtime
+      carla_actor_pose:
+        x: -61.149998
+        y: 78.099998
+        z: 0.0
+        yaw: -3.141591322009248
+      carla_stop_pose:
+        x: -56.34618
+        y: 109.204987
+        z: 0.05545
+        yaw: -1.2993528337402431
+        road_id: 46
+        section_id: 0
+        lane_id: -2
+        s: 71.299066
+        lane_width_m: 3.5
+        junction_id: null
+      candidate_distance_m: 200.851
+      origin: added_to_validation_copy_from_live_stop_pose_and_original_lane_bounds
+      lanelet_id: 22329
+      center_error_m: 0.002252941579887743
+      heading_error_rad: 0.004949308396610341
+      regulatory_id: 35815
+      publish_id: 35815
+      stop_line_id: 35811
+      stop_line:
+      - x: -54.66253300540066
+        y: 109.67356753545431
+        z: 0.0554504394531
+      - x: -58.034167947417025
+        y: 108.73519832174483
+        z: 0.0554504394531
+      stop_line_error_m: 0.0
+    mapping_status: OFFLINE_GEOMETRY_VERIFIED_LIVE_PENDING
+    visual_geometry_note: Lamp line is an explicit actor-origin/XODR-width proxy,
+      not measured lamp-face geometry.
+  result_directory: /home/kjy/Programming_Project/results/main_full_mission/mission_20261102T083932_783807Z/signal/20261102T083939_630819Z
+  timing_basis: ROS simulation seconds; watchdog uses monotonic wall time
+  stop_distance_basis: frontmost CARLA bounding-box vertex projected onto candidate
+    route
+  runtime_actor_ids:
+    '2413': 126
+    '2395': 95
+  route_arm:
+    ros_time_s: 169.000002518
+    red_detection_time: 158.000002354
+    route_uuid: 7eb2b7e93afc0ee1e88af7e06bd8d828
+    route_stamp_s: 167.850002501
+    trajectory_stamp_s: 168.150002505
+    route_received_ros_s: 168.00000250300002
+    route_received_wall_s: 2354.095534282
+    trajectory_received_wall_s: 2355.083311846
+  terminal_error_m: 0.7568123935566224
+  terminal_speed_mps: 0.030898816659014134
+  red_detection_time: 158.000002354
+  stop_time: 190.500002838
+  stop_speed_mps: 0.01985031833978453
+  stop_line_remaining_m: 1.9572651741731732
+  stable_stop_s: 2.000000030000024
+  green_transition_time: 192.50000286800002
+  restart_time: 193.900002889
+  restart_latency_s: 1.4000000209999826
+  planned_stop_verified: true
+  stop_constraint_removed: true
+  carla_red_to_autoware_red: true
+  carla_green_to_autoware_green: true
+  red_overshoot: false
+  stop_line_crossing_green: true
+  signal_2395_green_pass: true
+  minimum_red_stop_line_distance_m: 1.9314157313961147
+  route_uuid: 7eb2b7e93afc0ee1e88af7e06bd8d828
+parking:
+  PARKING_PATH: SUCCESS
+  PARKING_DRIVE: SUCCESS
+  FULL_MISSION: NOT_RUN
+  mode: handoff
+  PARKING_FINAL_POSITION_ERROR: 0.1890801777840864
+  PARKING_FINAL_YAW_ERROR: 0.056823700666439506
+  GEAR_CHANGES:
+  - time_s: 512.189147218829
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0002622067404445261
+    segment: 1
+    request_time_s: 511.93914721510373
+    confirmed_hold_s: 0.20000000298023224
+  - time_s: 525.5391474177595
+    from_gear: -1
+    to_gear: 1
+    speed_mps: 0.00019086827524006367
+    segment: 2
+    request_time_s: 525.2891474140342
+    confirmed_hold_s: 0.20000000298023224
+  - time_s: 533.8891475421842
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.00031834430410526693
+    segment: 3
+    request_time_s: 533.6391475384589
+    confirmed_hold_s: 0.20000000298023224
+  COLLISIONS: []
+  barriers_restored: true
+  geometry_source: configs/generated/validation/candidate_0136_verified/validation.yaml
+  source_sha256:
+    /home/kjy/Programming_Project/scripts/run_parking.py: 5c30dde74158285b6d4068c43fba1a4c1c1345fba38ab81c946c183e8c62c2a1
+    /home/kjy/Programming_Project/scripts/full_mission_parking.py: 6e50173134a41d07af95d180cf203db6c2e2282f867970cd7e341946e5424b89
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/hybrid_astar_parking.py: f65057dc6d9d960255bd48d3db13186f4385de5dfb20337ef6e04c608ff5b6e4
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_control.py: 9a012393e81122706d4485f66ee8da1e232ba2f8695f4216e71ad54ac7d69c23
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_scene.py: d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_maneuver.py: d6cb19c95fd8fdae608a9c2da8d7780dcbf021518774d81a0f21267835ee99f5
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/parking_speed.py: f03eb55036a08f264b26e7d9cc2d1d52f2fedc3aa5c5ab1138e7e40aeeb15a84
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/reference_adapters.py: 409537922d5ddf3b514a415ff6cf683c1e29ad24e954961898d3ade83a82c3fd
+    /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/reference_trajectory.py: d6c573016a26d9d6ed24a5e0f619fdb98e632d16d4a607b335bf42ff4751b9ef
+    /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+    /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml: 2c670ef5de791c213b9b7fbe9db5f1ccd2dfb510892006339d872d767ec99324
+  parking_speed_profile:
+    forward: 1.5
+    reverse: 1.0
+    acceleration: 0.6
+    deceleration: 0.6
+    cusp_hold: 0.5
+    cusp_slowdown_distance: 1.5
+    final_slowdown_distance: 1.5
+    final_precision_speed: 0.35
+  maneuver_config: /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml
+  goal_heading_status: approved_separate_reverse_maneuver
+  slot_inward_yaw: -3.135702273890756
+  world_id: 1424649346766761766
+  runtime:
+    map: Carla/Maps/Town05
+    server_version: 0.9.16
+    weather: WeatherParameters(cloudiness=10.000000, precipitation=0.000000, precipitation_deposits=0.000000,
+      wind_intensity=5.000000, sun_azimuth_angle=170.000000, sun_altitude_angle=45.000000,
+      fog_density=3.000000, fog_distance=0.750000, fog_falloff=0.900000, wetness=0.000000,
+      scattering_intensity=1.000000, mie_scattering_scale=0.030000, rayleigh_scattering_scale=0.033100,
+      dust_storm=0.000000)
+    control_owner: existing_interface
+    fixed_delta_seconds: 0.05
+  handoff:
+    actual_pose:
+    - -54.89665985107422
+    - 73.40026092529297
+    - -1.5651509579161467
+    speed_mps: 7.646531940963541e-08
+    stable_seconds: 3.7000000551342964
+    road_csv: /home/kjy/Programming_Project/results/main_full_mission/mission_20261102T083932_783807Z/signal/baseline/stock/full_mission_01_validation/run_001.csv
+    road_cleanup_complete: true
+  vehicle_actor_id: 154
+  vehicle:
+    wheelbase: 2.860470440224433
+    length: 4.89238166809082
+    width: 1.8367133140563965
+    rear_offset: 1.3886357238989255
+    bbox_offset: -0.006293945014476776
+    max_steer: 0.55
+    margin: 0.1
+  max_wheel_angle_rad: 1.2217303432379762
+  parking_scene:
+    actors:
+      left:
+        id: 160
+        model: vehicle.lincoln.mkz_2020
+        pose:
+          x: -87.91209411621094
+          y: 56.15425109863281
+          z: 0.17372237145900726
+          yaw: -3.1357009423102107
+        bbox:
+        - -87.90664672851562
+        - 56.154296875
+        - -3.1357009423102107
+        - 2.44619083404541
+        - 0.9183566570281982
+        drift_m: 0.0
+        position_error_m: 0.0005221804081075472
+        yaw_error_deg: 7.629394533216562e-05
+        speed_mps: 0.0
+        hand_brake: true
+      right:
+        id: 162
+        model: vehicle.lincoln.mkz_2020
+        pose:
+          x: -87.94508361816406
+          y: 61.754154205322266
+          z: 0.17364409565925598
+          yaw: -3.1357009423102107
+        bbox:
+        - -87.93963623046875
+        - 61.75419998168945
+        - -3.1357009423102107
+        - 2.44619083404541
+        - 0.9183566570281982
+        drift_m: 0.0
+        position_error_m: 0.0005186102504654286
+        yaw_error_deg: 7.629394533216562e-05
+        speed_mps: 0.0
+        hand_brake: true
+    collisions: []
+    kept: true
+    cleanup_errors: []
+  scene_config: /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+  target_pose:
+    x: -87.92910919093674
+    y: 58.95421128244409
+    z: 0.17861053347587585
+    yaw: 0.005890379699037052
+  barrier_original_enabled:
+    1404381692456462090: true
+    11245956043486948969: true
+  path_barrier_model: two required barriers open; all other obstacles retained
+  scene_collision_map_actor_ids:
+  - 160
+  - 162
+  planning_margin_m: 0.3
+  execution_margin_m: 0.1
+  planner:
+    stages:
+    - expanded: 1
+      elapsed_s: 0.009407823999936227
+      collision_checks: 353
+      states: 176
+    - expanded: 1
+      elapsed_s: 0.001448426000024483
+      collision_checks: 448
+      states: 47
+    - expanded: 964
+      elapsed_s: 3.597239701000035
+      collision_checks: 133531
+      states: 116
+    - expanded: 384
+      elapsed_s: 1.9553675699999076
+      collision_checks: 165615
+      states: 299
+    elapsed_s: 5.617733473000044
+    states: 635
+    collision_checks: 166920
+    heading_weight: 4.665545779464972
+    lot_interior_max_x: -57.790018
+  actual_start_pose:
+  - -54.89665985107422
+  - 73.40026092529297
+  - -1.5651509579161467
+  - 1
+  segments:
+  - segment_id: 0
+    direction: 1
+    length_m: 25.5606825407711
+    start_pose:
+    - -54.89665985107422
+    - 73.40026092529297
+    - -1.5651509579161467
+    end_pose:
+    - -68.69873318038732
+    - 58.7514313584288
+    - -2.5138887666216414
+  - segment_id: 1
+    direction: -1
+    length_m: 5.007853308468138
+    start_pose:
+    - -68.69873318038732
+    - 58.7514313584288
+    - -2.5138887666216414
+    end_pose:
+    - -65.54751093325198
+    - 62.35908398263796
+    - -1.4850702260069895
+  - segment_id: 2
+    direction: 1
+    length_m: 5.0078533084681
+    start_pose:
+    - -65.54751093325198
+    - 62.35908398263796
+    - -1.4850702260069895
+    end_pose:
+    - -61.82697776084484
+    - 59.34196747497347
+    - -0.45625168539233873
+  - segment_id: 3
+    direction: -1
+    length_m: 27.006727263831078
+    start_pose:
+    - -61.82697776084484
+    - 59.34196747497347
+    - -0.45625168539233873
+    end_pose:
+    - -87.92910919093674
+    - 58.95421128244409
+    - 0.005890379699036718
+  directions:
+  - 1
+  - -1
+  - 1
+  - -1
+  cusps:
+  - pose:
+    - -68.69873318038732
+    - 58.7514313584288
+    - -2.5138887666216414
+    from_segment: 0
+    to_segment: 1
+    from_direction: 1
+    to_direction: -1
+  - pose:
+    - -65.54751093325198
+    - 62.35908398263796
+    - -1.4850702260069895
+    from_segment: 1
+    to_segment: 2
+    from_direction: -1
+    to_direction: 1
+  - pose:
+    - -61.82697776084484
+    - 59.34196747497347
+    - -0.45625168539233873
+    from_segment: 2
+    to_segment: 3
+    from_direction: 1
+    to_direction: -1
+  swept_path:
+    samples: 3435
+    max_corner_step_m: 0.025
+    sampled_clearance_m:
+      Car_19: 1.218116722298406
+      Car_20: 0.5664431013534711
+      Car_21: 0.7153387307742074
+      Car_22: 0.6389401661316746
+      Car_23: 0.9583641201081972
+      Car_24: 0.8721020400555628
+      Truck_25: 2.186959232327908
+      Truck_26: 0.8101132749370363
+      left: 0.9583641201081972
+      right: 0.8721058433051733
+    conservative_clearance_m:
+      Car_19: 1.205616722298406
+      Car_20: 0.5539431013534711
+      Car_21: 0.7028387307742074
+      Car_22: 0.6264401661316746
+      Car_23: 0.9458641201081972
+      Car_24: 0.8596020400555628
+      Truck_25: 2.1744592323279077
+      Truck_26: 0.7976132749370364
+      left: 0.9458641201081972
+      right: 0.8596058433051733
+  minimum_clearance_m: 0.5488521173340075
+  minimum_planned_clearance_m: 0.5539431013534711
+  minimum_clearance_basis: measured_swept_drive
+  path_collision_free: true
+  static_obstacle_count: 52
+  forward_distance_m: 29.512740676405176
+  reverse_distance_m: 30.885301181861003
+  actual_reverse_movement_observed: true
+  segment_motion_distance_m:
+    0: 25.01428000891364
+    1: 4.486352635263545
+    2: 4.498460667491532
+    3: 26.398948546597456
+  actual_gear_transitions:
+  - time_s: 511.9891472158488
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.00037101373891346157
+    previous_speed_mps: 0.0001720123691484332
+    previous_brake: 1.0
+  - time_s: 525.3391474147793
+    from_gear: -1
+    to_gear: 1
+    speed_mps: 0.00015236344188451767
+    previous_speed_mps: 0.00039406007272191346
+    previous_brake: 1.0
+  - time_s: 533.689147539204
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0002511679194867611
+    previous_speed_mps: 0.0006958817248232663
+    previous_brake: 1.0
+  swept_drive:
+    samples: 4290
+    max_corner_step_m: 0.025
+    sampled_clearance_m:
+      Car_19: 1.27593799170175
+      Car_20: 0.5613521173340075
+      Car_21: 0.7875630781166876
+      Car_22: 0.6423314548306496
+      Car_23: 0.944601691387884
+      Car_24: 0.899027388958683
+      Truck_25: 2.2085026895669593
+      Truck_26: 0.8052677582661963
+      left: 0.944601691387884
+      right: 0.899031184935338
+    conservative_clearance_m:
+      Car_19: 1.26343799170175
+      Car_20: 0.5488521173340075
+      Car_21: 0.7750630781166876
+      Car_22: 0.6298314548306496
+      Car_23: 0.932101691387884
+      Car_24: 0.886527388958683
+      Truck_25: 2.196002689566959
+      Truck_26: 0.7927677582661964
+      left: 0.932101691387884
+      right: 0.886531184935338
+  final_speed_mps: 3.681047382997349e-05
+  stable_goal_hold_s: 1.0000000149011612
+  final_slot_valid: true
+  state: PARKED
+  speed_metrics:
+    total_time_s: 118.95000177249312
+    segment_time_s:
+      0: 32.20000047981739
+      1: 13.350000198930502
+      2: 8.350000124424696
+      3: 65.05000096932054
+    forward:
+      target_max_mps: 1.5
+      actual_max_mps: 1.1168564558029175
+      peak_over_target_max_mps: 0.0
+      follow_max_instantaneous_excess_mps: 0.033688404461593324
+      longest_follow_excess_over_0_10_mps_s: 0.0
+    reverse:
+      target_max_mps: 1.0
+      actual_max_mps: 0.8623828887939453
+      peak_over_target_max_mps: 0.0
+      follow_max_instantaneous_excess_mps: 0.07780199507620261
+      longest_follow_excess_over_0_10_mps_s: 0.0
+  gear_requests:
+  - time_s: 479.6891467345413
+    from_gear: 1
+    to_gear: 1
+    speed_mps: 0.0
+    segment: 0
+  - time_s: 511.93914721510373
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0001720123691484332
+    segment: 1
+  - time_s: 525.2891474140342
+    from_gear: -1
+    to_gear: 1
+    speed_mps: 0.00039406007272191346
+    segment: 2
+  - time_s: 533.6391475384589
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0006958817248232663
+    segment: 3
+  max_forward_speed_mps: 1.1168564558029175
+  max_reverse_speed_mps: 0.8623828887939453
+  cleanup_errors: []
+  collision_count: 0
+  scene_kept: true
+telemetry:
+  max_target_speed_mps: 8.750572204589844
+  max_actual_speed_mps: 8.939929962158203
+  average_moving_speed_mps: 4.876522858780419
+  average_moving_definition: engaged simulation-time-weighted samples >0.3 m/s; excludes
+    gaps >=1s
+  stage_maxima:
+    ego_speed_mps: 8.939929962158203
+    max_trajectory_target_velocity: 8.750572204589844
+    planning_target_velocity: 8.652421951293945
+    path_optimizer_max_mps: 13.88888931274414
+    motion_velocity_max_mps: 13.88888931274414
+    smoother_input_max_mps: 13.88888931274414
+    smoother_output_max_mps: 8.750572204589844
+  approach_2413_at_30m:
+    simulation_time: 183.25000273
+    carla_elapsed_seconds: 418.6391458248254
+    frame: 23248
+    ego_speed_mps: 4.976463317871094
+    ego_speed_kmh: 17.915267944335938
+    planning_target_velocity: 4.811634063720703
+    max_trajectory_target_velocity: 4.94281530380249
+    x: -179.0473175048828
+    y: 125.77286529541016
+    yaw: 0.958761827720282
+    route_s_m: 62.90982696793307
+    signal_2413: Red
+    signal_2395: Green
+    distance_to_2413_stop_line_m: 29.541167677305282
+    distance_to_2395_stop_line_m: 135.35898863871142
+    parking_approach_distance_m: 135.04189976211123
+    cte_m: -0.45101670931846966
+    yaw_error_rad: 0.06552571666026641
+    trajectory_age_s: 0.7500000109999974
+    trajectory_receipt_age_s: 0.06838817900006688
+    current_external_limit_mps: 11.109999656677246
+    engaged: true
+    path_optimizer_max_mps: 13.88888931274414
+    path_optimizer_receipt_age_s: 0.11748626400003559
+    path_optimizer_header_age_s: 0.550000008000012
+    motion_velocity_max_mps: 13.88888931274414
+    motion_velocity_receipt_age_s: 0.05916863699985697
+    motion_velocity_header_age_s: 0.550000008000012
+    smoother_input_max_mps: 13.88888931274414
+    smoother_input_receipt_age_s: 0.050572248000207765
+    smoother_input_header_age_s: 0.550000008000012
+    smoother_output_max_mps: 4.9618635177612305
+    smoother_output_receipt_age_s: 0.02724574500007293
+    smoother_output_header_age_s: 0.550000008000012
+  stop_2413_remaining_m: 1.9572651741731732
+  green_restart_latency_s: 1.4000000209999826
+  crossing_2395:
+    simulation_time: 213.25000317700002
+    carla_elapsed_seconds: 448.6391462718602
+    frame: 23848
+    ego_speed_mps: 5.603320598602295
+    ego_speed_kmh: 20.17195415496826
+    planning_target_velocity: 5.458374500274658
+    max_trajectory_target_velocity: 6.541594505310059
+    x: -57.43699264526367
+    y: 111.30773162841797
+    yaw: -1.2110654483366448
+    route_s_m: 198.50123754973006
+    signal_2413: Green
+    signal_2395: Green
+    distance_to_2413_stop_line_m: -106.0421470661888
+    distance_to_2395_stop_line_m: -0.22432610478267634
+    parking_approach_distance_m: 38.74227490062521
+    cte_m: -0.322042998973551
+    yaw_error_rad: 0.03829773836771767
+    trajectory_age_s: 0.6500000100000136
+    trajectory_receipt_age_s: 0.06721137100021224
+    current_external_limit_mps: 11.109999656677246
+    engaged: true
+    path_optimizer_max_mps: 13.88888931274414
+    path_optimizer_receipt_age_s: 7.147399992391001e-05
+    path_optimizer_header_age_s: 0.25000000400001454
+    motion_velocity_max_mps: 13.88888931274414
+    motion_velocity_receipt_age_s: 0.11565717700023015
+    motion_velocity_header_age_s: 0.3500000050000267
+    smoother_input_max_mps: 13.88888931274414
+    smoother_input_receipt_age_s: 0.11368666699991081
+    smoother_input_header_age_s: 0.3500000050000267
+    smoother_output_max_mps: 6.497314453125
+    smoother_output_receipt_age_s: 0.07124305200022718
+    smoother_output_header_age_s: 0.3500000050000267
+  parking_approach_arrival_within_2m:
+    simulation_time: 221.25000329600002
+    carla_elapsed_seconds: 456.6391463910695
+    frame: 24008
+    ego_speed_mps: 1.753519892692566
+    ego_speed_kmh: 6.3126716136932375
+    planning_target_velocity: 1.8525885343551636
+    max_trajectory_target_velocity: 3.515176773071289
+    x: -54.901580810546875
+    y: 74.3710708618164
+    yaw: -1.5658688129879774
+    route_s_m: 235.8012513104167
+    signal_2413: Green
+    signal_2395: Green
+    distance_to_2413_stop_line_m: -142.49055217212725
+    distance_to_2395_stop_line_m: -36.67273121072114
+    parking_approach_distance_m: 1.7220498874904717
+    cte_m: 0.002673671113656317
+    yaw_error_rad: -0.0017300255127372657
+    trajectory_age_s: 0.15000000200001296
+    trajectory_receipt_age_s: 6.561299960594624e-05
+    current_external_limit_mps: 11.109999656677246
+    engaged: true
+    path_optimizer_max_mps: 13.88888931274414
+    path_optimizer_receipt_age_s: 0.03773767399979988
+    path_optimizer_header_age_s: 0.15000000200001296
+    motion_velocity_max_mps: 13.88888931274414
+    motion_velocity_receipt_age_s: 0.029157245999613224
+    motion_velocity_header_age_s: 0.15000000200001296
+    smoother_input_max_mps: 13.88888931274414
+    smoother_input_receipt_age_s: 0.02824610399966332
+    smoother_input_header_age_s: 0.15000000200001296
+    smoother_output_max_mps: 3.515176773071289
+    smoother_output_receipt_age_s: 0.0169955179999306
+    smoother_output_header_age_s: 0.15000000200001296
+  reference_samples: 107
+  reference_errors: []
+  inventory_samples: 216
+  road_sample_count: 265
+  limiting_factors: Compare upstream stage maxima, curvature and signal distances
+    in road_telemetry.csv; no limits relaxed
+collisions: []
+after_inventory:
+- id: 162
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_right
+  speed_mps: 0.0
+  pose:
+    x: -87.94508361816406
+    y: 61.754154205322266
+    z: 0.17364409565925598
+    yaw: -3.1357009423102107
+- id: 160
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_left
+  speed_mps: 0.0
+  pose:
+    x: -87.91209411621094
+    y: 56.15425109863281
+    z: 0.17372237145900726
+    yaw: -3.1357009423102107
+- id: 154
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 2.217637302237563e-06
+  pose:
+    x: -87.74007415771484
+    y: 58.95757293701172
+    z: 0.17411190271377563
+    yaw: 0.006882140368834117

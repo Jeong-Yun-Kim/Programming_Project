@@ -1,0 +1,127 @@
+[
+  {
+    "file": "parking_only_1/result.yaml",
+    "source": "results/parking_speed/live/20261102T083245_533253Z/result.yaml",
+    "sha256": "007e43fc109c80cb8ceb5da3ae46ea03ee4b2b5670b034277fa209764b2897db"
+  },
+  {
+    "file": "parking_only_1/path.yaml",
+    "source": "results/parking_speed/live/20261102T083245_533253Z/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e"
+  },
+  {
+    "file": "parking_only_1/telemetry.csv",
+    "source": "results/parking_speed/live/20261102T083245_533253Z/telemetry.csv",
+    "sha256": "68a92f94ed88ac61a63e02817e8f0ab6cc9cd87bf20e5d0e4556625d592185cf"
+  },
+  {
+    "file": "parking_only_1/collision_map.yaml",
+    "source": "results/parking_speed/live/20261102T083245_533253Z/collision_map.yaml",
+    "sha256": "acbfeea711f0f2aed6a20f898a2b58525a9302e98500152e82003904abc0c702"
+  },
+  {
+    "file": "parking_only_2/result.yaml",
+    "source": "results/parking_speed/live/20261102T083444_951494Z/result.yaml",
+    "sha256": "1847e9840c2bcea39f33fdda114bed6550a6ac345ad6ae452b4a963e11ce41e9"
+  },
+  {
+    "file": "parking_only_2/path.yaml",
+    "source": "results/parking_speed/live/20261102T083444_951494Z/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e"
+  },
+  {
+    "file": "parking_only_2/telemetry.csv",
+    "source": "results/parking_speed/live/20261102T083444_951494Z/telemetry.csv",
+    "sha256": "51350bd771a3ba68aac95e8493a7c4f7a4ae22e290c948fc0ed96a3c53625a47"
+  },
+  {
+    "file": "parking_only_2/collision_map.yaml",
+    "source": "results/parking_speed/live/20261102T083444_951494Z/collision_map.yaml",
+    "sha256": "acbfeea711f0f2aed6a20f898a2b58525a9302e98500152e82003904abc0c702"
+  },
+  {
+    "file": "main_parking/result.yaml",
+    "source": "results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/result.yaml",
+    "sha256": "3e54c190d86c6b478d6dbfcc5de3b54925f0941488aeb437a191af1a4542bdf7"
+  },
+  {
+    "file": "main_parking/path.yaml",
+    "source": "results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/path.yaml",
+    "sha256": "38c0940a26cfcdabb5fbfe8171a1a3859c4606c6c705280f34d04c4a4f666bd0"
+  },
+  {
+    "file": "main_parking/telemetry.csv",
+    "source": "results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/telemetry.csv",
+    "sha256": "eb9bc23869d0976dd015161c9e2c91a7616ca71e6615d1213b4bdc29465089aa"
+  },
+  {
+    "file": "main_parking/collision_map.yaml",
+    "source": "results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/collision_map.yaml",
+    "sha256": "662a40e810e44349cd30b11b2996b8f01a95fd153bb86539acd6c8e5d9659bbd"
+  },
+  {
+    "file": "main_success/result.yaml",
+    "source": "results/main_full_mission/mission_20261102T083932_783807Z/result.yaml",
+    "sha256": "1c1cf7909bf6b49add2f5924d64f261478938546b64fd63afde189a5e96409d4"
+  },
+  {
+    "file": "main_initial_freshness_failure/result.yaml",
+    "source": "results/main_full_mission/mission_20261102T083725_264227Z/result.yaml",
+    "sha256": "e87b5a54f2ee59bd1735f5fe0f6a6426d40ab1b44bf55287645e68cc99784bd2"
+  },
+  {
+    "file": "audit/parking_audit.json",
+    "source": "results/parking_speed/20261102T082932_790575Z/parking_audit.json",
+    "sha256": "1f585d3775f47a46b5e03bb302e8798d242286df248fe591d5c3af773c1062e2"
+  },
+  {
+    "file": "audit/main_audit.json",
+    "source": "results/parking_speed/20261102T082932_790575Z/main_audit.json",
+    "sha256": "7745eb233b51d38f0c996eb38e2867d75921e07e6bccb50cf4f9db57a1d23c29"
+  },
+  {
+    "file": "audit/final_lint_comparison.json",
+    "source": "results/parking_speed/20261102T082932_790575Z/final_lint_comparison.json",
+    "sha256": "14c691d5bcd63c5909c238ae11f38f3ef676ba641b22fd16ed3299237df2137b"
+  },
+  {
+    "file": "audit/protection_audit.json",
+    "source": "results/parking_speed/20261102T082932_790575Z/protection_audit.json",
+    "sha256": "09bae29b9cd8fcf172c94814f68477ed0067c4ec70fb9565207aead1e30b3a50"
+  },
+  {
+    "file": "audit/interface_guard_readonly.json",
+    "source": "results/parking_speed/20261102T082932_790575Z/interface_guard_readonly.json",
+    "sha256": "84e9a60f4fe8ffea03847b27e2f273ab582306d8022180ab9c7cd62902d361d3"
+  },
+  {
+    "file": "audit/parking_speed_comparison.png",
+    "source": "results/parking_speed/20261102T082932_790575Z/parking_speed_comparison.png",
+    "sha256": "1f50aabc146f2b59375a63c24c18f7e304440979af69ddd79d8a6ef2c45ad33a"
+  },
+  {
+    "file": "audit/parking_speed_baseline_tests.txt",
+    "source": "results/parking_speed/20261102T082932_790575Z/parking_speed_baseline_tests.log",
+    "sha256": "862fdfbb9837bffc4316ec289f919b570d9d169df189b33d88f6fe8d34be5bad"
+  },
+  {
+    "file": "audit/parking_speed_build.txt",
+    "source": "results/parking_speed/20261102T082932_790575Z/parking_speed_build.log",
+    "sha256": "2302a37877f50d2399c0d5099a3cee97dc17f5f29ba0099a54bbdcbf5a4134d5"
+  },
+  {
+    "file": "audit/parking_speed_new_tests.txt",
+    "source": "results/parking_speed/20261102T082932_790575Z/parking_speed_new_tests.log",
+    "sha256": "3363cc2146e770a13dbd5c211eae1a05cb514dcf8d097ffc14b5e2c1f3b835bd"
+  },
+  {
+    "file": "audit/completed_parking_speed_lint.txt",
+    "source": "results/parking_speed/20261102T082932_790575Z/completed_parking_speed_lint.log",
+    "sha256": "dd048906c44250e5c81317069f5137cfe286ba97e151ac1bc13151166a92c488"
+  },
+  {
+    "file": "audit/completed_parking_speed_regression_final.txt",
+    "source": "results/parking_speed/20261102T082932_790575Z/completed_parking_speed_regression_final.log",
+    "sha256": "a43109661f26d8d834f0effd952c084a3e3e64540470f442fd830a7b91dabe55"
+  }
+]
