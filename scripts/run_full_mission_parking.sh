@@ -19,6 +19,16 @@ case "$stage" in
     source /opt/ros/humble/setup.bash
     source "$HOME/autoware/install/setup.bash"
     source ros2_ws/install/setup.bash
+    if [[ "${PARKING_CONTROLLER_MODE:-parking_follower}" != parking_follower ]]; then
+      export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+      parking_nmpc_args=()
+      if [[ "$PARKING_CONTROLLER_MODE" == nmpc_parking_active ]]; then
+        [[ -n "${PARKING_NMPC_PREREQUISITE:-}" ]] || { echo 'Parking NMPC requires predecessor PASS evidence'; exit 2; }
+        parking_nmpc_args+=(--parking-prerequisite "$PARKING_NMPC_PREREQUISITE")
+      fi
+      exec "$parking_project_root/.venv/nmpc/bin/python" scripts/run_parking.py handoff \
+        --parking-controller-mode "$PARKING_CONTROLLER_MODE" "${parking_nmpc_args[@]}" "$@"
+    fi
     exec python3 scripts/run_parking.py handoff "$@"
     ;;
   stack)
@@ -71,7 +81,7 @@ PY
       esac
     done
     # Stack/CARLA stay in their existing terminal; own only this single run.
-    parking_run_dir="results/parking/mission_$(date -u +%Y%m%dT%H%M%SZ)"
+    parking_run_dir="${PARKING_MISSION_LOG_DIR:-results/parking/mission_$(date -u +%Y%m%dT%H%M%SZ)}"
     mkdir -p "$parking_run_dir"
     parking_children=()
     parking_cleanup() {
@@ -90,7 +100,7 @@ PY
     parking_children+=("$parking_signal_pid")
     parking_ready=false
     for ((parking_attempt=0; parking_attempt<180; parking_attempt++)); do
-      if rg -q 'READY: 2413 RED' "$parking_run_dir/signals.log"; then parking_ready=true; break; fi
+      if grep -q 'READY: 2413 RED' "$parking_run_dir/signals.log"; then parking_ready=true; break; fi
       if ! kill -0 "$parking_signal_pid" 2>/dev/null; then cat "$parking_run_dir/signals.log"; exit 1; fi
       sleep 1
     done

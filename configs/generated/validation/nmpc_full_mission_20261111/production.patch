@@ -1,0 +1,195 @@
+--- a/scripts/main_full_mission.py
++++ b/scripts/main_full_mission.py
+@@ -258,6 +258,9 @@
+             command.append('--keep-parking-scene')
+         if args.controller_mode != 'stock':
+             command.append('controller:=' + args.controller_mode)
++        if args.controller_mode == 'nmpc_active':
++            command.append('goal_speed_tolerance_mps:=0.05')
++            command.append('goal_brake_hold:=true')
+         report['command'] = command
+         log = (folder/'coordinator.log').open('w')
+         child = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True,
+--- a/ros2_ws/src/project_support/project_support/nmpc_road_gate.py
++++ b/ros2_ws/src/project_support/project_support/nmpc_road_gate.py
+@@ -24,6 +24,8 @@
+         super().__init__('nmpc_road_gate', parameter_overrides=[Parameter('use_sim_time', value=True)])
+         self.active = False
+         self.failed = None
++        self.last_rejection = None
++        self.owner_epoch = 0
+         self.engaged = False
+         self.engaged_since = -math.inf
+         self.phase = 'WAIT_START'
+@@ -70,15 +72,44 @@
+             res.success, res.message = False, 'Fresh stopped/disengaged non-parking state required'
+             return res
+         self.active, self.failed, self.command_time = req.data, None, -math.inf
++        self.last_rejection = None
++        self.owner_epoch += 1
+         self.parked = False
+         res.success, res.message = True, 'NMPC' if self.active else 'Stock'
+         return res
+ 
+-    def abort(self, reason):
++    def abort(self, reason, *, command=None, source=None, age=None):
+         if self.failed:
+             return
+         self.failed = reason
+         self.stop_client.call_async(Trigger.Request())
++        if command is not None:
++            # Evidence only: the stop is already latched/requested above.
++            # Control has no wire lease ID; this key correlates owner selection
++            # and the exact command stamp, without changing lease decisions.
++            from rosidl_runtime_py.convert import message_to_ordereddict
++            wall = time.monotonic()
++            self.last_rejection = {
++                'reason': reason,
++                'event_ros_time_s': self.get_clock().now().nanoseconds * 1e-9,
++                'event_wall_time_s': time.time(), 'event_monotonic_s': wall,
++                'vehicle_speed_mps': self.speed,
++                'state_receipt_age_s': wall - self.state_time,
++                'controller_owner': 'NMPC' if self.active else 'Stock',
++                'command_source': source,
++                'command_stamp': {'sec': command.stamp.sec, 'nanosec': command.stamp.nanosec},
++                'command_age_s': age,
++                'lease_id': f'{os.getpid()}:{self.owner_epoch}:'
++                            f'{command.stamp.sec}.{command.stamp.nanosec:09d}',
++                'lease_id_semantics': 'diagnostic owner-epoch/stamp key; no wire lease ID',
++                'phase': self.phase, 'engaged': self.engaged,
++                'release_acquire_state': {
++                    'owner_epoch': self.owner_epoch, 'parking_phase_latched': self.parked,
++                    'road_publishers': self.count_publishers(NMPC_TOPIC),
++                    'parking_publishers': self.count_publishers('/carla/parking/control'),
++                },
++                'command': message_to_ordereddict(command),
++            }
+         self.get_logger().error('Road owner stop: ' + reason)
+ 
+     def command(self, msg, active):
+@@ -93,13 +124,13 @@
+             values = [msg.longitudinal.velocity, msg.longitudinal.acceleration,
+                       msg.lateral.steering_tire_angle]
+             if not all(math.isfinite(v) for v in values) or not -.1 <= age <= .15:
+-                self.abort('INVALID_NMPC_COMMAND')
++                self.abort('INVALID_NMPC_COMMAND', command=msg, source=NMPC_TOPIC, age=age)
+                 return
+             if self.engaged and self.phase != 'ROAD_DRIVING':
+-                self.abort('ROAD_INACTIVE')
++                self.abort('ROAD_INACTIVE', command=msg, source=NMPC_TOPIC, age=age)
+                 return
+             if not self.engaged and (not self.stopped() or abs(values[0]) > 1e-4 or abs(values[1]) > 1e-4):
+-                self.abort('NONSTATIONARY_SETUP_COMMAND')
++                self.abort('NONSTATIONARY_SETUP_COMMAND', command=msg, source=NMPC_TOPIC, age=age)
+                 return
+         self.pub.publish(msg)
+         self.command_time = time.monotonic()
+@@ -118,9 +149,12 @@
+         if safe and not self.failed and not self.parked:
+             msg = ManualOperatorHeartbeat(stamp=self.get_clock().now().to_msg(), ready=True)
+             self.hb.publish(msg)
+-        self.status.publish(String(data=json.dumps(dict(owner='NMPC' if self.active else 'Stock',
+-            engaged=self.engaged, phase=self.phase, failed=self.failed, forwarded=self.forwarded,
+-            pid=os.getpid()))))
++        self.status.publish(String(data=json.dumps({
++            'owner': 'NMPC' if self.active else 'Stock',
++            'engaged': self.engaged, 'phase': self.phase, 'failed': self.failed,
++            'forwarded': self.forwarded, 'last_rejection': self.last_rejection,
++            'owner_epoch': self.owner_epoch, 'pid': os.getpid(),
++        })))
+ 
+ 
+ def main(args=None):
+--- a/ros2_ws/src/project_support/project_support/baseline_manager.py
++++ b/ros2_ws/src/project_support/project_support/baseline_manager.py
+@@ -20,7 +20,7 @@
+ from geometry_msgs.msg import Pose, PoseStamped
+ from nav_msgs.msg import Odometry
+ from std_msgs.msg import String
+-from std_srvs.srv import SetBool
++from std_srvs.srv import SetBool, Trigger
+ from tier4_control_msgs.msg import GateMode
+ 
+ from project_support.baseline_logger import quaternion_to_yaw, wrap_angle
+@@ -53,7 +53,7 @@
+                         preparation_timeout_s=90.0, run_timeout_s=120.0,
+                         steering_reset_tolerance_rad=0.03, steering_reset_timeout_s=5.0,
+                         goal_position_tolerance_m=-1.0, goal_yaw_tolerance_deg=-1.0,
+-                        goal_speed_tolerance_mps=-1.0, goal_hold_s=1.0,
++                        goal_speed_tolerance_mps=-1.0, goal_hold_s=1.0, goal_brake_hold=False,
+                         exit_when_done=False, goal_topic='/planning/mission_planning/goal')
+         for key, value in defaults.items():
+             self.declare_parameter(key, value)
+@@ -90,6 +90,7 @@
+         self.steering_reset_future = None
+         self.last_neutral_log = 0.0
+         self.goal_sample_ros = None
++        self.goal_brake_future = None
+         self.completion_target = None
+         self.route_state = RouteState.UNKNOWN
+         self.gate_engaged = False
+@@ -115,6 +116,9 @@
+             self.create_subscription(PoseStamped, self.config['goal_topic'], self.on_goal, 10)
+         self.route_client = self.create_client(SetRoutePoints, '/api/routing/set_route_points')
+         self.clear_client = self.create_client(ClearRoute, '/api/routing/clear_route')
++        if self.config['goal_brake_hold']:
++            self.goal_brake_client = self.create_client(
++                Trigger, '/vehicle_cmd_gate/service/external_emergency_stop')
+         self.steering_reset_client = self.create_client(
+             SetBool, '/carla/steering_reset')
+         self.gate_mode_pub = self.create_publisher(GateMode, '/control/gate_mode_cmd', 10)
+@@ -211,6 +215,7 @@
+         self.last_csv = None
+         self.engage_ros = self.result = self.goal_since = self.stopped_since = None
+         self.goal_sample_ros = None
++        self.goal_brake_future = None
+         self.completion_target = None
+         self.accepted_route_uuid = None
+         self.old_route_uuid = bytes(self.route.uuid.uuid) if self.route else None
+@@ -589,8 +594,25 @@
+                 return
+             self.command_engage(True)
+             thresholds = self.thresholds()
+-            if (self.goal_since is not None and now-self.odom_wall < 0.5
+-                    and 0 <= self.ros_time()-self.goal_sample_ros < 0.5
++            goal_fresh = (self.goal_since is not None and now-self.odom_wall < 0.5
++                          and 0 <= self.ros_time()-self.goal_sample_ros < 0.5)
++            if self.config.get('goal_brake_hold', False) and goal_fresh:
++                # Main NMPC opts in only at its accepted final road goal. Keep
++                # Road ownership while the existing gate holds the measured stop;
++                # the ordinary per-odometry strict hold below still controls release.
++                if self.goal_brake_future is None:
++                    if not self.goal_brake_client.service_is_ready():
++                        raise RuntimeError('Goal brake hold service unavailable')
++                    self.goal_brake_future = self.goal_brake_client.call_async(Trigger.Request())
++                    self.get_logger().info(
++                        f'Goal brake hold requested: speed={self.odom.twist.twist.linear.x:.9f} '
++                        f'm/s, sample={self.goal_sample_ros:.9f}; Road ownership retained')
++                if not self.goal_brake_future.done():
++                    return
++                response = self.goal_brake_future.result()
++                if not response.success:
++                    raise RuntimeError('Goal brake hold rejected: ' + response.message)
++            if (goal_fresh
+                     and self.goal_sample_ros-self.goal_since >= thresholds['hold_s']):
+                 p = self.odom.pose.pose
+                 target = self.completion_target
+--- a/ros2_ws/src/project_support/launch/experiment.launch.py
++++ b/ros2_ws/src/project_support/launch/experiment.launch.py
+@@ -22,7 +22,7 @@
+         steering_reset_tolerance_rad='0.03', steering_reset_timeout_s='5.0',
+         # -1 leaves completion tolerances to the manager's scenario defaults.
+         goal_position_tolerance_m='-1.0', goal_yaw_tolerance_deg='-1.0',
+-        goal_speed_tolerance_mps='-1.0', goal_hold_s='1.0')
++        goal_speed_tolerance_mps='-1.0', goal_hold_s='1.0', goal_brake_hold='false')
+     args = [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
+     value = lambda name, kind: ParameterValue(LaunchConfiguration(name), value_type=kind)
+     common = dict(use_sim_time=value('use_sim_time', bool), carla_host=value('carla_host', str),
+@@ -42,6 +42,7 @@
+                        goal_yaw_tolerance_deg=value('goal_yaw_tolerance_deg', float),
+                        goal_speed_tolerance_mps=value('goal_speed_tolerance_mps', float),
+                        goal_hold_s=value('goal_hold_s', float),
++                       goal_brake_hold=value('goal_brake_hold', bool),
+                        exit_when_done=value('shutdown_on_complete', bool))])
+     # Also shut down on an unexpected manager/logger crash; never leave an
+     # experiment running without its lifecycle owner or data recorder.

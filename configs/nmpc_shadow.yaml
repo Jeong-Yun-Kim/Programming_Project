@@ -1,0 +1,39 @@
+# Initial engineering weights. Not yet tuned. No adaptive scheduling.
+model:
+  dt: 0.10
+  N: 20
+  # wheelbase is read from configs/carla.yaml by the loader (2.8605 m).
+constraints:
+  v_min: -1.0  # reverse_candidate_0136 speed cap; mathematical reverse support
+  v_max: 11.11  # Main Full Mission ceiling
+  a_min: -1.0  # installed Autoware common.param.yaml normal limits
+  a_max: 1.0
+  delta_max: 0.70  # installed sample_vehicle vehicle_info.param.yaml
+  delta_rate_max: 0.6981317007977318  # 40 deg/s; minimum Stock MPC rate table
+solver:
+  max_iterations: 100
+  timeout_s: 0.08
+  tolerance: 0.000001
+  acceptable_violation: 0.00001
+  localization_jump_m: 5.0
+  time_discontinuity_s: 0.5
+weights:
+  q_y: 4.0
+  q_psi: 3.0
+  q_v: 2.0
+  q_a: 0.1
+  r_delta: 0.2
+  q_jerk: 0.05
+  q_steer_rate: 0.2
+  q_lateral_accel: 0.0
+  terminal_y: 8.0
+  terminal_psi: 6.0
+  terminal_v: 4.0
+shadow:
+  period_s: 0.10
+  state_max_age_s: 0.5
+  reference_max_age_s: 2.0
+  input_max_age_s: 0.5
+  future_tolerance_s: 0.1
+  acceleration_jump_alarm: 0.5
+  steering_jump_alarm: 0.15

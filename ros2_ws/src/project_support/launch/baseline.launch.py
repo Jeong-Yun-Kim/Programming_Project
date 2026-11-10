@@ -28,6 +28,9 @@ def launch_setup(context):
         'launch',
         'autoware_carla_interface.launch.xml'
     )
+    if LaunchConfiguration('nmpc_control_container').perform(context).lower() == 'true':
+        from project_support.nmpc.launch_config import nmpc_ready_control_launch
+        carla_interface_launch = nmpc_ready_control_launch(carla_interface_launch)
 
     autoware_launch = os.path.join(
         get_package_share_directory('autoware_launch'),
@@ -39,6 +42,8 @@ def launch_setup(context):
                              LaunchConfiguration("scenario").perform(context))
     sensor_mapping = LaunchConfiguration('sensor_mapping_file').perform(context)
     return [
+        Node(package='project_support', executable='nmpc_road_gate', output='screen',
+             condition=IfCondition(LaunchConfiguration('nmpc_control_container'))),
         # --------------------------------------------------
         # CARLA spectator chase camera
         # --------------------------------------------------
@@ -154,6 +159,7 @@ def generate_launch_description():
         sensor_mapping_file='',
         publish_dummy_objects='true',
         carla_wall_step_s='0.05',
+        nmpc_control_container='false',
         use_sim_time='true', goal_mode='scenario', scenario='straight_30m', controller='stock',
         scenarios_file=os.path.join(share, 'config', 'scenarios.yaml'),
         results_dir=os.path.expanduser('~/Programming_Project/results'),

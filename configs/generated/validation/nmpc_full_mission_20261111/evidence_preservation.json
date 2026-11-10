@@ -1,0 +1,33 @@
+{
+  "previous_files_checked": 3286,
+  "missing": [],
+  "changed": [
+    "results/nmpc_active/FULL/20261110T141437_182278Z/converter_restored.log",
+    "results/nmpc_integration/20261110T134350_120032Z/control_recovery.log",
+    "results/main_full_mission/mission.lock",
+    "results/main_full_mission/stack_20261110T134853_017365Z/stack.log"
+  ],
+  "runtime_changes": [
+    {
+      "path": "results/nmpc_active/FULL/20261110T141437_182278Z/converter_restored.log",
+      "size_before": 173,
+      "size_after": 8894
+    },
+    {
+      "path": "results/nmpc_integration/20261110T134350_120032Z/control_recovery.log",
+      "size_before": 35695,
+      "size_after": 38115
+    },
+    {
+      "path": "results/main_full_mission/mission.lock",
+      "size_before": 0,
+      "size_after": 0
+    },
+    {
+      "path": "results/main_full_mission/stack_20261110T134853_017365Z/stack.log",
+      "size_before": 934952,
+      "size_after": 1236464
+    }
+  ],
+  "note": "No evidence deleted or manually overwritten. Three logs remained open in existing live processes and were appended by those processes during controlled converter/gate lifecycle; mission.lock is the existing runner ownership file. Historical metric/result/analysis files unchanged."
+}

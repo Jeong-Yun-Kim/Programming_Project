@@ -1,0 +1,24 @@
+# Road interface calibration, not NMPC weights. Existing converter implementation.
+# CARLA interface tau = 0.2 s. Effective tire-radian/command gain is approximately
+# one in the recorded 2-8 m/s road data (identified 1.035-1.095), not the 1.2217 rad
+# stationary wheel limit alone: the existing interface applies a speed curve too.
+/**:
+  ros__parameters:
+    convert_steer_cmd: true
+    convert_steer_cmd_method: steer_map
+    use_steer_ff: true
+    use_steer_fb: true
+    steer_pid.kp: 1.0
+    # Integral output is identically zero. Nonzero ki avoids the installed
+    # implementation's division by zero when computing integrator limits.
+    steer_pid.ki: 1.0
+    steer_pid.kd: 0.0
+    steer_pid.max: 2.6
+    steer_pid.min: -2.6
+    steer_pid.max_p: 2.6
+    steer_pid.min_p: -2.6
+    steer_pid.max_i: 0.0
+    steer_pid.min_i: 0.0
+    steer_pid.max_d: 0.0
+    steer_pid.min_d: 0.0
+    steer_pid.invalid_integration_decay: 0.97

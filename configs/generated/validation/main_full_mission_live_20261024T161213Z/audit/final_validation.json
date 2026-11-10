@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "protected_files_unchanged": 192,
+  "autoware_inspected_files_unchanged": 5,
+  "syntax_and_compile": "PASS",
+  "full_regressions_passed": 262,
+  "final_focused_regressions_passed": 26,
+  "skipped_tests": 0,
+  "main_scene_cleanup": "verified actors 153/155 absent; ego 138 retained",
+  "stack_lifecycle": "CARLA and interface remain running to preserve ego",
+  "final_source_change_after_driving": "cleanup streamed-cache verification and missing-telemetry report guard only"
+}

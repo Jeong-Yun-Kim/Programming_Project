@@ -53,8 +53,23 @@ class Barriers:
     def open(self):
         self.changed = True
         self.world.enable_environment_objects({o.id for o in self.objects}, False)
-        if any(barrier_ray(self.world, self.carla, o) for o in self.objects):
-            raise RuntimeError('Barrier open verification failed')
+        self.verify({o.id: False for o in self.objects}, 'Barrier open verification failed')
+
+    def verify(self, expected, reason):
+        # Environment-object commands may become visible on a later server
+        # frame. Keep the exact collision-ray condition and bounded timeout;
+        # the existing CARLA owner advances simulation, never this helper.
+        deadline = time.monotonic()+3.
+        while True:
+            if all(bool(barrier_ray(self.world, self.carla, o)) == expected[o.id]
+                   for o in self.objects):
+                return
+            if time.monotonic() >= deadline:
+                raise RuntimeError(reason)
+            try:
+                self.world.wait_for_tick(.2)
+            except RuntimeError:
+                pass
 
     def restore(self):
         if self.changed:
@@ -62,8 +77,7 @@ class Barriers:
                 ids = {key for key, value in self.original.items() if value == enabled}
                 if ids:
                     self.world.enable_environment_objects(ids, enabled)
-            if any(bool(barrier_ray(self.world, self.carla, o)) != self.original[o.id] for o in self.objects):
-                raise RuntimeError('Barrier restore verification failed')
+            self.verify(self.original, 'Barrier restore verification failed')
             self.changed = False
 
 
@@ -176,6 +190,7 @@ class RosOwner:
         self.road_failed = False
         self.road_csv = None
         self.owned = False
+        self.lease = None
         self.sub = self.node.create_subscription(Engage, '/api/autoware/get/engage', self.on_gate,
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.ack = self.node.create_subscription(String, '/experiment/logger_ack', self.on_ack,
@@ -226,12 +241,18 @@ class RosOwner:
             raise RuntimeError(f'Parking ownership rejected: {response.message}')
         self.owned = enabled
 
-    def send(self, command):
+    def send(self, command, *, created_wall=None, nmpc_input=None):
         self.engage.publish(self.Engage(engage=False))
-        self.pub.publish(self.Command(data=[float(v) for v in command]))
+        if self.lease:
+            self.lease.send(command, created_wall=created_wall, nmpc_input=nmpc_input)
+        else:
+            self.pub.publish(self.Command(data=[float(v) for v in command]))
         self.spin()
 
     def close(self):
+        if self.lease:
+            self.lease.close()
+            self.lease = None
         self.node.destroy_node()
         if self.rclpy.ok():
             self.rclpy.shutdown()
@@ -251,7 +272,17 @@ def main():
     parser.add_argument('--scene-config', type=Path, help='Opt-in measured three-slot scene; preserves the original MVP default')
     parser.add_argument('--maneuver-config', type=Path, help='Explicit reverse body goal and inside-lot maneuver; requires its measured scene')
     parser.add_argument('--keep-parking-scene', action='store_true', help='Retain both parked cars and ego after successful PARKED; scene-clean removes fixtures')
+    parser.add_argument('--parking-controller-mode', default='parking_follower',
+                        choices=('parking_follower', 'nmpc_parking_shadow', 'nmpc_parking_active'))
+    parser.add_argument('--parking-active-through', type=int, choices=range(4), default=3)
+    parser.add_argument('--parking-prerequisite', type=Path)
     args = parser.parse_args()
+    if args.parking_controller_mode == 'nmpc_parking_active':
+        from nmpc_parking_validation import require_prerequisite
+        require_prerequisite(ROOT, args.parking_active_through, args.parking_prerequisite,
+                             full_mission=args.mode == 'handoff')
+    if args.fixture and args.parking_controller_mode != 'parking_follower':
+        parser.error('NMPC validation requires the existing sole CARLA interface owner')
     if args.mode == 'handoff' and args.fixture:
         parser.error('handoff uses the existing road ego')
     saved = yaml.safe_load((ROOT/'configs/generated/validation/candidate_0136_verified/validation.yaml').read_text())
@@ -295,6 +326,7 @@ def main():
     samples = []
     collisions = report['COLLISIONS']
     follower = None
+    nmpc_runtime = None
     def interrupt(signum, frame):
         raise KeyboardInterrupt(f'signal {signum}')
     signal.signal(signal.SIGTERM, interrupt)
@@ -364,6 +396,13 @@ def main():
             else:
                 raise RuntimeError('Parking Approach handoff timed out')
             owner.request(True)
+            if args.parking_controller_mode != 'parking_follower':
+                report['parking_acquisition'] = dict(wall_time=time.time(),
+                    road_nmpc_publishers=owner.node.count_publishers('/project/nmpc/active/control_cmd'),
+                    parking_publishers=owner.node.count_publishers('/carla/parking/control'))
+                if (report['parking_acquisition']['road_nmpc_publishers'] != 0
+                        or report['parking_acquisition']['parking_publishers'] != 1):
+                    raise RuntimeError('Road/parking handoff publication conflict')
             owner.publish_state('PARKING')
         box = ego.bounding_box
         report['vehicle_actor_id'] = ego.id
@@ -462,6 +501,17 @@ def main():
             (folder/'reference.json').write_text(json.dumps(
                 {k: v for k, v in asdict(reference).items() if not k.startswith('_')}, indent=2))
             follower = ParkingFollower(path, vehicle, max_angle, profile=speed_profile)
+            if args.parking_controller_mode != 'parking_follower':
+                from nmpc_parking_runtime import ParkingRuntime
+                nmpc_runtime = ParkingRuntime(ROOT, folder, args.parking_controller_mode,
+                                              reference, max_angle,
+                                              abs(float(wheel_local[0][1]-wheel_local[1][1])),
+                                              planner)
+                report['parking_controller_mode'] = args.parking_controller_mode
+                if args.parking_controller_mode == 'nmpc_parking_active':
+                    from nmpc_parking_lease import LeasePublisher
+                    owner.lease = LeasePublisher(owner, folder)
+                    report['active_through_segment'] = args.parking_active_through
             deadline, previous_log = time.monotonic()+args.timeout, 0.
             last_frame = -1
             while time.monotonic() < deadline:
@@ -489,12 +539,37 @@ def main():
                     raise RuntimeError('Measured vehicle footprint violated obstacle/slot boundary')
                 if maneuver and control.gear < 0 and not reverse_region_free(p, vehicle, maneuver):
                     raise RuntimeError('Reverse vehicle footprint approached the non-traversable entrance curb')
+                previous_phase, previous_segment = follower.phase, follower.segment
                 command = follower.command(p, speed, control.gear, snap.timestamp.elapsed_seconds)
+                if nmpc_runtime:
+                    state_wall = time.monotonic()
+                    if owner.lease:
+                        owner.lease.observe(segment_id=follower.segment, phase=follower.phase,
+                            reference_id=reference.trajectory_id, actual_gear=control.gear,
+                            speed=speed, wall=state_wall)
+                    velocity, acceleration = ego.get_velocity(), ego.get_acceleration()
+                    signed_v = velocity.x*math.cos(p[2])-velocity.y*math.sin(p[2])
+                    signed_a = acceleration.x*math.cos(p[2])-acceleration.y*math.sin(p[2])
+                    from project_support.nmpc.parking import bicycle_steering
+                    tire_angles = tuple(-math.radians(ego.get_wheel_steer_angle(w)) for w in
+                        (carla.VehicleWheelLocation.FL_Wheel, carla.VehicleWheelLocation.FR_Wheel))
+                    tire_delta = bicycle_steering(*tire_angles)
+                    command = nmpc_runtime.update(state=(*p, signed_v),
+                        previous_input=(signed_a, tire_delta), actual_gear=control.gear,
+                        follower=follower, supervisor_command=command,
+                        previous_phase=previous_phase, previous_segment=previous_segment,
+                        sim_time=snap.timestamp.elapsed_seconds, state_wall=state_wall,
+                        owned=bool(owner and owner.owned), tire_angles=tire_angles,
+                        applied_command_input=owner.lease.previous_input() if owner.lease else None,
+                        measured_planar_rates=(velocity.x, -velocity.y,
+                                              -math.radians(ego.get_angular_velocity().z)))
                 if args.fixture:
                     ego.apply_control(carla.VehicleControl(throttle=command[0], brake=command[1], steer=command[2],
                         reverse=command[3] < 0, gear=command[3], manual_gear_shift=True))
                 else:
-                    owner.send(command)
+                    owner.send(command, created_wall=(nmpc_runtime.command_created_wall
+                                                      if nmpc_runtime else None),
+                               nmpc_input=nmpc_runtime.command_input if nmpc_runtime else None)
                 goal_error = math.hypot(p[0]-goal[0], p[1]-goal[1])
                 yaw_error = abs(math.degrees(wrap(p[2]-goal[2])))
                 samples.append(dict(frame=snap.frame, time_s=snap.timestamp.elapsed_seconds,
@@ -505,11 +580,37 @@ def main():
                     throttle=command[0], brake=command[1], steer=command[2], requested_gear=command[3],
                     goal_error_m=goal_error, yaw_error_deg=yaw_error))
                 if wall-previous_log > 2:
-                    print(f'{follower.phase} segment={follower.segment} v={speed:.3f} gear={control.gear} distance={goal_error:.3f} yaw={yaw_error:.2f}', flush=True)
+                    progress = f'{follower.phase} segment={follower.segment} v={speed:.3f} gear={control.gear} distance={goal_error:.3f} yaw={yaw_error:.2f}'
+                    if nmpc_runtime:
+                        nmpc_runtime.log.record(message=progress)
+                    else:
+                        print(progress, flush=True)
                     previous_log = wall
+                if (args.parking_controller_mode == 'nmpc_parking_active'
+                        and args.parking_active_through < 3
+                        and follower.segment == args.parking_active_through+1
+                        and follower.phase == 'SHIFT' and speed < .08):
+                    # BRAKE -> SHIFT proves the original .3 s stable stop. This
+                    # call still held the old actual gear; SHIFT has not run.
+                    report.update(PARKING_STAGE='STOPPED_AT_CUSP', state='STAGED_STOP',
+                        stage_stop_speed=speed, stage_stop_sim_time=snap.timestamp.elapsed_seconds,
+                        stage_stop_segment=args.parking_active_through)
+                    break
                 if follower.done:
                     if not grid.in_slot(p):
                         raise RuntimeError('Final vehicle footprint is not contained in the target slot')
+                    if owner and owner.lease:
+                        if owner.lease.fault:
+                            raise RuntimeError('Parking lease fault: '+owner.lease.fault)
+                        # The unchanged supervisor has confirmed the final 1 s
+                        # standstill. End movement publication before offline
+                        # swept-clearance/scene evidence work; hold full brake.
+                        owner.lease.close()
+                        owner.lease = None
+                        report['parking_control_release'] = dict(
+                            reason='FINAL_HOLD_CONFIRMED', wall_time=time.time(),
+                            sim_time=snap.timestamp.elapsed_seconds, speed_mps=speed,
+                            actual_gear=control.gear)
                     measured_motion = motion_evidence(samples)
                     if any(max(event['speed_mps'], event['previous_speed_mps']) >= .08
                            or event['previous_brake'] < .99
@@ -526,6 +627,10 @@ def main():
                         scene.verify_unchanged()
                         report['swept_drive'] = swept_path_clearance(
                             [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, clearance_obstacles, grid)
+                    if args.parking_controller_mode == 'nmpc_parking_active':
+                        if (goal_error > .25 or yaw_error > 1. or speed > .05
+                                or not scene or min(report['swept_drive']['conservative_clearance_m'].values()) <= .50):
+                            raise RuntimeError('NMPC final precision/clearance acceptance failed')
                     report.update(PARKING_DRIVE='SUCCESS', PARKING_FINAL_POSITION_ERROR=goal_error,
                         PARKING_FINAL_YAW_ERROR=yaw_error, GEAR_CHANGES=follower.gear_changes,
                         final_speed_mps=speed, stable_goal_hold_s=snap.timestamp.elapsed_seconds-follower.goal_since,
@@ -544,6 +649,13 @@ def main():
             owner.publish_state('PARKING_FAILED')
     finally:
         cleanup = []
+        if owner and owner.lease:
+            try:
+                report['parking_lease_fault'] = owner.lease.fault
+                owner.lease.close()
+                owner.lease = None
+            except Exception as error:
+                cleanup.append(str(error))
         keep_scene = bool(scene and args.keep_parking_scene and report['PARKING_DRIVE'] == 'SUCCESS'
                           and not report.get('error') and not collisions)
         if ego is not None:
@@ -557,6 +669,12 @@ def main():
                         owner.send([0., 1., 0., direction])
                         world.wait_for_tick(3.)
                 if owner and owner.owned:
+                    if nmpc_runtime:
+                        report['cleanup_stop'] = dict(
+                            speed_mps=ego.get_velocity().length(),
+                            actual_gear=ego.get_control().gear,
+                            actual_brake=ego.get_control().brake,
+                            wall_time=time.time())
                     owner.request(False)
             except Exception as error:
                 cleanup.append(str(error))
@@ -619,6 +737,9 @@ def main():
                 cleanup.append(str(error))
             keep_scene = False
         if samples:
+            if nmpc_runtime and scene and 'swept_drive' not in report:
+                report['swept_drive'] = swept_path_clearance(
+                    [[row['x'], row['y'], row['yaw']] for row in samples], vehicle, clearance_obstacles, grid)
             with (folder/'telemetry.csv').open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=list(samples[0]))
                 writer.writeheader()
@@ -636,6 +757,11 @@ def main():
             report['minimum_clearance_m'] = min(report['swept_drive']['conservative_clearance_m'].values())
             report['minimum_clearance_basis'] = 'measured_swept_drive'
         report['cleanup_errors'] = cleanup
+        if nmpc_runtime:
+            try:
+                report['nmpc'] = nmpc_runtime.close()
+            except Exception as error:
+                cleanup.append(str(error))
         report['collision_count'] = len(collisions)
         report['scene_kept'] = keep_scene and not cleanup
         if cleanup or collisions or report.get('error'):
@@ -645,7 +771,8 @@ def main():
         print('RESULT', folder/'result.yaml', flush=True)
     return 0 if (not report.get('error') and not cleanup and not collisions
                  and report['PARKING_PATH'] == 'SUCCESS'
-                 and (args.mode == 'plan' or report['PARKING_DRIVE'] == 'SUCCESS')) else 2
+                 and (args.mode == 'plan' or report['PARKING_DRIVE'] == 'SUCCESS'
+                      or report.get('PARKING_STAGE') == 'STOPPED_AT_CUSP')) else 2
 
 
 if __name__ == '__main__':

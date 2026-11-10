@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "run": "results/main_full_mission/mission_20261024T161012_655563Z",
+  "straight_actual_peak_mps": 8.983789443969727,
+  "straight_reference_peak_mps": 8.71389102935791,
+  "reference_snapshots": 113,
+  "road_inventory_samples": 68,
+  "moving_road_npcs": 0,
+  "signal_route_uuid": "8fa08e61e0b446e5ecc57739021c3365",
+  "physical_directions": [
+    1,
+    -1,
+    1,
+    -1
+  ],
+  "original_parameters_restored": true,
+  "result_sha256": "c2645731ee9a7682e5cc32755d34b559e640406a722812275aabc531529cda07"
+}

@@ -1,0 +1,962 @@
+[
+  {
+    "path": "configs/generated/validation/candidate_0136/ground_profile.csv",
+    "sha256": "502ea53498e2c58cbd09c3a581fabf2e98a4f660bf7baffcd192043e0579959b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/parking_evidence.png",
+    "sha256": "1e7d911baa53dbcdc15720ceb8ab942fe5219569cbfbab22a8f847f2bbd07b46",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/parking_live.png",
+    "sha256": "7f0c1299db0ec8c9024e677df4a5dd7c54beb74e095e44f4b896dc4f4921b0cd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/probe_ground_profile.csv",
+    "sha256": "a056795549a2207c4347ce706e388deb3022871c6bcae93a9fee7e5952155e81",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/route_live.png",
+    "sha256": "a77bcc9c52033b2222107f980382374f8afb3e71184fdfb8c1b41b73f57dcbe5",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/route_overview.png",
+    "sha256": "e09c0555a9b714a1ce9bf6ca3ea71eb00703f1648d498f0f8a1612d673778ba1",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/validation.yaml",
+    "sha256": "4d71a62163e04f688cc1f58ffaf66e23df6470c307487f0e00b2dc8e6f54c2b4",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136/vehicle_telemetry.csv",
+    "sha256": "02423d68053335232f0937a1b7ea197ffd6ef0c65528f311dcf9d3fa4215ab71",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_final/ground_profile.csv",
+    "sha256": "502ea53498e2c58cbd09c3a581fabf2e98a4f660bf7baffcd192043e0579959b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_final/parking_evidence.png",
+    "sha256": "b7b94ea1d58bf5dcdd8f7336a34904df8349960fddb4e527e1aae8a56c463b57",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_final/probe_ground_profile.csv",
+    "sha256": "a056795549a2207c4347ce706e388deb3022871c6bcae93a9fee7e5952155e81",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_final/validation.yaml",
+    "sha256": "9c1be3a4cc86b7b5858d213f4f4047018490bb18998fa1819184eb15112a2761",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_final/vehicle_telemetry.csv",
+    "sha256": "82c10016bcfa1a9e9ce1303cecdebc3afd4b0233940dec836605927f8179dad3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_preview/ground_profile.csv",
+    "sha256": "502ea53498e2c58cbd09c3a581fabf2e98a4f660bf7baffcd192043e0579959b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_preview/probe_ground_profile.csv",
+    "sha256": "a056795549a2207c4347ce706e388deb3022871c6bcae93a9fee7e5952155e81",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_preview/validation.yaml",
+    "sha256": "7d3b928a5db9e529e0019cb867b35f3d10b738a9e4932279fa77ba4dd1cd8a56",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation.png",
+    "sha256": "ab4411bb0e69964cd5adcdf4bc260293a8f183cc36b9776549a9fb034b258513",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation.yaml",
+    "sha256": "9c503001d2d05c7ce6c222dcfc18b5a06814b0ed20ceec58e028b647f14fbf7d",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation_20260928T141515418150.yaml",
+    "sha256": "8d78091cc575b9abb342f9a88b7dc21a80bd357454ff4e1a502da38076e0a7d7",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation_20260928T141900443596.yaml",
+    "sha256": "aec06ba821f107bea7fd8141b91355ac3c5e9f69ce103beff99eb2fb3a3b6329",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation_20260928T142039584195.yaml",
+    "sha256": "2776065313a03f4d470f4396d1e4607c737bce74f2a9f930a7905740fc742400",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_route_validation_20260928T142226311280.yaml",
+    "sha256": "babd98991524463ae0c02af40874d8f045c2ffc2ecf1928a316fa220669492d0",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_validation_runtime_audit.yaml",
+    "sha256": "628e3d11e7bc2a056e75291aca087f3656fa055831ff2f95783711ea2e6ee1fb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_validation_scenario.yaml",
+    "sha256": "3128f9823a465c61ca79e2fcca2afbffe38c7cdd1e0fd94f70dea7d6181718fb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_velocity_smoother_original.yaml",
+    "sha256": "740399a7a21abc36e20511e3be1950b7f8f5095eea58b5afea642fae9f7ceda0",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/autoware_velocity_smoother_validation.yaml",
+    "sha256": "4c1b86bbba23f180815f5320622ee3fbd78f050589acfa7415bb78dc6f384180",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/cleanup_audit.yaml",
+    "sha256": "fcad322155e15a4e629eec9c98d8b1a65b1729b26564010eee477520315595a0",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/full_mission_01_validated.yaml",
+    "sha256": "0c9623a64e68335cfaab2d38d3c3651527b893d6225f28a903b48c29edd1d885",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/ground_profile.csv",
+    "sha256": "502ea53498e2c58cbd09c3a581fabf2e98a4f660bf7baffcd192043e0579959b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/A_bridge.yaml",
+    "sha256": "cd411517924c717e5f8177bc9e48170700869b0582d0c44ca1e56f7ac26b36e3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/B_slowdown.yaml",
+    "sha256": "55131b0ccba1949315663876e8b8204027231fb27c7538434682df212f4c88e2",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/C_stop_resume.yaml",
+    "sha256": "cfb9c2cd80d76fd805c379763f49aa7f4762dc4fe1435fbf4cec83e4c968acdb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/D_background.yaml",
+    "sha256": "08cc85e659d2ec55d1543b0cc3546d0958af97946d770f0d2d3fb9900d802583",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/E_first_mission.yaml",
+    "sha256": "67badd8689bceb04d2d1e019328d8c39e7b06166b4401f5782cd4ac534625956",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/evidence_index.yaml",
+    "sha256": "6d1a2a06e13e625eba8c30fc61e79259ecac2f89ce7a06f28e8ab113925038a8",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/final_world_audit.json",
+    "sha256": "cdc9c46fd4d4a4394092293f0c10a3205821f32519fd480cb4c159da1c919762",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/full_mission_parking.yaml",
+    "sha256": "abf45964f4ecd2d887a6b854f3b4c59d36bf204273d2e246724003589bbd1231",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/full_mission_signal.yaml",
+    "sha256": "072e7b50ba71883dfa1070a26fb4d9effef82d64ffda09db88205d9f11580305",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/lead_interaction.png",
+    "sha256": "85cf4d298629f00d567fe7cae1937520fc8325661c9465984efcff10b0aedb97",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/lead_telemetry.csv",
+    "sha256": "7f194f18c08180d0ec96eb445d43d30c260b575679f68debef7cb5ace19c9d1d",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/npc_validation.yaml",
+    "sha256": "b8993a41219275e49c57a8eccb57977f4e989bf3598d2acc34a78393dacc5f1a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/object_topic_info.txt",
+    "sha256": "e88cca524455232d927f046d0b03017a574c40fb7a83ae04283e5c1fff76310c",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/predicted_objects_schema.txt",
+    "sha256": "d04662a22760a6ef5f4164bc552539f39a85ad01ffae669c25732033f65afdd8",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/npc/regression_tests.txt",
+    "sha256": "8292a78b7c26cfba56bea1bd7c76dd10aaf4936c92b79835324b2a54c69446d1",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_evidence.png",
+    "sha256": "b7b94ea1d58bf5dcdd8f7336a34904df8349960fddb4e527e1aae8a56c463b57",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_live.png",
+    "sha256": "8ebe788ef32e227c77309a96248f47cd5686f97dce7ff8c027eb64535b5e3da3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_live_annotated.png",
+    "sha256": "5913f48245cae152b2a84ed76c8ed50eb8099516438be3f8762834997614a1bc",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_mvp_validation.yaml",
+    "sha256": "ed0a04ccc1160e170bc7e6b47196c0bbd08dbc00eccb6110129bb45cc58ffecd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_scene_collision_map.yaml",
+    "sha256": "fbe7c0d85b7c48cdcb9db9cb0fc40a1f076351a73ade660e24a139e8f894a984",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_scene_oblique.png",
+    "sha256": "44b65c23354f270f153d664b93dd9cb9e7a08a6857cff9baff7193af89d3e49b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_scene_overhead.png",
+    "sha256": "4de600d9a8755ce815f2024ff3cfcce0157ca2d3d29519a019e952d45a59525d",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/parking_scene_validation.yaml",
+    "sha256": "4ab54c8345fef077e1dc14d6a89cd754cbbfb6adc9549a9f2643b9039b4a76b2",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/probe_ground_profile.csv",
+    "sha256": "a056795549a2207c4347ce706e388deb3022871c6bcae93a9fee7e5952155e81",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/realistic_parking_scene.surface.json",
+    "sha256": "8528986493fb3b73d086059215c71044299c1d665eb3d146bb670df24563ebc9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml",
+    "sha256": "a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/route_live.png",
+    "sha256": "b4e20b349c54e1d4b2bfe0cd2455d679877a7980a5e00700290f5db10a7c1892",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/route_live_annotated.png",
+    "sha256": "38c5b36aa3e0f93a56b6c5dd7a5af57567dff930e9d2408070740d2cbda5f4a9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/route_overview.png",
+    "sha256": "2d502a6fd773aaeb52f480267a4a841cb4896fc348c6c30f844d1c506c2b7dcd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/validation.yaml",
+    "sha256": "a5031fc29d0aa208834e0be1c25705df0662f9cc2a12bf85e57951d210c7bfbf",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_verified/vehicle_telemetry.csv",
+    "sha256": "d1f314164b4075ba124ea3113ac04fb9361cdebedbec8bc4ca5b0fc7afe62bdf",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/ground_profile.csv",
+    "sha256": "502ea53498e2c58cbd09c3a581fabf2e98a4f660bf7baffcd192043e0579959b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/parking_evidence.png",
+    "sha256": "302585fe961d14d946e94c5c23e404d12f34635fcc39bc433084623722eed79b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/parking_live.png",
+    "sha256": "9c9c487d814af63337bb84ccd99d52f0e9a644f0b09fd01c6addb58a822d2f64",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/parking_live_annotated.png",
+    "sha256": "22c2aeb8166da12cad324be82c9a89328f96df6e981cf48f655ec27859df0314",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/probe_ground_profile.csv",
+    "sha256": "a056795549a2207c4347ce706e388deb3022871c6bcae93a9fee7e5952155e81",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/route_live.png",
+    "sha256": "1260c794efc8c035612a0c6142f455491dd82713a49c993b242c354eade58c09",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/route_live_annotated.png",
+    "sha256": "4a1940b36a55601b87287aedbed192680ccf9345362783f09d01a5265d3190e6",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/route_overview.png",
+    "sha256": "2d502a6fd773aaeb52f480267a4a841cb4896fc348c6c30f844d1c506c2b7dcd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/candidate_0136_visuals/validation.yaml",
+    "sha256": "0e727e4f7162988e3e1cc07c3d715d2690f14f5f07ebaf526126ebda9378fc7a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/.gitattributes",
+    "sha256": "e9143c474a38bb09036ca898bc62b009ce56b2dc29daf4b1ba39e0bcaf14578b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/build.txt",
+    "sha256": "acb975bfb79858bb96433df83a4bd399de34b0990fae777b4bd13dcb0334e91a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/evidence_index.yaml",
+    "sha256": "60cc1d00877b1354322d4c5be8f1c9af15506966471e8e5d18e3f33db294d768",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/focused_tests.txt",
+    "sha256": "c829fd6d338e1359d64381f76eb4a84934c7c717df41830f4517f2f611d56529",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/forward_collision_map.yaml",
+    "sha256": "5cf80a5d034f3c30721ca0da02fc65d795d96e1e38a1d0f491e4aa535a33acb9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/forward_live.yaml",
+    "sha256": "cd112598e9b711ab3004313825c553aa15a9ee3b8d489476d553faf796161b75",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/forward_telemetry.csv",
+    "sha256": "8a5cf7eb2f0343883de5e474b479e37d3d5a163571751ca10b27b0840bea8131",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/offline_approach.yaml",
+    "sha256": "e5c1b9fee28d0ada831be621b704954a5c6dbdd48a2eb7210a545a9419d21cb3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/offline_handoff.yaml",
+    "sha256": "4a48604a65d681ac08a15995cf7c85002b693c1684362b97f3496e865bb54721",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/offline_path.yaml",
+    "sha256": "cd0c874a2e81408fcfd650dfe4346c9d0dfb910e04f7b55f5f7d4e18929163aa",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/regression_tests.txt",
+    "sha256": "3ac0d6d741be0373c739fa0187e0e51116ff45e74529cb943cfdc7bbd23aa80e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_20261011/validation_summary.yaml",
+    "sha256": "2b8e17aeaf3b5b403e753e4e1ca0483c6f7ba5620b62d03fdd1fce4e67dbc44f",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/README.md",
+    "sha256": "29aaf44eaac4a85216fde57bf0a75a7813e9da91acfa014b1d899f16a9ce7744",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/audit_runs.py",
+    "sha256": "483597d990db239ebd77ac69e138d2d8a4745ef7ac52c1e0234082168007722a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/entrance_surface_inventory.json",
+    "sha256": "9f3b078c0a03a650a09e13149b85865759966d4668e52078dd64957cec1ab9a0",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/final_regression.log",
+    "sha256": "08106d8aa25268b4d5c2f0cd2daf5bb6b42295ef686d0537b9bd192aac9778ed",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/geometry_diagnosis.png",
+    "sha256": "a878003cf8aa1c24f01a752cd674632732103d75c5d4f34bd9240be81f8e5ece",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/interior_build.log",
+    "sha256": "c68852506014e64bad3228eed118110225a50b3f8da31716d6441946634baa0f",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/interior_guard_tests.log",
+    "sha256": "0775716bbef60225b7652664e795b9086def3a6d8383f4215ab3ff8739c065ef",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/plot_run.py",
+    "sha256": "9fdc2a698492d9f209fc2a980bca9329dac7fdb323bbc352e10e8a70752f6c13",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/postflight.json",
+    "sha256": "cb2356e269fa6b1a8f5dcec61919efff418e083960a37fc9cc687f09d531453f",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/postflight.py",
+    "sha256": "d0baca7e9c196e89e0bf618bd34a3b8970b23e371145962c43901194ac295e93",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/postflight_stock_idle.json",
+    "sha256": "b896c2cb06d4dac0bd5823a4154f9163ca69ebe2dc2c09b8a312b965c1086d7a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/postflight_stock_idle.py",
+    "sha256": "89e5c57168f8fdc26961e746b85fa25ce3ee0fdd9fafeedccc6de081ebd1ca7b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/protected_hashes.json",
+    "sha256": "3e88d047b894242cf5100e738c178a6b3933918261ae25bf76bcb38ddc9067e0",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/regression_interior.log",
+    "sha256": "5c29f4ffa1993b0ae213e19ac901f4ca430e9766d041470e39bf412dc4dbfb96",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/reverse_mission_tests.log",
+    "sha256": "16a5108f56b1eda073e0ff5901165f163a12038a8bb33ae42e05fd58ef89131b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/road_stack_source_hashes.json",
+    "sha256": "243f8e1acd49c55084c1806115be33049e87d623d3f1d3dbacfd366e340f5234",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/signal_snapshot_build.log",
+    "sha256": "739332243652626d7ca257f077b1b94f3bfa566a2a45db79bbb28bed0ba5e9dc",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/signal_snapshot_tests.log",
+    "sha256": "25fa6a5c40cc74ef096e0d51a3ed4ac09cf10e5357c5632076dc53f2030257ea",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/signal_stream_race.json",
+    "sha256": "bfd487ecf3bf322b01337accf782b67751caddfe420de40344b1bfe1656d4546",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_b_audit.json",
+    "sha256": "75b2fd2005b9fe8e519adf12670c5dd33e75e50a92e5c932ad8c3526d2f5e365",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_b_plot.png",
+    "sha256": "c4ab57f06a0de495f57d52f68f9591da3cef3db820f952a14ecbe100430a2d39",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_c_aggregate.json",
+    "sha256": "1b121d0cf8455197c618b9fc68273ed46f23cce0a09fa2ef15273ec08acab8d8",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_d_audit.json",
+    "sha256": "46737d136e267bb163843373478acee210153401530dc72e06726b72c21bebfd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_d_signal_inventory.json",
+    "sha256": "5c430394dadce4d4797ba935daac335c0069bea8e40e941baf4f053865e6f2af",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_d_summary.json",
+    "sha256": "2ede42931d4b39e11d6c4c665d84b9881f4a57070cfbcad2919b28bbfecdf2f6",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_e_audit.json",
+    "sha256": "495aea3bdcc57dc0cac8d74b84ca0ace044446d8ea3c9f9c9d9fe4efef445f64",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_e_plot.png",
+    "sha256": "79b650ef690d5570ab81830b0e620d5c4a7cb6376ec4bfb5c3a5dc53dab59885",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/stage_e_summary.json",
+    "sha256": "b90a6717524c69e50f8382edfbb524e53bb005990bfad5cc565c4c7af5133ea7",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/audit/static_collision_inventory.json",
+    "sha256": "5aaebdcb5a8a673d43168b396f0b83d7ba967a6b355a66d258e1f52b412cbeae",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/evidence_index.yaml",
+    "sha256": "7e32c97aaaed72597ca955d314ec330b1abda1f7c686305c1e171c7fbd825ea4",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_oblique/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_oblique/path.yaml",
+    "sha256": "6ea201e64aa72bc9f5484400f6e3fd412222177cfb12986f9eee7a76b84982ec",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_oblique/result.yaml",
+    "sha256": "c4d38d7ca232f3f89a2a57038b12a96df312a0371c5e37c2373aa8a031fffb34",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_oblique/telemetry.csv",
+    "sha256": "ec1b5a832110eb28245bced57ef9921fdb6417466a6c0af4129548ce419ce04b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_perpendicular/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_perpendicular/path.yaml",
+    "sha256": "326be87d7e7bfb972a48c23a3263f02f4adf6950d5c9639109aae260eb34905e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_perpendicular/result.yaml",
+    "sha256": "725318af1a7ddd8cb69f8b5ddea5b1fc91d63d84a118cdf1463fd01ddb740d2c",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_curb_perpendicular/telemetry.csv",
+    "sha256": "2f9db437857beb955ed9be5ef9c7a14c27f23d14be2b4dadb6ea26ff22386101",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_signal_startup/mission.log",
+    "sha256": "af0e3a47c12029cdf6abf7e65e2112dd1a9d5848d77e0bd46f3ac95b205b6ce6",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_static_car/collision_map.yaml",
+    "sha256": "5cf80a5d034f3c30721ca0da02fc65d795d96e1e38a1d0f491e4aa535a33acb9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_static_car/path.yaml",
+    "sha256": "e03d95e5432aa2d095d7252d8da923c3d4e923437415f8ccd4e92d2eb0298008",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_static_car/result.yaml",
+    "sha256": "dabbec041ceb05e455ba64770cc5a3b0647c477f32a2caebb00b0fcb558b03fc",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/failure_static_car/telemetry.csv",
+    "sha256": "4b7fc7cb2e82d1383950b0e60015abf4740fe792a91a5b7b1de33c7475e8d529",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/original_target_regression/collision_map.yaml",
+    "sha256": "cd04a061328d008ee4e3b75c05f3e31009172115c18c1a654fa51e10394814e3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/original_target_regression/path.yaml",
+    "sha256": "c4f7f451d651bacef4548cd395a98e0cc5c489da1cde3adcbebc582b79430832",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/original_target_regression/result.yaml",
+    "sha256": "8057050f0aacbcf6bafdab23a1f96ac183a53133f9676351ac36e392300c6387",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/original_target_regression/telemetry.csv",
+    "sha256": "3a80d7600f1ba75abace3efbe2b19515b9c52897ba9b063da349dded1f49182b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/carla_traffic_light_test_controller.py",
+    "sha256": "bbd682db006fdc127c64e15b79b0ef90912305032edd3469ffd5d7ae1b726efd",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/full_mission_parking.py",
+    "sha256": "6e50173134a41d07af95d180cf203db6c2e2282f867970cd7e341946e5424b89",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/hybrid_astar_parking.py",
+    "sha256": "f65057dc6d9d960255bd48d3db13186f4385de5dfb20337ef6e04c608ff5b6e4",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/parking_control.py",
+    "sha256": "4e6dfc82fedd4ddca2ca7187e79a2b221f48323916a44581d5d0cc17416c54d2",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/parking_maneuver.py",
+    "sha256": "d6cb19c95fd8fdae608a9c2da8d7780dcbf021518774d81a0f21267835ee99f5",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/parking_scene.py",
+    "sha256": "d9f349f20d332fa5857f6cb2ff2f53ada965dc33ea05dc1d1293a6fa6acc2c65",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/realistic_parking_scene.yaml",
+    "sha256": "a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/reverse_candidate_0136.yaml",
+    "sha256": "7689c5ebfc44aa7ede31cf847b4816cf8d9d3da4222d45ac7111658b074054a9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/run_full_mission_npc.sh",
+    "sha256": "1370a8bda26e185d47dec83c175070d5dfcba14ba585c428c5e8c21306fe2bfb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/run_full_mission_parking.sh",
+    "sha256": "fec32fa505900735ad5fd588b138d15dbfd50c7f36d76ad9c750eef3d7b016b3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/run_npc_validation.py",
+    "sha256": "d1e20bfc49a703b80e5190c5f442e79b7255f2b8a2160d6f1fe8b1792158d70c",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/source/run_parking.py",
+    "sha256": "5cd0d5f2a0ff2cfc678b38f72fe903a78d65a2f8745be38c7a3b8cdd35637d4d",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_a/path.yaml",
+    "sha256": "39f6bacc9f4fe40106ed3442558757b9e24a36e7246eff0ad6f8a6737f08fe2b",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_a/result.yaml",
+    "sha256": "97ebb024b8516b08ef715adeac570def9c8fbcdb46394d42f8ec24e0151bb431",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/parking_scene_oblique.png",
+    "sha256": "a06eed98a179122ce00c84b485ae7d6d34d358b722ba0b810bd09943410b9a24",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/parking_scene_overhead.png",
+    "sha256": "fd016efca6d7edae6392a9798e84f87021584cf435413b8487f545509ca64999",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/result.yaml",
+    "sha256": "3e9c55fb21cc57c2e445c94ed6903c42894773ae0875ad51181cd836488704c3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_b/telemetry.csv",
+    "sha256": "93d3ee0d8b2fc12d12697050540ad64dca21d340900a65953b2339c1b7571137",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run1/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run1/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run1/result.yaml",
+    "sha256": "5205d0feee850718ad451527d76f7a6959f02a761a98e4c2f581bfdda4b44dde",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run1/telemetry.csv",
+    "sha256": "4910875e8934bfd64ef4d8df13abb153ed23c79fb12a43aa2a009d4ba82d9d99",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run2/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run2/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run2/result.yaml",
+    "sha256": "ddca02beebc19e6b65b5ac8e748d2ffdbfb160cc9a6831c52f618d1b72592098",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run2/telemetry.csv",
+    "sha256": "561bbb8d58d10d73ac0f57350d99d732aa58ee4b38e2ff85cf181645665bd4ac",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run3/collision_map.yaml",
+    "sha256": "31224b219fa79ef3d487cd642672af7cf47e236d7c0656cda4aaf7994b4fd368",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run3/path.yaml",
+    "sha256": "6552ae0a7e99e2a1137f5a016d21ebb9baa757acf6e70870d1a89f74a769b17e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run3/result.yaml",
+    "sha256": "47dca5225c1754d467d3fe6a54407aa3af71d713e89a0706ceab88c9ef73ce44",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_c_run3/telemetry.csv",
+    "sha256": "ca866b5f8a02d08cedc2a505e5464ad90ec36b25a92f439cb9611f54d9f184eb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/collision_map.yaml",
+    "sha256": "bf6a5c1c05042517777aed13647aaacb591d0f5a03ad1cb8951f38732db3131f",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/parking.log",
+    "sha256": "ac42398a01c15bca05e6f15e46d29407048471520583ca32e88fbc06ceb08dc3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/parking_scene_oblique.png",
+    "sha256": "c3e64cf24e64309a4770278f5b5154b0d68987eced96d60bbef1814d33f67fd7",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/path.yaml",
+    "sha256": "af936305e045a86de290749b6ea8883f6110d547215e32bafc2d25985e1d7439",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/result.yaml",
+    "sha256": "6d824940a2ce6e89b70c6265173f19b7830dcb12e6f7e7430ccfef7e65d75d42",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/road.log",
+    "sha256": "8825366ff5c105ff96695de92b1e6a65d0a0647c90108e06f2ff82c3e5ecd9a5",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/run_016.csv",
+    "sha256": "aa41f995e6aa897346ad690cd4ce6cbfd6243ae65d3ebf0bc5cd591c9bda729a",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/run_016.json",
+    "sha256": "6c7f16668a0a8dc462872d7fe5c70ed23e4cc56b2df7fcbe268e8144d3df54f3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/signals.log",
+    "sha256": "f953ed032b39ac51042f6abd0198943eb2bacba9d6c217db83e3aa227b1548a3",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/telemetry.csv",
+    "sha256": "d8e42a3b9cb22297823e46d497e5c7a964267c6862e2df12a6a433e1b3244e0c",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/traffic_signal_validation.csv",
+    "sha256": "70bef8e4c5a7096eade1e605d2712417b9b07467518be6cc8179235eaa1bf4cf",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_d/traffic_signal_validation.yaml",
+    "sha256": "f276a04e6c8be4fe798d72a21bf06ad008db9c267e4eda6eda2cde2a1ce32b16",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/mission/parking.log",
+    "sha256": "78358b9a6131a07576ec9bfa6663a609beee893e3738c588c2fd5e840c26c526",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/mission/road.log",
+    "sha256": "621e7d69bb654062a76e6f400fec4f599a80679861a13082a0635cdf0a2da7a9",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/mission/signals.log",
+    "sha256": "6920469648f0552ce7de8a097fe895aa35632c4fb7d0aeefe56b7f63703c5f7f",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/npc/mission.log",
+    "sha256": "03fc653931e8cf0b0323db64155cefe412e2a73a5264b0b28b2ba3c44b65b87e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/npc/result.yaml",
+    "sha256": "87c017ac81c1950eac1df023971bb04e7bb72bae9e8a14fc7e22235e62e62689",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/npc/telemetry.csv",
+    "sha256": "37c76332ce80a960cd90f052481562e767a295a1239c91095bab865fd7c20915",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/collision_map.yaml",
+    "sha256": "1a478e0baf73bb4ee3357408935214369563bd0d6e363460638faa3b45dff55e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/parking_scene_oblique.png",
+    "sha256": "809abab8853fdc53e776cada1c69fbce8f19f73b3c21bb5322c0db2be62b0177",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/parking_scene_overhead.png",
+    "sha256": "72f90388714ebadbbf520389ec3d0c7b924298ed80e9ff513584361b4a26a051",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/path.yaml",
+    "sha256": "2f5cda112dc2240c5c67d062a6a505ff97bc96208550cb631ebbca182a8b7149",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/result.yaml",
+    "sha256": "df4d94d2224c846f4aef90d33450133a4126100255fd72c391c362cf1fa987a2",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/parking/telemetry.csv",
+    "sha256": "b924e259b95ccbd2f2d81d97d7e1af7c20bccf6def2a06bf3cf509eec2c62252",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/road/run_017.csv",
+    "sha256": "23ed331ad614e86bcb5ac1d97aac51ce4d084e2e98dc7295d944d94c756d224e",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/road/run_017.json",
+    "sha256": "f6a625bcc2afe1783681bbaed50d2758cc6920d5e7b52b6d4bac91a467ec0e63",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/signal/traffic_signal_validation.csv",
+    "sha256": "a91ff560935be124cf01e8ddcba50237f1d9feb89179fc7d766f0395e77ec22d",
+    "matches_HEAD": true
+  },
+  {
+    "path": "configs/generated/validation/reverse_parking_live_20261011/stage_e/signal/traffic_signal_validation.yaml",
+    "sha256": "accc2115d9a32615f067d6fac22b6748161271021d47dc9a0efe4c2dc5206fb1",
+    "matches_HEAD": true
+  },
+  {
+    "path": "docs/exec-plans/completed/reference_trajectory.md",
+    "sha256": "25ec9cd50566fd3f08034cf4f50c50c951a896c1972bdb8ad8c223f69f1fb806",
+    "matches_HEAD": true
+  },
+  {
+    "path": "docs/exec-plans/completed/reverse_parking.md",
+    "sha256": "a1d888f1b222fe97bc53c2de79fb448f2c92e894addc5c579b2f2d940c512f97",
+    "matches_HEAD": true
+  },
+  {
+    "path": "scripts/run_full_mission_npc.sh",
+    "sha256": "1370a8bda26e185d47dec83c175070d5dfcba14ba585c428c5e8c21306fe2bfb",
+    "matches_HEAD": true
+  },
+  {
+    "path": "scripts/run_npc_validation.py",
+    "sha256": "d1e20bfc49a703b80e5190c5f442e79b7255f2b8a2160d6f1fe8b1792158d70c",
+    "matches_HEAD": true
+  }
+]

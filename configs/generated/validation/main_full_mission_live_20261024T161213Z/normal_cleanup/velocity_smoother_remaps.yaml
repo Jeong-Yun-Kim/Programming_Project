@@ -1,0 +1,6 @@
+~/input/acceleration: /localization/acceleration
+~/input/external_velocity_limit_mps: /planning/scenario_planning/max_velocity
+~/input/operation_mode_state: /system/operation_mode/state
+~/input/trajectory: /planning/scenario_planning/scenario_selector/trajectory
+~/output/current_velocity_limit_mps: /planning/scenario_planning/current_max_velocity
+~/output/trajectory: /planning/scenario_planning/velocity_smoother/trajectory

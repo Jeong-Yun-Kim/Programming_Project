@@ -1,0 +1,12 @@
+checking ./tests/test_traffic_signals.py
+532 errors
+=============================== warnings summary ===============================
+ros2_ws/src/project_support/test/test_flake8.py::test_flake8
+ros2_ws/src/project_support/test/test_flake8.py::test_flake8
+  Warning: SelectableGroups dict interface is deprecated. Use select.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ros2_ws/src/project_support/test/test_flake8.py::test_flake8 - Asserti...
+FAILED ros2_ws/src/project_support/test/test_pep257.py::test_pep257 - Asserti...
+2 failed, 578 passed, 1 skipped, 2 warnings in 92.45s (0:01:32)

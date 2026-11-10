@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "removed_owned_parked_ids": [
+    153,
+    155
+  ],
+  "retained_ego_id": 138,
+  "second_clean_removed": [],
+  "final_vehicle_roles": [
+    "ego_vehicle"
+  ],
+  "preliminary_clean_snapshot_was_stale": true,
+  "final_removal_independently_observed": true
+}

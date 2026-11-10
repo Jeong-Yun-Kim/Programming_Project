@@ -1,0 +1,2 @@
+# Optional shadow-only dependency. Install in .venv/nmpc, never system/Autoware.
+casadi==3.7.2

@@ -22,7 +22,7 @@ def generate_launch_description():
         steering_reset_tolerance_rad='0.03', steering_reset_timeout_s='5.0',
         # -1 leaves completion tolerances to the manager's scenario defaults.
         goal_position_tolerance_m='-1.0', goal_yaw_tolerance_deg='-1.0',
-        goal_speed_tolerance_mps='-1.0', goal_hold_s='1.0')
+        goal_speed_tolerance_mps='-1.0', goal_hold_s='1.0', goal_brake_hold='false')
     args = [DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
     value = lambda name, kind: ParameterValue(LaunchConfiguration(name), value_type=kind)
     common = dict(use_sim_time=value('use_sim_time', bool), carla_host=value('carla_host', str),
@@ -42,6 +42,7 @@ def generate_launch_description():
                        goal_yaw_tolerance_deg=value('goal_yaw_tolerance_deg', float),
                        goal_speed_tolerance_mps=value('goal_speed_tolerance_mps', float),
                        goal_hold_s=value('goal_hold_s', float),
+                       goal_brake_hold=value('goal_brake_hold', bool),
                        exit_when_done=value('shutdown_on_complete', bool))])
     # Also shut down on an unexpected manager/logger crash; never leave an
     # experiment running without its lifecycle owner or data recorder.

@@ -1,0 +1,23 @@
+stage: stack
+status: STARTING
+config:
+  schema_version: 1
+  road:
+    max_velocity_mps: 11.11
+    carla_wall_step_s: 0.05
+  traffic:
+    enabled: true
+  npc:
+    enabled: false
+  parking:
+    maneuver_config: configs/parking/reverse_candidate_0136.yaml
+world_id: 9197271055757053997
+before: []
+command:
+- bash
+- /home/kjy/Programming_Project/scripts/run_full_mission_parking.sh
+- stack
+- carla_wall_step_s:=0.05
+- publish_dummy_objects:=true
+- rviz:=false
+pid: 60528

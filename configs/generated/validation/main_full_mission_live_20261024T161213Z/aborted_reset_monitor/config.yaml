@@ -1,0 +1,10 @@
+npc:
+  enabled: false
+parking:
+  maneuver_config: configs/parking/reverse_candidate_0136.yaml
+road:
+  carla_wall_step_s: 0.05
+  max_velocity_mps: 11.11
+schema_version: 1
+traffic:
+  enabled: true

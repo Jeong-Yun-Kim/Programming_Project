@@ -118,6 +118,65 @@ def test_road_local_stop_endpoint_never_becomes_final():
     assert all(p.segment_id == 0 and not p.is_cusp and p.curvature == 0 for p in ref.points)
 
 
+@pytest.mark.parametrize('residue', [3e-15, -3e-15, 0.])
+@pytest.mark.parametrize('direction', [1, -1])
+def test_road_numerical_stop_has_bounded_timing_and_preserves_source(residue, direction):
+    msg = road_message([(0, 0, .3, direction), (direction, 0, .3, residue),
+                        (direction * 1.01, 0, .3, 0)])
+    before = repr(msg)
+    ref = road_reference(msg)
+    assert repr(msg) == before
+    assert ref.duration == pytest.approx(2.)
+    assert all(math.isfinite(p.t) and p.t <= 2. for p in ref.points)
+    assert len(ref.points) == 2 and ref.truncated_at_stop
+    assert ref.points[-1].v_ref == 0 and ref.points[-1].is_stop
+    assert all(p.direction == direction and p.yaw == pytest.approx(.3) for p in ref.points)
+    assert not any(p.is_final_goal for p in ref.points)
+
+
+@pytest.mark.parametrize('speed', [3e-15, -3e-15, 0.])
+def test_road_all_numerical_stops_inherit_explicit_direction(speed):
+    msg = road_message([(0, 0, .3, speed), (1, 0, .3, speed)])
+    ref = road_reference(msg, stopped_direction=-1)
+    assert ref.duration == 0 and len(ref.points) == 1
+    assert ref.points[0].v_ref == 0 and ref.points[0].direction == -1
+    assert ref.points[0].is_stop and not ref.points[0].is_final_goal
+
+
+@pytest.mark.parametrize('speed', [.01, -.01, 1e-6, -1e-6])
+def test_road_real_low_signed_speed_is_unchanged(speed):
+    msg = road_message([(0, 0, .3, speed), (math.copysign(1., speed), 0, .3, speed)])
+    ref = road_reference(msg)
+    assert [p.v_ref for p in ref.points] == [speed, speed]
+    assert ref.duration == pytest.approx(1. / abs(speed))
+    assert not any(p.is_stop for p in ref.points)
+
+
+def test_road_roundoff_threshold_is_fixed_and_has_a_sharp_boundary():
+    tolerance = 64 * math.ulp(1.)
+    for sign in (1, -1):
+        for value, stopped in ((tolerance, True), (math.nextafter(tolerance, math.inf), False)):
+            msg = road_message([(0, 0, 0, sign * 100.), (1, 0, 0, sign * value)])
+            ref = road_reference(msg)
+            assert ref.points[-1].is_stop == stopped
+            assert ref.points[-1].v_ref == (0. if stopped else sign * value)
+
+
+def test_road_roundoff_preserves_native_timing_and_local_goal_semantics():
+    msg = road_message([(0, 0, 0, 1.), (1, 0, 0, -3e-15), (2, 0, 0, 0.)],
+                       times=[5., 6., 7.])
+    ref = road_reference(msg, final_goal=FinalGoal('parking', 1, 0, 0))
+    assert [p.t for p in ref.points] == [0., 1.]
+    assert ref.time_origin_offset == 5. and ref.timing == 'message_time_from_start'
+    assert ref.points[-1].is_stop and not ref.points[-1].is_final_goal
+
+
+@pytest.mark.parametrize('speed', [math.nan, math.inf, -math.inf])
+def test_road_roundoff_does_not_mask_nonfinite_velocity(speed):
+    with pytest.raises(ValueError, match='finite'):
+        road_reference(road_message([(0, 0, 0, speed), (1, 0, 0, 0.)]))
+
+
 @pytest.mark.parametrize('goal', [
     FinalGoal('external', 2, 0, 0), FinalGoal('external', 2, 0, 0, valid=False)])
 def test_even_matching_external_road_goal_is_not_bound_by_geometry(goal):

@@ -64,6 +64,8 @@ class TestController(Node):
         self.bridge_ready = False
         self.received = {}
         self.route_uuid = None
+        self.route_received_ros = None
+        self.startup_state = None
         self.start_wall = time.monotonic()
         self.last_clock = None
         self.last_clock_wall = self.start_wall
@@ -92,9 +94,27 @@ class TestController(Node):
     def receive(self, name, msg):
         setattr(self, name, msg)
         self.received[name] = time.monotonic()
+        if name == 'route':
+            self.route_received_ros = self.get_clock().now().nanoseconds*1e-9
 
     def fresh(self, name, seconds=1.):
         return time.monotonic()-self.received.get(name, -math.inf) < seconds
+
+    def startup_status(self, state, t):
+        # Log transitions only, not every 50 ms while the manager resets/plans.
+        if state == self.startup_state:
+            return
+        self.startup_state = state
+        evidence = dict(ros_time_s=t, red_detection_time=self.sequence.events['red_detection_time'],
+            route_uuid=bytes(self.route.uuid.uuid).hex() if self.route else None,
+            route_stamp_s=stamp_seconds(self.route.header.stamp) if self.route else None,
+            trajectory_stamp_s=stamp_seconds(self.trajectory.header.stamp) if self.trajectory else None,
+            route_received_ros_s=self.route_received_ros,
+            route_received_wall_s=self.received.get('route'),
+            trajectory_received_wall_s=self.received.get('trajectory'))
+        self.get_logger().info(f'{state}: {evidence}')
+        if state == 'SIGNAL_ROUTE_ARMED':
+            self.report['route_arm'] = evidence
 
     def save(self):
         (self.folder/'traffic_signal_validation.yaml').write_text(yaml.safe_dump(self.report, sort_keys=False))
@@ -185,28 +205,54 @@ class TestController(Node):
             self.get_logger().info('READY: 2413 RED + 2395 GREEN received. Start one Stock experiment now.')
         if not self.red_seen:
             return
-        if self.route is None or self.odom is None or self.trajectory is None:
-            return
-        # A repeated mission retains the previous valid route on this transient
-        # topic. Arm only a route created after this run's signal READY; the
-        # experiment manager still owns reset/route/engage. Once armed, the
-        # existing UUID check below forbids resetting the route at GREEN.
-        if (self.route_uuid is None
-                and stamp_seconds(self.route.header.stamp) < self.sequence.events['red_detection_time']):
-            return
-        if not self.fresh('odom') or not self.fresh('trajectory', 2):
-            raise RuntimeError('Odometry/trajectory stream stale')
+        if self.route_uuid is None:
+            # The manager owns reset/route/engage. Cached planning messages are
+            # not active-driving evidence; the global timeout still bounds WAIT.
+            if (self.route is None
+                    or stamp_seconds(self.route.header.stamp) < self.sequence.events['red_detection_time']):
+                self.startup_status('WAITING_FOR_NEW_ROUTE', t)
+                return
+            if self.odom is None or not self.fresh('odom'):
+                self.startup_status('WAITING_FOR_FRESH_ODOMETRY', t)
+                return
+            if (self.trajectory is None or not self.fresh('trajectory', 2)
+                    or len(self.trajectory.points) < 2):
+                self.startup_status('WAITING_FOR_FRESH_TRAJECTORY', t)
+                return
+            # LaneletRoute carries the request stamp; Trajectory has no UUID and
+            # preserves the upstream planning stamp through the smoother. Require
+            # both a later callback and planning at/after observing this route:
+            # an old plan delivered late (or re-published) cannot arm this run.
+            trajectory_stamp = stamp_seconds(self.trajectory.header.stamp)
+            if (self.received.get('trajectory', -math.inf) <= self.received.get('route', math.inf)
+                    or self.route_received_ros is None
+                    or trajectory_stamp < max(stamp_seconds(self.route.header.stamp), self.route_received_ros)):
+                self.startup_status('WAITING_FOR_TRAJECTORY_AFTER_ROUTE', t)
+                return
+            if not 0 <= t-trajectory_stamp < 2:
+                self.startup_status('WAITING_FOR_FRESH_TRAJECTORY', t)
+                return
+        else:
+            # After arm, loss of a stream or route continuity is a real failure.
+            if self.route is None:
+                raise RuntimeError('Route missing after arm')
+            if bytes(self.route.uuid.uuid).hex() != self.route_uuid:
+                raise RuntimeError('Route UUID changed: restart must not reset route')
+            if self.odom is None or not self.fresh('odom'):
+                raise RuntimeError('Odometry stream stale or missing after arm')
+            if self.trajectory is None or not self.fresh('trajectory', 2):
+                raise RuntimeError('Trajectory stream stale or missing after arm')
         route_uuid = bytes(self.route.uuid.uuid).hex()
         lanes = {p.id for s in self.route.segments for p in s.primitives}
         if not {s['lanelet_id'] for s in self.document['signals']} <= lanes:
             # Before experiment starts a previous route can be transiently latched.
             if self.route_uuid is None:
+                self.startup_status('WAITING_FOR_MAPPED_SIGNAL_ROUTE', t)
                 return
             raise RuntimeError('Route no longer contains both mapped signal lanes')
         if self.route_uuid is None:
             self.route_uuid = route_uuid
-        elif route_uuid != self.route_uuid:
-            raise RuntimeError('Route UUID changed: restart must not reset route')
+            self.startup_status('SIGNAL_ROUTE_ARMED', t)
         if self.ego is None:
             egos = [a for a in self.world.get_actors().filter('vehicle.*')
                     if a.attributes.get('role_name') == self.get_parameter('role_name').value]

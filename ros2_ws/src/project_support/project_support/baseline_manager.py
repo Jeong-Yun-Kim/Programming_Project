@@ -20,7 +20,7 @@ from autoware_vehicle_msgs.msg import Engage, SteeringReport
 from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String
-from std_srvs.srv import SetBool
+from std_srvs.srv import SetBool, Trigger
 from tier4_control_msgs.msg import GateMode
 
 from project_support.baseline_logger import quaternion_to_yaw, wrap_angle
@@ -53,7 +53,7 @@ class BaselineManager(Node):
                         preparation_timeout_s=90.0, run_timeout_s=120.0,
                         steering_reset_tolerance_rad=0.03, steering_reset_timeout_s=5.0,
                         goal_position_tolerance_m=-1.0, goal_yaw_tolerance_deg=-1.0,
-                        goal_speed_tolerance_mps=-1.0, goal_hold_s=1.0,
+                        goal_speed_tolerance_mps=-1.0, goal_hold_s=1.0, goal_brake_hold=False,
                         exit_when_done=False, goal_topic='/planning/mission_planning/goal')
         for key, value in defaults.items():
             self.declare_parameter(key, value)
@@ -90,6 +90,7 @@ class BaselineManager(Node):
         self.steering_reset_future = None
         self.last_neutral_log = 0.0
         self.goal_sample_ros = None
+        self.goal_brake_future = None
         self.completion_target = None
         self.route_state = RouteState.UNKNOWN
         self.gate_engaged = False
@@ -115,6 +116,9 @@ class BaselineManager(Node):
             self.create_subscription(PoseStamped, self.config['goal_topic'], self.on_goal, 10)
         self.route_client = self.create_client(SetRoutePoints, '/api/routing/set_route_points')
         self.clear_client = self.create_client(ClearRoute, '/api/routing/clear_route')
+        if self.config['goal_brake_hold']:
+            self.goal_brake_client = self.create_client(
+                Trigger, '/vehicle_cmd_gate/service/external_emergency_stop')
         self.steering_reset_client = self.create_client(
             SetBool, '/carla/steering_reset')
         self.gate_mode_pub = self.create_publisher(GateMode, '/control/gate_mode_cmd', 10)
@@ -211,6 +215,7 @@ class BaselineManager(Node):
         self.last_csv = None
         self.engage_ros = self.result = self.goal_since = self.stopped_since = None
         self.goal_sample_ros = None
+        self.goal_brake_future = None
         self.completion_target = None
         self.accepted_route_uuid = None
         self.old_route_uuid = bytes(self.route.uuid.uuid) if self.route else None
@@ -589,8 +594,25 @@ class BaselineManager(Node):
                 return
             self.command_engage(True)
             thresholds = self.thresholds()
-            if (self.goal_since is not None and now-self.odom_wall < 0.5
-                    and 0 <= self.ros_time()-self.goal_sample_ros < 0.5
+            goal_fresh = (self.goal_since is not None and now-self.odom_wall < 0.5
+                          and 0 <= self.ros_time()-self.goal_sample_ros < 0.5)
+            if self.config.get('goal_brake_hold', False) and goal_fresh:
+                # Main NMPC opts in only at its accepted final road goal. Keep
+                # Road ownership while the existing gate holds the measured stop;
+                # the ordinary per-odometry strict hold below still controls release.
+                if self.goal_brake_future is None:
+                    if not self.goal_brake_client.service_is_ready():
+                        raise RuntimeError('Goal brake hold service unavailable')
+                    self.goal_brake_future = self.goal_brake_client.call_async(Trigger.Request())
+                    self.get_logger().info(
+                        f'Goal brake hold requested: speed={self.odom.twist.twist.linear.x:.9f} '
+                        f'm/s, sample={self.goal_sample_ros:.9f}; Road ownership retained')
+                if not self.goal_brake_future.done():
+                    return
+                response = self.goal_brake_future.result()
+                if not response.success:
+                    raise RuntimeError('Goal brake hold rejected: ' + response.message)
+            if (goal_fresh
                     and self.goal_sample_ros-self.goal_since >= thresholds['hold_s']):
                 p = self.odom.pose.pose
                 target = self.completion_target

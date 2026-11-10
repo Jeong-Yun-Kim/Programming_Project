@@ -317,7 +317,9 @@ class HudData:
         if phase == 'READY':
             acceleration = jerk = None
         controller = meta.get('controller')
-        controller = {'stock': 'Stock MPC + PID', 'autoware_stock': 'Stock MPC + PID'}.get(
+        controller = {'stock': 'Stock MPC + PID', 'autoware_stock': 'Stock MPC + PID',
+                      'nmpc_active': 'NMPC ACTIVE',
+                      'nmpc_shadow': 'Stock + NMPC SHADOW'}.get(
             controller, controller or '--')
         if phase in ('PARKING', 'PARKED'):
             controller = 'Parking follower'

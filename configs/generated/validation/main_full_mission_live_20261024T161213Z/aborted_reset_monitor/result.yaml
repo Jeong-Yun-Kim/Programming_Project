@@ -1,0 +1,107 @@
+stage: mission
+status: FAILED
+config:
+  schema_version: 1
+  road:
+    max_velocity_mps: 11.11
+    carla_wall_step_s: 0.05
+  traffic:
+    enabled: true
+  npc:
+    enabled: false
+  parking:
+    maneuver_config: configs/parking/reverse_candidate_0136.yaml
+evidence_directory: /home/kjy/Programming_Project/results/main_full_mission/mission_20261024T160307_987401Z
+cleanup_errors: []
+source_sha256:
+  /home/kjy/Programming_Project/configs/full_mission_main.yaml: 8fd77be37918683d117e88d557a2688e42014cf6164482ff52688dd736505c22
+  /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml: 7689c5ebfc44aa7ede31cf847b4816cf8d9d3da4222d45ac7111658b074054a9
+  /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml: a766abbab34339b22a9713d2ee1a3da6b89e58b4a51ccc1c3fba739314bb796a
+  /home/kjy/Programming_Project/scripts/main_full_mission.py: b801c538d146e9425f61269c3bbe08b6eb123acb9523506ee660d3dba3ba7732
+  /home/kjy/Programming_Project/scripts/main_mission_speed.py: c09c8cb6401e73f049cc5ca312c6434820bdc1e91bab54c32352a586344b1b72
+  /home/kjy/Programming_Project/scripts/main_mission_telemetry.py: 390c5084bd83a3882c7591c08fff198fccfd288e1276253923d0814c6c79d25c
+  /home/kjy/Programming_Project/scripts/run_full_mission_main.sh: e47b7b3c8c0631f2adb9bebd2515cf2f3ed1feb1971299d1bbb4269a1a12639d
+  /home/kjy/Programming_Project/scripts/run_full_mission_parking.sh: 80cda490e078dba3bc04589c532de8d1772463d6e133007dc24ed90217347cb5
+  /home/kjy/Programming_Project/scripts/run_full_mission_signal.sh: e05f6da17856a843f3ee20e16e31c77684a7d5a6ab023abd2c0022fd3491e41c
+  /home/kjy/Programming_Project/scripts/run_parking.py: 5cd0d5f2a0ff2cfc678b38f72fe903a78d65a2f8745be38c7a3b8cdd35637d4d
+world_id: 12645066866709886594
+server_version: 0.9.16
+fixed_delta_seconds: 0.05
+before_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 0.0
+  pose:
+    x: -184.58990478515625
+    y: 64.35262298583984
+    z: 0.05008517950773239
+    yaw: 1.5710710318613383
+wall_step_s: 0.05
+speed_override:
+  method: component_reload_max_vel_only
+  restored: true
+  original_max_vel: 4.17
+  configured_max_vel: 11.11
+  remaps:
+    ~/input/trajectory: /planning/scenario_planning/scenario_selector/trajectory
+    ~/output/trajectory: /planning/scenario_planning/velocity_smoother/trajectory
+    ~/input/external_velocity_limit_mps: /planning/scenario_planning/max_velocity
+    ~/input/acceleration: /localization/acceleration
+    ~/input/operation_mode_state: /system/operation_mode/state
+    ~/output/current_velocity_limit_mps: /planning/scenario_planning/current_max_velocity
+  installed_launch: /home/kjy/autoware/install/tier4_planning_launch/share/tier4_planning_launch/launch/scenario_planning/scenario_planning.launch.xml
+  runtime_set_accepted: true
+  runtime_set_reason: success
+  runtime_readback_max_vel: 11.11
+  runtime_current_limit_mps: null
+  reload_reason: Callback leaves constructor-initialized external velocity caps unchanged
+  max_vel_only_verified: true
+  reloaded_current_limit_mps: null
+command:
+- bash
+- /home/kjy/Programming_Project/scripts/run_full_mission_parking.sh
+- mission
+- --scene-config
+- /home/kjy/Programming_Project/configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+- --maneuver-config
+- /home/kjy/Programming_Project/configs/parking/reverse_candidate_0136.yaml
+- --output-dir
+- /home/kjy/Programming_Project/results/main_full_mission/mission_20261024T160307_987401Z/parking
+error: 'RuntimeError: Moving ego has no planning trajectory'
+telemetry:
+  max_target_speed_mps: null
+  max_actual_speed_mps: null
+  average_moving_speed_mps: null
+  average_moving_definition: simulation-time-weighted samples >0.3 m/s; excludes gaps
+    >=1s
+  stage_maxima:
+    ego_speed_mps: null
+    max_trajectory_target_velocity: null
+    planning_target_velocity: null
+    path_optimizer_max_mps: null
+    motion_velocity_max_mps: null
+    smoother_input_max_mps: null
+    smoother_output_max_mps: null
+  approach_2413_at_30m: null
+  stop_2413_remaining_m: null
+  green_restart_latency_s: null
+  crossing_2395: null
+  parking_approach_arrival_within_2m: null
+  reference_samples: 0
+  reference_errors: []
+  inventory_samples: 8
+  road_sample_count: 0
+  limiting_factors: Compare upstream stage maxima, curvature and signal distances
+    in road_telemetry.csv; no limits relaxed
+collisions: []
+after_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 0.0
+  pose:
+    x: -184.58883666992188
+    y: 64.35256958007812
+    z: 0.05028217285871506
+    yaw: 1.5710718308096654

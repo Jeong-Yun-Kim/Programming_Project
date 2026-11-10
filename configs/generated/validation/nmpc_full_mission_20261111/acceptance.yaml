@@ -1,0 +1,931 @@
+status: PASS
+checks:
+  full_success: true
+  road_nmpc: true
+  parking_nmpc: true
+  parking_strict_acceptance: true
+  road_no_failure: true
+  invalid_reference_zero: true
+  planning_stale_zero: true
+  reference_conversion_errors_zero: true
+  finite_telemetry: true
+  all_solves_successful: true
+  solver_p95: true
+  solver_100ms_overruns_zero: true
+  signal_stop_restart: true
+  signals_no_red_crossing: true
+  road_single_nmpc_publisher: true
+  road_parking_output_zero: true
+  road_stock_output_zero: true
+  parking_road_output_zero: true
+  parking_road_publisher_zero: true
+  no_ownership_conflict: true
+  collision_zero: true
+  handoff_stopped_and_cleaned: true
+  strict_road_release_speed: true
+  strict_stable_stop_before_release: true
+  continuous_stop_samples: true
+  fresh_release_and_acquisition_samples: true
+  strict_ownership_order: true
+  strict_no_command_overlap: true
+evidence:
+  full: /home/kjy/Programming_Project/results/nmpc_active/FULL/20261110T154634_340244Z
+  main: /home/kjy/Programming_Project/results/main_full_mission/mission_20261110T154642_987950Z
+  parking: /home/kjy/Programming_Project/results/main_full_mission/mission_20261110T154642_987950Z/parking/20261110T154652_176172Z
+signal:
+  status: TRAFFIC_SIGNAL_VERIFIED
+  stop_speed_mps: 0.01823283170301191
+  stop_line_remaining_m: 0.9687696163289559
+  stable_stop_s: 2.0000000299996827
+  restart_latency_s: 1.1000000160001946
+  planned_stop_verified: true
+  stop_constraint_removed: true
+  red_overshoot: false
+  stop_line_crossing_green: true
+  signal_2395_green_pass: true
+  minimum_red_stop_line_distance_m: 0.9130939626913914
+  green_transition_time: 7080.550105508
+  restart_time: 7081.6501055240005
+signal_crossings:
+  '2413':
+    color: Green
+    sim_time: 7082.700105540001
+    wall_time: 1794325648.205981
+    front_s: 95.06539004307507
+  '2395':
+    color: Green
+    sim_time: 7100.85010581
+    wall_time: 1794325666.3893657
+    front_s: 201.06748264078317
+handoff:
+  actual_pose:
+  - -54.89314651489258
+  - 72.53718566894531
+  - -1.5650830473083497
+  speed_mps: 5.856202633935936e-08
+  stable_seconds: 3.7000000551342964
+  road_csv: /home/kjy/Programming_Project/results/main_full_mission/mission_20261110T154642_987950Z/signal/baseline/nmpc_active/full_mission_01_validation/run_001.csv
+  road_cleanup_complete: true
+parking_acquisition:
+  wall_time: 1794325679.0318816
+  road_nmpc_publishers: 0
+  parking_publishers: 1
+parking:
+  stage: active_full
+  status: PASS
+  source_identity: 822dfd4cb64c1d155cb5b3e62efadfcf7af0c5fe45e5f522ac46609a43602b13
+  evidence: /home/kjy/Programming_Project/results/main_full_mission/mission_20261110T154642_987950Z/parking/20261110T154652_176172Z
+  checks:
+    no_runtime_error: true
+    current_source: true
+    collision_zero: true
+    solve_success: true
+    expected_segments: true
+    segment_mismatch_zero: true
+    reference_sign_pass: true
+    gear_mismatch_zero: true
+    solver_timing: true
+    cusp_horizons: true
+    lease_fault_zero: true
+    clearance: true
+    parked: true
+    three_cusps: true
+    reverse_steering: true
+    final_position: true
+    final_yaw: true
+    final_speed: true
+    final_hold: true
+    gear_safety: true
+    exclusive_publication: true
+    publication_lease: true
+  solver:
+    mode: nmpc_parking_active
+    success: 1144
+    failures: 0
+    failure: null
+    segments:
+    - 0
+    - 1
+    - 2
+    - 3
+    nmpc_actual_publications: 2203
+    timing_ms:
+      mean: 6.890350699303927
+      median: 7.03154149960028
+      p95: 9.110447199964256
+      max: 11.998140998912277
+  segment_metrics:
+    0:
+      cte_m:
+        rmse: 0.03153725023018166
+        max_abs: 0.10326245860315683
+      yaw_rad:
+        rmse: 0.017191552585204946
+        max_abs: 0.059748574896385964
+      velocity_mps:
+        rmse: 0.7322106521023193
+        max_abs: 1.3782117001699388
+      time_s: 32.50000048428774
+    1:
+      cte_m:
+        rmse: 0.13068055182314212
+        max_abs: 0.19257769653652668
+      yaw_rad:
+        rmse: 0.06404630786318372
+        max_abs: 0.127622686419254
+      velocity_mps:
+        rmse: 0.5614087870211067
+        max_abs: 0.9925171269600436
+      time_s: 10.900000162422657
+    2:
+      cte_m:
+        rmse: 0.19598021789251321
+        max_abs: 0.2884032138179565
+      yaw_rad:
+        rmse: 0.0936476091576125
+        max_abs: 0.15517055608004426
+      velocity_mps:
+        rmse: 0.5477843240801618
+        max_abs: 1.3721989262218006
+      time_s: 7.300000108778477
+    3:
+      cte_m:
+        rmse: 0.06757845433958894
+        max_abs: 0.21387856046345383
+      yaw_rad:
+        rmse: 0.030849896628075763
+        max_abs: 0.10834331065643298
+      velocity_mps:
+        rmse: 0.5928731194984154
+        max_abs: 1.0282612408383314
+      time_s: 59.20000088214874
+  cusp_horizons:
+    0:
+      terminal_reference_zero: true
+      min_predicted_terminal_speed: 1.5026060151702699e-07
+    1:
+      terminal_reference_zero: true
+      min_predicted_terminal_speed: 1.2621469533307983e-07
+    2:
+      terminal_reference_zero: true
+      min_predicted_terminal_speed: 1.910498663300521e-07
+  reverse_steering:
+    samples: 460
+    sign_matches: 459
+  comfort:
+    acceleration:
+      rmse: 4.206001888747204
+      max_abs: 21.31034865231611
+    jerk:
+      rmse: 62.20226230760878
+      max_abs: 273.4182372998379
+    moving_jerk:
+      rmse: 63.00936115250168
+      max_abs: 273.4182372998379
+    steering:
+      rmse: 0.3304658437917374
+      max_abs: 0.699546255317974
+    steering_rate:
+      rmse: 0.12901436667080374
+      max_abs: 0.7382181451856665
+  total_parking_time_s: 113.90000169724226
+  gear_changes:
+  - time_s: 7186.9316550788935
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.00024102670431602746
+    segment: 1
+    request_time_s: 7186.681655075168
+    confirmed_hold_s: 0.20000000298023224
+  - time_s: 7198.581655252492
+    from_gear: -1
+    to_gear: 1
+    speed_mps: 0.0006359226536005735
+    segment: 2
+    request_time_s: 7198.331655248767
+    confirmed_hold_s: 0.20000000298023224
+  - time_s: 7206.631655372446
+    from_gear: 1
+    to_gear: -1
+    speed_mps: 0.0002720656048040837
+    segment: 3
+    request_time_s: 7206.381655368721
+    confirmed_hold_s: 0.20000000298023224
+  final:
+    PARKING_FINAL_POSITION_ERROR: 0.18896308591402983
+    PARKING_FINAL_YAW_ERROR: 0.2844238355755687
+    final_speed_mps: 3.820770507445559e-05
+    stable_goal_hold_s: 1.0000000149011612
+    minimum_clearance_m: 0.6920310071384539
+    collision_count: 0
+parking_tracking:
+  cte_m:
+    rmse: 0.0838397668634435
+    max_abs: 0.2884032138179565
+  yaw_rad:
+    rmse: 0.03995577529570607
+    max_abs: 0.15517055608004426
+  velocity_mps:
+    rmse: 0.631661306680969
+    max_abs: 1.3782117001699388
+parking_geometry:
+  geometry_source: live measured Vehicle geometry / HybridAStar.axle
+  inverse_geometry_source: HybridAStar.origin
+  measured_front_track: 1.5929214928361546
+  measured_max_wheel_angle: 1.2217303432379762
+  model_reference_point: rear_axle
+  normalized_output: inner_ackermann_wheel_angle / max_wheel_angle
+  public_reference_point: actor_origin
+  rear_offset_m: 1.3886288190995626
+  steering_input: bicycle_equivalent
+  wheelbase: 2.8605
+road:
+  source: /home/kjy/Programming_Project/results/nmpc_active/FULL/20261110T154634_340244Z
+  summary:
+    mode: nmpc_active
+    failure: null
+    planned_stop: null
+    publications: 546
+    solves: 546
+    successes: 546
+    timing_ms:
+      count: 546
+      mean: 6.432839261853567
+      median: 6.292158499491052
+      p95: 9.482191001552565
+      max: 14.884282998536946
+    tracking:
+      e_y:
+        rmse: 0.0914408914391972
+        max_abs: 0.2252898800640169
+      e_psi:
+        rmse: 0.02604813107556378
+        max_abs: 0.06952141461872352
+      e_v:
+        rmse: 0.3199220407795084
+        max_abs: 1.239906668663025
+    comfort:
+      nmpc_a: 0.6808357956174367
+      nmpc_delta: 0.050796884033843144
+      command_jerk: 3.644691056302099
+      command_steering_rate: 0.028606206488996547
+    max_jerk: 24.285373431640533
+    max_speed: 9.08940315246582
+    travel_time: 54.45000081099988
+    period_overruns: 0
+    missed_cycles: 0
+    cycle_period_ms:
+      count: 546
+      mean: 99.99933819047965
+      median: 99.9972664994857
+      p95: 100.85539025112666
+      max: 110.93610699754208
+    cpu_ms:
+      count: 546
+      mean: 10.086272141025658
+      median: 9.61896250000116
+      p95: 14.82376200000024
+      max: 29.25097600000015
+    max_receipt_age: 0.27771563299756963
+    max_header_age: 1.2500000190011633
+    metadata:
+      mode: nmpc_active
+      weights:
+        q_y: 4.0
+        q_psi: 3.0
+        q_v: 2.0
+        q_a: 0.1
+        r_delta: 0.2
+        q_jerk: 0.05
+        q_steer_rate: 0.2
+        q_lateral_accel: 0.0
+        terminal_y: 8.0
+        terminal_psi: 6.0
+        terminal_v: 4.0
+      config:
+        wheelbase: 2.8605
+        dt: 0.1
+        N: 20
+        v_min: -1.0
+        v_max: 11.11
+        a_min: -1.0
+        a_max: 1.0
+        delta_max: 0.7
+        delta_rate_max: 0.6981317007977318
+        max_iterations: 100
+        timeout_s: 0.08
+        tolerance: 1.0e-06
+        acceptable_violation: 1.0e-05
+        localization_jump_m: 5.0
+        time_discontinuity_s: 0.5
+      source_sha256:
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/weights.py: 1111ac43ef268240ff644bf7a3a3f07df38e914ed8336965890f207ddbcc606b
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/actuator.py: 47717cc6d54465346eb5fa5bfd95c2aac6a5fefeae331a8eb6728428a168604e
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/data.py: a984cc2385fc8d7fde2756d8a0d14f7bb029097b38b37fd91bc96adb152e5fee
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/__init__.py: 33343aaec2be61a7d9dc702c69b357d944e93607e96e72f27f0203a5b439e7d9
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/parking_gate.py: 194ae8102878fe9a1468c94e2bb297002d4f9851fa81f1b48ab96ac7db933ae1
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/launch_config.py: 123af5362b6498b896eae23a9bea4453f844fec47e1c1880f114aba0713bb56f
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/shadow.py: ac930f14dd3f91acd830aa948b540bee70ad4e94dca73d693e08aad16e46af38
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/reference.py: 82996d7544bde1f560a6943feab58ba5e250275d5c5f72b1610ed6efc93a4113
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/evidence.py: 05e386009cadfd96d8c874972a02e1873ffb164b949a33ffc07c5ca8d21cdcf4
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/parking_coordinates.py: 9bcfa9b1c23f08c6b0a22e311502a448262d7c0405f450d31bba5f3e276aa3bf
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/road_control.py: fe145d5b4f2f3f5406139f03829a2888125faa52eed6bc5244c16dfb06f9d28b
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/ownership.py: a610d5cb4bae4131bfd0aaf7f937bad21c90d3406147bc0dbf40b53fe39880d0
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/parking.py: 46ddea3643eed8b2d4b330575a868da9e4bc27f8aa936d216e59b9b8746e501d
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/config.py: 9fd83a13a794e84faa292804d82267d41f69603540b5c94ff4a8bf70008179d0
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/model.py: ff034e18ea23fafa97c223f1963533894be3f41e17feef182e981e0a4c217e1e
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc/solver.py: 9229f34ec37df05dfd63e5b2b864abaebf2540ce3f3c029884c6de6e50c190a2
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc_active_node.py: 30e8a93891695504fac663efe00d478871c4cb99f53284ccde33be4a0a06370e
+        /home/kjy/Programming_Project/ros2_ws/src/project_support/project_support/nmpc_road_gate.py: 93f7574d75aa4a27b99127071d62c6782496d1356b9ac91a5b15ba4bb5d8ab21
+        /home/kjy/Programming_Project/scripts/run_nmpc_active.py: 8fb7d3a58f2eb145fb0f025813c85cb933c60000db3a1d8d84180377579c0a41
+        /home/kjy/Programming_Project/scripts/main_full_mission.py: b54a1953df3f5e463ea2b71670fd3fb800e492e6090c86a1de3f45922b658d3c
+        /home/kjy/Programming_Project/configs/nmpc_shadow.yaml: 8f8ceb17550f1c1ff858fde2c214876619995d433f274daada8f2419bc8ca7ed
+        /home/kjy/Programming_Project/configs/carla.yaml: 6090d2ff40450c80d283a58cbec54aaf7994054e2e612fbfc5625ac4226ac4fb
+        /home/kjy/Programming_Project/configs/nmpc_actuator.yaml: d9c777a98252e830571c3bbe00b1f9c53830e115e48a300137022c7382401709
+        /home/kjy/Programming_Project/configs/nmpc_steering_map.csv: ef40c8cf251520452d41c71b46b3cfa7fa37bae44b039d6882059dc5f3701e93
+  alarm_counts:
+    LARGE_ACCELERATION_JUMP: 14
+  acceleration_jump_events:
+  - sim_time: '7056.50010515'
+    v: '4.131362629777868e-08'
+    reference_v: '0.25008201599121094'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '-4.080546215329825e-07'
+    command_jerk: '23.999996873128097'
+  - sim_time: '7056.600105151'
+    v: '-4.714300949615335e-09'
+    reference_v: '0.25008201599121094'
+    applied_a: '-1.5'
+    nmpc_a: '5.7377377800472065e-08'
+    command_jerk: '15.000000573773777'
+  - sim_time: '7078.70010548'
+    v: '0.0034230996388942003'
+    reference_v: '0.0'
+    applied_a: '-0.9999999403953552'
+    nmpc_a: '-0.03423098625904136'
+    command_jerk: '9.657689541363139'
+  - sim_time: '7109.950105946001'
+    v: '0.0034927641972899437'
+    reference_v: '0.0'
+    applied_a: '-0.9999999403953552'
+    nmpc_a: '-0.034927631813379496'
+    command_jerk: '9.650723085819756'
+  - sim_time: '7110.050105948'
+    v: '-0.0024069086648523808'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.024069090384340897'
+    command_jerk: '24.240691857517724'
+  - sim_time: '7110.150105949'
+    v: '-0.002853724407032132'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.028537247796621843'
+    command_jerk: '24.285373431640533'
+  - sim_time: '7110.25010595'
+    v: '-0.002192446729168296'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.021924471032086078'
+    command_jerk: '24.219245663995174'
+  - sim_time: '7110.350105952'
+    v: '-0.001496766577474773'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.014967669530114441'
+    command_jerk: '24.14967764897546'
+  - sim_time: '7110.450105953'
+    v: '-0.0009755503269843757'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.009755507036525638'
+    command_jerk: '24.097556024039573'
+  - sim_time: '7110.550105955001'
+    v: '-0.0006230484577827156'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.006230488352244736'
+    command_jerk: '24.062305837196764'
+  - sim_time: '7110.6501059560005'
+    v: '-0.0002889260940719396'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.0028892647226410055'
+    command_jerk: '24.028893600900723'
+  - sim_time: '7110.750105958001'
+    v: '-0.00029268988873809576'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.0029269026692158506'
+    command_jerk: '24.02926998036647'
+  - sim_time: '7110.850105959001'
+    v: '-0.00021592387929558754'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.002159242576579072'
+    command_jerk: '24.021593379440105'
+  - sim_time: '7110.950105961'
+    v: '-0.0001447752583771944'
+    reference_v: '0.0'
+    applied_a: '-2.4000000953674316'
+    nmpc_a: '0.0014477563691039591'
+    command_jerk: '24.014478517365355'
+  moving_max_command_jerk: 3.4612269607108828
+  applied_acceleration:
+    samples: 546
+    rms: 0.7639999059405816
+    max_abs: 2.4000000953674316
+    derivative_rms: 1.4008087942324996
+    derivative_max_abs: 18.009374856775597
+  applied_steering:
+    samples: 546
+    rms: 0.05079703511557189
+    max_abs: 0.12374335527420044
+    derivative_rms: 0.028634359254302397
+    derivative_max_abs: 0.12104467646534851
+  measured_acceleration:
+    samples: 546
+    rms: 1.235547223349627
+    max_abs: 10.260421877465436
+    derivative_rms: 8.984968735139276
+    derivative_max_abs: 94.8658561933005
+  measured_steering:
+    samples: 546
+    rms: 0.05259942725609569
+    max_abs: 0.12696883082389832
+    derivative_rms: 0.030820617981631816
+    derivative_max_abs: 0.15218235247894094
+  sampled_statuses:
+    WAITING_FOR_OWNER: 21
+    WAITING_FOR_MANAGER_ENGAGE: 253
+    SUCCESS: 546
+    NMPC_ROAD_RELEASED: 1484
+  driving_publications: 546
+  parking_road_publications: 0
+  parking_router_counters:
+    router_stock_forwarded:
+      first: 12412
+      last: 12419
+      settled_change: 7
+    router_nmpc_forwarded:
+      first: 1813
+      last: 1813
+      settled_change: 0
+  ownership_conflicts: 0
+  ownership_restored: true
+  max_footprint_offset: 1.2562675138735062
+  events:
+  - action: TAKEOVER
+    wall_time: 1794325622.0091534
+    sim_time: 7056.50010515
+    endpoints:
+      /trajectory_follower/control_cmd:
+      - node: /nmpc_road_gate
+        message_type: autoware_control_msgs/msg/Control
+        gid:
+        - 1
+        - 16
+        - 42
+        - 156
+        - 1
+        - 134
+        - 186
+        - 87
+        - 29
+        - 251
+        - 138
+        - 178
+        - 0
+        - 0
+        - 21
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+      /external/selected/heartbeat:
+      - node: /nmpc_road_gate
+        message_type: autoware_adapi_v1_msgs/msg/ManualOperatorHeartbeat
+        gid:
+        - 1
+        - 16
+        - 42
+        - 156
+        - 1
+        - 134
+        - 186
+        - 87
+        - 29
+        - 251
+        - 138
+        - 178
+        - 0
+        - 0
+        - 22
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+      /project/nmpc/active/control_cmd:
+      - node: /nmpc_road_controller
+        message_type: autoware_control_msgs/msg/Control
+        gid:
+        - 1
+        - 16
+        - 189
+        - 60
+        - 114
+        - 236
+        - 199
+        - 174
+        - 155
+        - 231
+        - 236
+        - 207
+        - 0
+        - 0
+        - 43
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+      /control/command/control_cmd:
+      - node: /vehicle_cmd_gate
+        message_type: autoware_control_msgs/msg/Control
+        gid:
+        - 1
+        - 16
+        - 237
+        - 51
+        - 60
+        - 152
+        - 27
+        - 81
+        - 119
+        - 49
+        - 205
+        - 72
+        - 0
+        - 0
+        - 33
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.TRANSIENT_LOCAL, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+      /control/command/actuation_cmd:
+      - node: /autoware_raw_vehicle_cmd_converter
+        message_type: tier4_vehicle_msgs/msg/ActuationCommandStamped
+        gid:
+        - 1
+        - 16
+        - 72
+        - 92
+        - 250
+        - 27
+        - 136
+        - 154
+        - 20
+        - 125
+        - 17
+        - 235
+        - 0
+        - 0
+        - 27
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.VOLATILE, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+      /project/nmpc/stock/control_cmd:
+      - node: /trajectory_follower
+        message_type: autoware_control_msgs/msg/Control
+        gid:
+        - 1
+        - 16
+        - 4
+        - 132
+        - 33
+        - 199
+        - 38
+        - 250
+        - 242
+        - 174
+        - 105
+        - 21
+        - 0
+        - 0
+        - 44
+        - 3
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        qos: QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
+          durability=DurabilityPolicy.TRANSIENT_LOCAL, lifespan=Infinite, deadline=Infinite,
+          liveliness=LivelinessPolicy.AUTOMATIC, liveliness_lease_duration=Infinite,
+          avoid_ros_namespace_conventions=False)
+  - action: RELEASED
+    wall_time: 1794325676.532488
+    sim_time: 7111.000105962001
+    reason: MANAGER_DISENGAGED
+  - action: PARKING_PHASE
+    wall_time: 1794325679.0331511
+    sim_time: 7113.500105999001
+    phase: PARKING
+  - action: PARKING_PHASE
+    wall_time: 1794325821.6956108
+    sim_time: 7255.9501081220005
+    phase: PARKED
+solver_overall:
+  total: 1690
+  success: 1690
+  failed: 0
+  timing_ms:
+    count: 1690
+    mean: 6.742539311819964
+    median: 6.833729499703622
+    p95: 9.196669148877845
+    max: 14.884282998536946
+  over_100ms: 0
+  infeasible: 0
+  NaN: 0
+  Inf: 0
+scheduling:
+  road_missed_cycles: 0
+  road_cycle_overruns: 0
+  parking_follow_missed_cycles_derived: 0
+  parking_follow_solve_gap_ms:
+    count: 1099
+    mean: 100.15185475159484
+    median: 100.13940899807494
+    p95: 101.27319279854419
+    max: 103.1413769997016
+  definition: 'Parking: same FOLLOW segment monotonic solve gaps >150 ms; floor(gap/100
+    ms)-1. Supervisor/segment transitions excluded. Parking total computation-cycle
+    duration is not directly instrumented.'
+planning:
+  stale_events: 0
+  max_receipt_age_s: 0.27771563299756963
+  max_header_age_s: 1.2500000190011633
+ownership_observer:
+  samples: 4595
+  sim_range:
+  - 7029.150104742001
+  - 7260.200108185
+  overlap_intervals: 0
+  parking_messages_during_road: 0
+  road_messages_during_parking: 0
+  stock_forwarded_during_road: 0
+  note: The shared parking supervisor endpoint is registered while waiting for handoff;
+    its road-phase message count is zero.
+strict_handoff:
+  road_release_event:
+    action: RELEASED
+    wall_time: 1794325676.532488
+    sim_time: 7111.000105962001
+    reason: MANAGER_DISENGAGED
+  road_release_speed_mps: 0.0
+  release_state_age_s: 0.008194684982299805
+  release_state_stamp_s: 7111.000105962
+  stable_stop_duration_sim_s: 1.1000000169997293
+  stable_stop_duration_wall_s: 1.1001365184783936
+  stable_stop_max_sample_gap_s: 0.05000000100062607
+  manager_stable_hold_s: 1.05
+  manager_goal_line: '[baseline_manager-2] [INFO] [1794325676.511499940] [baseline_manager]:
+    Goal held: target={''x'': -54.893486, ''y'': 72.64904, ''z'': 0.0554504394531,
+    ''yaw'': -1.5649059470958593, ''source'': ''accepted_route_goal''}, position=0.111763
+    m, yaw=0.010147 deg, speed=0.000145 m/s, hold=1.050 s'
+  manager_brake_hold_request: '[baseline_manager-2] [INFO] [1794325675.511696523]
+    [baseline_manager]: Goal brake hold requested: speed=0.003492764 m/s, sample=7109.950105946;
+    Road ownership retained'
+  last_road_publication:
+    sim_time: '7110.950105961'
+    wall_time: '1794325676.4913418'
+    monotonic_time: '22234.274679491'
+    mode: nmpc_active
+    phase: ROAD_DRIVING
+    status: SUCCESS
+    backend_status: Solve_Succeeded
+    x: '-54.89314651489258'
+    y: '72.53727722167969'
+    yaw: '-1.5650830473083497'
+    v: '-0.0001447752583771944'
+    reference_x: '-54.89349560853002'
+    reference_y: '72.6490399440052'
+    reference_yaw: '-1.5649496748491702'
+    reference_v: '0.0'
+    reference_curvature: '0.0'
+    e_y: '-0.0003043463443068634'
+    e_psi: '-0.00013337245917943719'
+    e_v: '-0.0001447752583771944'
+    nmpc_a: '0.0014477563691039591'
+    nmpc_delta: '-0.00019530982756232505'
+    a_stock: '-3.4133105278015137'
+    delta_stock: '2.159635187126696e-05'
+    a_measured: '0.0017978518795362017'
+    delta_measured: '-0.00021111003297846764'
+    previous_input_source: final_gate_control_feedback
+    solve_attempted: 'True'
+    success: 'True'
+    solve_time_ms: '7.095839002431603'
+    iterations: '13'
+    objective: '28.834777101119673'
+    constraint_violation: '2.050581926482664e-12'
+    trajectory_id: autoware:c31d717171d8fbdef2f6
+    segment_id: '0'
+    warm_start_used: 'False'
+    warm_start_reset_reason: TRAJECTORY_OR_SEGMENT_CHANGED
+    state_header_age_s: '0.0'
+    state_receipt_age_s: '0.01704832600080408'
+    reference_header_age_s: '0.15000000200052455'
+    reference_receipt_age_s: '0.033106533002865035'
+    cycle_time_ms: '9.363035998831037'
+    period_ms: '100.05424200062407'
+    period_overrun: 'False'
+    missed_cycles: '0'
+    process_cpu_ms: '11.385041000000484'
+    alarms: '["LARGE_ACCELERATION_JUMP"]'
+    detail: ''
+    controller_mode: nmpc_active
+    controller_owner: NMPC
+    published: 'True'
+    applied_a: '-2.4000000953674316'
+    applied_delta: '-0.00021508699865080416'
+    applied_stamp: '1794325676.431239'
+    applied_receipt_age_s: '0.05831557900091866'
+    command_velocity: '0.0'
+    command_jerk: '24.014478517365355'
+    command_steering_rate: '0.00019777171088479115'
+    engaged: 'True'
+    parking_phase: ROAD_DRIVING
+    signal_phase: Green
+    distance_to_stop_line: '-142.49055217212725'
+    route_s: '237.52329998409562'
+    route_cte: '0.11176329392073832'
+    stock_publisher_count: '0'
+    nmpc_publisher_count: '1'
+    failure: ''
+    max_corner_offset: '0.9191010090502978'
+    actuation_steer: '-0.00017145464371415287'
+    actuation_throttle: '0.0'
+    actuation_brake: '0.8'
+    router_owner: NMPC
+    router_stock_forwarded: '12412'
+    router_nmpc_forwarded: '1812'
+    stock_observer_publisher_count: '1'
+    auto_input_publisher_count: '1'
+  first_released_control_row:
+    sim_time: '7111.050105962'
+    wall_time: '1794325676.5912874'
+    monotonic_time: '22234.374632275'
+    mode: nmpc_active
+    phase: ROAD_DRIVING
+    status: NMPC_ROAD_RELEASED
+    backend_status: ''
+    x: '-54.89314651489258'
+    y: '72.53724670410156'
+    yaw: '-1.5650830473083497'
+    v: '-5.594778849626891e-05'
+    reference_x: ''
+    reference_y: ''
+    reference_yaw: ''
+    reference_v: ''
+    reference_curvature: ''
+    e_y: ''
+    e_psi: ''
+    e_v: ''
+    nmpc_a: ''
+    nmpc_delta: ''
+    a_stock: ''
+    delta_stock: ''
+    a_measured: '5.1900922511569536e-05'
+    delta_measured: '-0.00021055570687167346'
+    previous_input_source: ''
+    solve_attempted: ''
+    success: ''
+    solve_time_ms: ''
+    iterations: ''
+    objective: ''
+    constraint_violation: ''
+    trajectory_id: ''
+    segment_id: ''
+    warm_start_used: ''
+    warm_start_reset_reason: ''
+    state_header_age_s: '0.0'
+    state_receipt_age_s: '0.017312210002273787'
+    reference_header_age_s: '0.15000000200052455'
+    reference_receipt_age_s: '0.040446479000820545'
+    cycle_time_ms: '0.06575299994437955'
+    period_ms: '99.95278399946983'
+    period_overrun: 'False'
+    missed_cycles: '0'
+    process_cpu_ms: '0.06432099999997831'
+    alarms: '[]'
+    detail: ''
+    controller_mode: nmpc_active
+    controller_owner: VEHICLE_GATE_STOP
+    published: 'False'
+    applied_a: '-2.4000000953674316'
+    applied_delta: '-0.00021508699865080416'
+    applied_stamp: '1794325676.5312815'
+    applied_receipt_age_s: '0.0593573660007678'
+    command_velocity: ''
+    command_jerk: ''
+    command_steering_rate: ''
+    engaged: 'False'
+    parking_phase: ROAD_DRIVING
+    signal_phase: Green
+    distance_to_stop_line: '-142.49055217212725'
+    route_s: '237.52329998409562'
+    route_cte: '0.11178618199876304'
+    stock_publisher_count: ''
+    nmpc_publisher_count: ''
+    failure: ''
+    max_corner_offset: '0.9191007844414472'
+    actuation_steer: '-0.00017145464371415287'
+    actuation_throttle: '0.0'
+    actuation_brake: '0.8'
+    router_owner: NMPC
+    router_stock_forwarded: '12412'
+    router_nmpc_forwarded: '1813'
+    stock_observer_publisher_count: ''
+    auto_input_publisher_count: ''
+  publisher_removal_completed_by_epoch_s: 1794325676.532488
+  publisher_removal_graph_observed_epoch_s: 1794325676.5507317
+  parking_acquisition_epoch_s: 1794325679.0318816
+  parking_acquisition_speed_mps: -4.722707203086429e-08
+  acquisition_state_age_s: 0.0031845569610595703
+  parking_first_movement_epoch_s: 1794325698.7379699
+  parking_first_movement:
+    kind: parking_command
+    epoch: 1794325698.7379699
+    wall: 22256.521345083
+    sim: 7133.150106292001
+    state:
+      stamp: 7133.150106292
+      speed_mps: 0.0
+      epoch: 1794325698.7043958
+    phase: PARKING
+    command:
+    - 0.5027767695330758
+    - 0.0
+    - -1.7718276591300042e-15
+    - 1.0
+  command_overlap_count: 0
+  road_messages_after_parking_acquisition: 0
+  guard_rejections: []
+  timestamp_utc:
+    road_release: '2026-11-10T15:47:56.532488+00:00'
+    parking_acquisition: '2026-11-10T15:47:59.031882+00:00'
+    parking_first_movement: '2026-11-10T15:48:18.737970+00:00'
+  measurement_note: Speed is latest passive odometry received before the event; reported
+    receipt ages bound sampling uncertainty. Road release event is emitted after destroy_publisher
+    returns, so removal completed no later than its timestamp. First parking movement
+    timestamp is the passive DDS receipt time.

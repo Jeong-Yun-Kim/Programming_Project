@@ -1,0 +1,38 @@
+{
+  "acceptance.yaml": {
+    "source": "/home/kjy/Programming_Project/results/nmpc_handoff/20261110T152058_721373Z/attempt_03_20261110T154458_385174Z/analysis_20261110T155042_172193Z/acceptance.yaml",
+    "sha256": "f1b04a528e4896a0db4d8ef1ff4ef58f13e82983538b3b4799624772ac091c40"
+  },
+  "threshold_only_failures.yaml": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/threshold_only_failures.yaml",
+    "sha256": "25d1438266123bb0933ca0b9fb6bb22262fadc12cabd918505b09ea4d4502600"
+  },
+  "summary.md": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/accepted_summary.md",
+    "sha256": "c16f0ebdcaf8ead26b0d730d641f1fcbe1960940798a8a772f77b9ed5974ff2b"
+  },
+  "protected_sources.yaml": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/protected_sources.yaml",
+    "sha256": "24789ddd46fce0ce5a7c3b3e4026d98f86414ff2aa6d7d621a043d48ae905f84"
+  },
+  "evidence_preservation.json": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/evidence_preservation.json",
+    "sha256": "2973ae94d70b5c1bcdc36cfebc7631a136c4cfded6a7e06ad72fb38dca64e82e"
+  },
+  "production.patch": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/production.patch",
+    "sha256": "23f1c77888a2d4f71325e13ac814931511bf60fdc547f850b9f2d361b67ec155"
+  },
+  "focused_tests.txt": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/focused_brake_hold.txt",
+    "sha256": "19cc58b05b442cd6009a6599447ea3c4bb2f2371045e0ee4931969ef393b780c"
+  },
+  "build.txt": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/build_brake_hold.txt",
+    "sha256": "cae88307dfc1e1b5e2c05e45c8ce2663349bead936c6b1f55b2b7d9ac59a4932"
+  },
+  "changed_line_lint.json": {
+    "source": "results/nmpc_handoff/20261110T152058_721373Z/new_line_lint.json",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

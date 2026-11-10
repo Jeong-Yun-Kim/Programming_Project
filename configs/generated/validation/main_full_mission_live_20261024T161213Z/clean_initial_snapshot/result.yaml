@@ -1,0 +1,62 @@
+stage: clean
+status: SUCCESS
+world_id: 12645066866709886594
+before_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 3.179227178407018e-06
+  pose:
+    x: -87.72969818115234
+    y: 58.94416809082031
+    z: 0.1741238385438919
+    yaw: -0.00027986786688986046
+- id: 155
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_right
+  speed_mps: 0.0
+  pose:
+    x: -87.94508361816406
+    y: 61.754154205322266
+    z: 0.17364409565925598
+    yaw: -3.1357009423102107
+- id: 153
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_left
+  speed_mps: 0.0
+  pose:
+    x: -87.91209411621094
+    y: 56.15425109863281
+    z: 0.17372237145900726
+    yaw: -3.1357009423102107
+removed_actor_ids:
+- 153
+- 155
+after_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 3.179227178407018e-06
+  pose:
+    x: -87.72969818115234
+    y: 58.94416809082031
+    z: 0.1741238385438919
+    yaw: -0.00027986786688986046
+- id: 155
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_right
+  speed_mps: 0.0
+  pose:
+    x: -87.94508361816406
+    y: 61.754154205322266
+    z: 0.17364409565925598
+    yaw: -3.1357009423102107
+- id: 153
+  model: vehicle.lincoln.mkz_2020
+  role: parking_static_left
+  speed_mps: 0.0
+  pose:
+    x: -87.91209411621094
+    y: 56.15425109863281
+    z: 0.17372237145900726
+    yaw: -3.1357009423102107

@@ -11,6 +11,12 @@ from .parking_speed import ParkingSpeedProfile
 from .reference_trajectory import ReferencePoint, ReferenceTrajectory, with_curvature
 
 
+# m/s: 64 binary64 ULPs at a fixed 1 m/s scale cover observed ~3e-15
+# stop roundoff with a small arithmetic margin. Never scale by snapshot speed:
+# this is numerical zero, not a physical stop/low-speed threshold.
+ROAD_VELOCITY_ROUNDOFF_MPS = 64 * math.ulp(1.0)
+
+
 def parking_reference(path, *, trajectory_id, final_goal, stamp=None,
                       profile=ParkingSpeedProfile(), dt=.1):
     """
@@ -114,6 +120,8 @@ def road_reference(message, *, trajectory_id=None, final_goal=None, start_index=
     stop after motion, or first pair of stopped points. No epsilon-speed crawl
     through a red-light/lead-vehicle stop. start_index allows the caller to select
     current progress past cached behind-ego stop tails; no global guess is made.
+    Signed velocity roundoff within ROAD_VELOCITY_ROUNDOFF_MPS becomes exact
+    zero before direction/timing decisions; the source message is unchanged.
 
     An externally supplied goal remains metadata only. This adapter NEVER binds
     it to a local endpoint, even when coordinates happen to coincide.
@@ -134,7 +142,10 @@ def road_reference(message, *, trajectory_id=None, final_goal=None, start_index=
         values = (p.pose.position.x, p.pose.position.y, yaw, p.longitudinal_velocity_mps)
         if not all(math.isfinite(v) for v in values):
             raise ValueError('Road pose/velocity must be finite')
-        raw.append((*values, _seconds(p.time_from_start)))
+        x, y, yaw, velocity = values
+        if abs(velocity) <= ROAD_VELOCITY_ROUNDOFF_MPS:
+            velocity = 0.0
+        raw.append((x, y, yaw, velocity, _seconds(p.time_from_start)))
     signs = {1 if p[3] > 0 else -1 for p in raw if p[3] != 0}
     if len(signs) > 1:
         raise ValueError('Mixed road directions require explicit cusp supervision')

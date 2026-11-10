@@ -1,0 +1,660 @@
+- run: results/nmpc_active/FULL/20261110T153302_173066Z
+  status: FAILED
+  reason: SURVEYED_ROUTE_CORRIDOR
+  solves: 593
+  successes: 593
+  timing_ms:
+    count: 593
+    mean: 6.611527214125421
+    median: 6.1818979993404355
+    p95: 9.979501198540675
+    max: 22.942827999941073
+  collisions: []
+  signal_crossings:
+    '2413':
+      color: Green
+      sim_time: 6272.00009346
+      wall_time: 1794324836.2023177
+      front_s: 95.04526791146853
+    '2395':
+      color: Green
+      sim_time: 6290.200093731
+      wall_time: 1794324854.460364
+      front_s: 201.06227220592538
+  release_after_abort:
+  - action: RELEASED
+    wall_time: 1794324870.4327347
+    sim_time: 6306.150093968
+    reason: MANAGER_DISENGAGED
+  last_five_seconds:
+  - sim_time: '6299.950093876'
+    v: '0.014922554604709148'
+    reference_v: '0.0'
+    nmpc_a: '0.13127599520788663'
+    route_cte: '0.22035482408796228'
+    status: SUCCESS
+  - sim_time: '6300.050093878001'
+    v: '0.02793685905635357'
+    reference_v: '0.0'
+    nmpc_a: '0.07489736837346811'
+    route_cte: '0.22461962021736587'
+    status: SUCCESS
+  - sim_time: '6300.150093879'
+    v: '0.04338109493255615'
+    reference_v: '0.0'
+    nmpc_a: '0.028399904013295854'
+    route_cte: '0.230296029357071'
+    status: SUCCESS
+  - sim_time: '6300.250093881001'
+    v: '0.056886348873376846'
+    reference_v: '0.0'
+    nmpc_a: '-0.010340433340073209'
+    route_cte: '0.23692614019301506'
+    status: SUCCESS
+  - sim_time: '6300.350093882001'
+    v: '0.06369674205780029'
+    reference_v: '0.0'
+    nmpc_a: '-0.04028581048536715'
+    route_cte: '0.2439377165812345'
+    status: SUCCESS
+  - sim_time: '6300.450093884'
+    v: '0.06634571403265'
+    reference_v: '0.0'
+    nmpc_a: '-0.06205436430603989'
+    route_cte: '0.2511018794527685'
+    status: SUCCESS
+  - sim_time: '6300.550093885'
+    v: '0.06724265962839127'
+    reference_v: '0.0'
+    nmpc_a: '-0.07733274472409152'
+    route_cte: '0.2517656476589495'
+    status: SUCCESS
+  - sim_time: '6300.650093887'
+    v: '0.00027027667965739965'
+    reference_v: '0.0'
+    nmpc_a: '-0.0027026360850020592'
+    route_cte: '0.2517580183698684'
+    status: SUCCESS
+  - sim_time: '6300.750093888'
+    v: '-0.0001113168109441176'
+    reference_v: '0.0'
+    nmpc_a: '0.0011153432951829273'
+    route_cte: '0.25180379410445064'
+    status: SUCCESS
+  - sim_time: '6300.850093889'
+    v: '-0.00015121305477805436'
+    reference_v: '0.0'
+    nmpc_a: '0.0015381065832443335'
+    route_cte: '0.2542528962514379'
+    status: SUCCESS
+  - sim_time: '6300.9500938910005'
+    v: '-0.021911028772592545'
+    reference_v: '0.0'
+    nmpc_a: '0.2191103176898722'
+    route_cte: '0.2564731605585786'
+    status: SUCCESS
+  - sim_time: '6301.050093892'
+    v: '-0.030312707647681236'
+    reference_v: '0.0'
+    nmpc_a: '0.30312712136312836'
+    route_cte: '0.2580372867637004'
+    status: SUCCESS
+  - sim_time: '6301.150093894001'
+    v: '-0.0339369960129261'
+    reference_v: '0.0'
+    nmpc_a: '0.3393700139483518'
+    route_cte: '0.26044101691894256'
+    status: SUCCESS
+  - sim_time: '6301.250093895001'
+    v: '0.019372066482901573'
+    reference_v: '0.0'
+    nmpc_a: '0.22123035790419457'
+    route_cte: '0.26340121757963203'
+    status: SUCCESS
+  - sim_time: '6301.350093897'
+    v: '0.028774043545126915'
+    reference_v: '0.0'
+    nmpc_a: '0.13578216131990783'
+    route_cte: '0.2673302512375683'
+    status: SUCCESS
+  - sim_time: '6301.450093898'
+    v: '0.03914986178278923'
+    reference_v: '0.0'
+    nmpc_a: '0.0721112849633229'
+    route_cte: '0.2724419518380152'
+    status: SUCCESS
+  - sim_time: '6301.5500939'
+    v: '0.05232129991054535'
+    reference_v: '0.0'
+    nmpc_a: '0.021830857571593563'
+    route_cte: '0.28265780853594197'
+    status: SUCCESS
+  - sim_time: '6301.650093901'
+    v: '0.1933232694864273'
+    reference_v: '0.0'
+    nmpc_a: '-0.08604234587878966'
+    route_cte: '0.31092557473372306'
+    status: SUCCESS
+  - sim_time: '6301.750093903001'
+    v: '0.26248010993003845'
+    reference_v: '0.0'
+    nmpc_a: '-0.19559831480265666'
+    route_cte: '0.3409481324701002'
+    status: SUCCESS
+  - sim_time: '6301.8500939040005'
+    v: '0.28175070881843567'
+    reference_v: '0.0'
+    nmpc_a: '-0.2802188835707116'
+    route_cte: '0.3571610811227425'
+    status: SUCCESS
+  - sim_time: '6301.950093906001'
+    v: '0.3249145448207855'
+    reference_v: '0.0'
+    nmpc_a: '-0.3603288844905319'
+    route_cte: '0.3764332028464429'
+    status: SUCCESS
+  - sim_time: '6302.050093907001'
+    v: '0.0015217220643535256'
+    reference_v: '0.0'
+    nmpc_a: '-0.015217191753997748'
+    route_cte: '0.37637977524789823'
+    status: SUCCESS
+  - sim_time: '6302.150093909'
+    v: '-0.0002891403855755925'
+    reference_v: '0.0'
+    nmpc_a: '0.0028918786075147617'
+    route_cte: '0.37641794433012177'
+    status: SUCCESS
+  - sim_time: '6302.25009391'
+    v: '-0.0005417631473392248'
+    reference_v: '0.0'
+    nmpc_a: '0.005419672036597795'
+    route_cte: '0.37799726919912'
+    status: SUCCESS
+  - sim_time: '6302.350093912'
+    v: '0.08042439818382263'
+    reference_v: '0.0'
+    nmpc_a: '-0.0382869332549121'
+    route_cte: '0.38065243386392067'
+    status: SUCCESS
+  - sim_time: '6302.450093913'
+    v: '0.06987810879945755'
+    reference_v: '0.0'
+    nmpc_a: '-0.06253988198190757'
+    route_cte: '0.38108734744823697'
+    status: SUCCESS
+  - sim_time: '6302.550093915001'
+    v: '0.06376267224550247'
+    reference_v: '0.0'
+    nmpc_a: '-0.07583972444880688'
+    route_cte: '0.3837196715127907'
+    status: SUCCESS
+  - sim_time: '6302.6500939160005'
+    v: '0.06027249991893768'
+    reference_v: '0.0'
+    nmpc_a: '-0.08305112973129035'
+    route_cte: '0.38326954560361376'
+    status: SUCCESS
+  - sim_time: '6302.750093918'
+    v: '-5.775956378784031e-05'
+    reference_v: '0.0'
+    nmpc_a: '0.000577705252579378'
+    route_cte: '0.38329243336123325'
+    status: SUCCESS
+  - sim_time: '6302.850093919001'
+    v: '-8.041825640248135e-05'
+    reference_v: '0.0'
+    nmpc_a: '0.0009939406418866827'
+    route_cte: '0.38359772021261124'
+    status: SUCCESS
+  - sim_time: '6302.950093921'
+    v: '-0.042097024619579315'
+    reference_v: '0.0'
+    nmpc_a: '0.4209702617503942'
+    route_cte: '0.3841090211633905'
+    status: SUCCESS
+  - sim_time: '6303.050093922'
+    v: '-0.045181598514318466'
+    reference_v: '0.0'
+    nmpc_a: '0.45181602899115225'
+    route_cte: '0.38478804787833837'
+    status: SUCCESS
+  - sim_time: '6303.150093924'
+    v: '-0.04482032731175423'
+    reference_v: '0.0'
+    nmpc_a: '0.4482033261393493'
+    route_cte: '0.3850321602177308'
+    status: SUCCESS
+  - sim_time: '6303.250093925'
+    v: '-0.02610376477241516'
+    reference_v: '0.0'
+    nmpc_a: '0.3191808211489667'
+    route_cte: '0.3864893703439542'
+    status: SUCCESS
+  - sim_time: '6303.350093927001'
+    v: '0.014047966338694096'
+    reference_v: '0.0'
+    nmpc_a: '0.2102490109334159'
+    route_cte: '0.3891901249763319'
+    status: SUCCESS
+  - sim_time: '6303.450093928001'
+    v: '0.029307406395673752'
+    reference_v: '0.0'
+    nmpc_a: '0.12801769961817466'
+    route_cte: '0.39865105399716794'
+    status: SUCCESS
+  - sim_time: '6303.55009393'
+    v: '0.2246292680501938'
+    reference_v: '0.0'
+    nmpc_a: '-0.030047626207255686'
+    route_cte: '0.432098647144607'
+    status: SUCCESS
+  - sim_time: '6303.650093931001'
+    v: '0.34956058859825134'
+    reference_v: '0.0'
+    nmpc_a: '-0.202925303922788'
+    route_cte: '0.4732753293861326'
+    status: SUCCESS
+  - sim_time: '6303.750093933'
+    v: '0.41927075386047363'
+    reference_v: '0.0'
+    nmpc_a: '-0.35702640449560585'
+    route_cte: '0.5162901063687475'
+    status: SUCCESS
+  - sim_time: '6303.850093934'
+    v: '0.41366255283355713'
+    reference_v: '0.0'
+    nmpc_a: '-0.4589328428763028'
+    route_cte: '0.5587854313377559'
+    status: SUCCESS
+  - sim_time: '6303.9500939360005'
+    v: '0.3883371353149414'
+    reference_v: '0.0'
+    nmpc_a: '-0.5149199251648044'
+    route_cte: '0.5624019864529952'
+    status: SUCCESS
+  - sim_time: '6304.050093937'
+    v: '0.0018780656391754746'
+    reference_v: '0.0'
+    nmpc_a: '-0.018780636564337393'
+    route_cte: '0.5623485815479118'
+    status: SUCCESS
+  - sim_time: '6304.150093939001'
+    v: '-0.0004984128172509372'
+    reference_v: '0.0'
+    nmpc_a: '0.004984489756042459'
+    route_cte: '0.5624859084470263'
+    status: SUCCESS
+  - sim_time: '6304.250093940001'
+    v: '-0.0007987901917658746'
+    reference_v: '0.0'
+    nmpc_a: '0.007989418085774157'
+    route_cte: '0.5653470151740259'
+    status: SUCCESS
+  - sim_time: '6304.350093942'
+    v: '-0.01988842897117138'
+    reference_v: '0.0'
+    nmpc_a: '0.19888432356818378'
+    route_cte: '0.5678571538160866'
+    status: SUCCESS
+  - sim_time: '6304.450093943'
+    v: '-0.028758447617292404'
+    reference_v: '0.0'
+    nmpc_a: '0.28758452136486345'
+    route_cte: '0.5693373409498248'
+    status: SUCCESS
+  - sim_time: '6304.550093945'
+    v: '-0.032032378017902374'
+    reference_v: '0.0'
+    nmpc_a: '0.3203238377362572'
+    route_cte: '0.5753645519732662'
+    status: SUCCESS
+  - sim_time: '6304.650093946'
+    v: '0.06211148574948311'
+    reference_v: '0.0'
+    nmpc_a: '0.18591816895230506'
+    route_cte: '0.5822388072118784'
+    status: SUCCESS
+  - sim_time: '6304.7500939480005'
+    v: '0.06523610651493073'
+    reference_v: '0.0'
+    nmpc_a: '0.09266090838991743'
+    route_cte: '0.5894563798103961'
+    status: SUCCESS
+  - sim_time: '6304.850093949'
+    v: '0.06927192211151123'
+    reference_v: '0.0'
+    nmpc_a: '0.026979819957715687'
+    route_cte: '0.5970401574893375'
+    status: SUCCESS
+  accepted: false
+  interpretation: The strict 1 s hold reset during low-speed oscillations; forward
+    creep reached the existing route-end corridor guard. Emergency stop then preceded
+    manager release; this is not an accepted handoff.
+- run: results/nmpc_active/FULL/20261110T153704_866478Z
+  status: FAILED
+  reason: SURVEYED_ROUTE_CORRIDOR
+  solves: 643
+  successes: 643
+  timing_ms:
+    count: 643
+    mean: 6.463101186531259
+    median: 6.354785000439733
+    p95: 9.210698599781608
+    max: 14.705098001286387
+  collisions: []
+  signal_crossings:
+    '2413':
+      color: Green
+      sim_time: 6517.200097113
+      wall_time: 1794325081.7685015
+      front_s: 95.0565161071375
+    '2395':
+      color: Green
+      sim_time: 6535.700097389001
+      wall_time: 1794325100.3561838
+      front_s: 201.00084299446587
+  release_after_abort:
+  - action: RELEASED
+    wall_time: 1794325118.2328663
+    sim_time: 6553.600097656001
+    reason: MANAGER_DISENGAGED
+  last_five_seconds:
+  - sim_time: '6547.500097565'
+    v: '0.0002768741687759757'
+    reference_v: '0.0'
+    nmpc_a: '-0.0027686237915657557'
+    route_cte: '0.17180017784439833'
+    status: SUCCESS
+  - sim_time: '6547.600097566001'
+    v: '-0.00011796406761277467'
+    reference_v: '0.0'
+    nmpc_a: '0.0011817410232387163'
+    route_cte: '0.17185358307969745'
+    status: SUCCESS
+  - sim_time: '6547.700097568'
+    v: '-0.0001585212303325534'
+    reference_v: '0.0'
+    nmpc_a: '0.0016020026865144281'
+    route_cte: '0.17424927423417857'
+    status: SUCCESS
+  - sim_time: '6547.800097569'
+    v: '-0.02263311669230461'
+    reference_v: '0.0'
+    nmpc_a: '0.22633119593408388'
+    route_cte: '0.17595831004111756'
+    status: SUCCESS
+  - sim_time: '6547.9000975710005'
+    v: '-0.03091156668961048'
+    reference_v: '0.0'
+    nmpc_a: '0.3091157115399482'
+    route_cte: '0.17792683099645165'
+    status: SUCCESS
+  - sim_time: '6548.000097572'
+    v: '-0.03441711887717247'
+    reference_v: '0.0'
+    nmpc_a: '0.344171242378249'
+    route_cte: '0.1790177005213637'
+    status: SUCCESS
+  - sim_time: '6548.100097574001'
+    v: '-0.017329029738903046'
+    reference_v: '0.0'
+    nmpc_a: '0.2436774397801315'
+    route_cte: '0.18054368515358163'
+    status: SUCCESS
+  - sim_time: '6548.200097575001'
+    v: '0.10107644647359848'
+    reference_v: '0.0'
+    nmpc_a: '0.11331178531410821'
+    route_cte: '0.20303548269900976'
+    status: SUCCESS
+  - sim_time: '6548.300097577'
+    v: '0.2578545808792114'
+    reference_v: '0.0'
+    nmpc_a: '-0.05740984551583293'
+    route_cte: '0.2329126895469318'
+    status: SUCCESS
+  - sim_time: '6548.400097578'
+    v: '0.30679547786712646'
+    reference_v: '0.0'
+    nmpc_a: '-0.1992338225605421'
+    route_cte: '0.24991120629445987'
+    status: SUCCESS
+  - sim_time: '6548.50009758'
+    v: '0.3633733093738556'
+    reference_v: '0.0'
+    nmpc_a: '-0.3253228665460948'
+    route_cte: '0.3061791617674691'
+    status: SUCCESS
+  - sim_time: '6548.600097581'
+    v: '0.38033944368362427'
+    reference_v: '0.0'
+    nmpc_a: '-0.41996072430448156'
+    route_cte: '0.3424119614961203'
+    status: SUCCESS
+  - sim_time: '6548.700097583001'
+    v: '0.35626330971717834'
+    reference_v: '0.0'
+    nmpc_a: '-0.4716659520091097'
+    route_cte: '0.3437699537159448'
+    status: SUCCESS
+  - sim_time: '6548.8000975840005'
+    v: '0.0013324226019904017'
+    reference_v: '0.0'
+    nmpc_a: '-0.013324204962514958'
+    route_cte: '0.3435334458707306'
+    status: SUCCESS
+  - sim_time: '6548.900097586001'
+    v: '-0.0005120792775414884'
+    reference_v: '0.0'
+    nmpc_a: '0.005121248735127655'
+    route_cte: '0.3436860315767871'
+    status: SUCCESS
+  - sim_time: '6549.000097587001'
+    v: '-0.0007122638053260744'
+    reference_v: '0.0'
+    nmpc_a: '0.007124595953228176'
+    route_cte: '0.34530348088873225'
+    status: SUCCESS
+  - sim_time: '6549.100097589'
+    v: '-0.021181883290410042'
+    reference_v: '0.0'
+    nmpc_a: '0.21181886450483076'
+    route_cte: '0.3487597517288558'
+    status: SUCCESS
+  - sim_time: '6549.20009759'
+    v: '-0.029966741800308228'
+    reference_v: '0.0'
+    nmpc_a: '0.2996674623455137'
+    route_cte: '0.35045359731224723'
+    status: SUCCESS
+  - sim_time: '6549.300097592'
+    v: '-0.0332324281334877'
+    reference_v: '0.0'
+    nmpc_a: '0.33232433726527916'
+    route_cte: '0.3513841236504683'
+    status: SUCCESS
+  - sim_time: '6549.400097593'
+    v: '-0.0037805407773703337'
+    reference_v: '0.0'
+    nmpc_a: '0.22852337881095744'
+    route_cte: '0.3555881456720879'
+    status: SUCCESS
+  - sim_time: '6549.500097595001'
+    v: '0.022082164883613586'
+    reference_v: '0.0'
+    nmpc_a: '0.14425025577259265'
+    route_cte: '0.35846455052320936'
+    status: SUCCESS
+  - sim_time: '6549.6000975960005'
+    v: '0.050808485597372055'
+    reference_v: '0.0'
+    nmpc_a: '0.07179355152196583'
+    route_cte: '0.36738355480593415'
+    status: SUCCESS
+  - sim_time: '6549.700097598'
+    v: '0.06619571149349213'
+    reference_v: '0.0'
+    nmpc_a: '0.014363250894059208'
+    route_cte: '0.39417070935536686'
+    status: SUCCESS
+  - sim_time: '6549.800097599001'
+    v: '0.34703004360198975'
+    reference_v: '0.0'
+    nmpc_a: '-0.17136353877904587'
+    route_cte: '0.4125045805821332'
+    status: SUCCESS
+  - sim_time: '6549.900097601'
+    v: '0.37128010392189026'
+    reference_v: '0.0'
+    nmpc_a: '-0.3104875350875765'
+    route_cte: '0.47220579267286655'
+    status: SUCCESS
+  - sim_time: '6550.000097602'
+    v: '0.4360901415348053'
+    reference_v: '0.0'
+    nmpc_a: '-0.43898683002197825'
+    route_cte: '0.5135580043442334'
+    status: SUCCESS
+  - sim_time: '6550.100097604'
+    v: '0.40686294436454773'
+    reference_v: '0.0'
+    nmpc_a: '-0.5110692790459826'
+    route_cte: '0.5167471700601618'
+    status: SUCCESS
+  - sim_time: '6550.200097605'
+    v: '0.0018363879062235355'
+    reference_v: '0.0'
+    nmpc_a: '-0.01836385912215884'
+    route_cte: '0.5163809432691486'
+    status: SUCCESS
+  - sim_time: '6550.300097607001'
+    v: '-0.0004480828356463462'
+    reference_v: '0.0'
+    nmpc_a: '0.00448120750948815'
+    route_cte: '0.5164724944994665'
+    status: SUCCESS
+  - sim_time: '6550.400097608001'
+    v: '-0.000744923367165029'
+    reference_v: '0.0'
+    nmpc_a: '0.007450817673582682'
+    route_cte: '0.5193412309489603'
+    status: SUCCESS
+  - sim_time: '6550.50009761'
+    v: '-0.020238950848579407'
+    reference_v: '0.0'
+    nmpc_a: '0.20238954167343878'
+    route_cte: '0.5212181187072458'
+    status: SUCCESS
+  - sim_time: '6550.600097611001'
+    v: '-0.02913122996687889'
+    reference_v: '0.0'
+    nmpc_a: '0.29131234448776466'
+    route_cte: '0.523262916433103'
+    status: SUCCESS
+  - sim_time: '6550.700097613'
+    v: '-0.03244807943701744'
+    reference_v: '0.0'
+    nmpc_a: '0.3244808511904768'
+    route_cte: '0.5287639716263047'
+    status: SUCCESS
+  - sim_time: '6550.800097614'
+    v: '0.052168719470500946'
+    reference_v: '0.0'
+    nmpc_a: '0.19394662993943354'
+    route_cte: '0.5317471700098833'
+    status: SUCCESS
+  - sim_time: '6550.9000976160005'
+    v: '0.05652281641960144'
+    reference_v: '0.0'
+    nmpc_a: '0.10268619670699143'
+    route_cte: '0.5411315890630133'
+    status: SUCCESS
+  - sim_time: '6551.000097617'
+    v: '0.06135268881917'
+    reference_v: '0.0'
+    nmpc_a: '0.03795090805509356'
+    route_cte: '0.5479677001218539'
+    status: SUCCESS
+  - sim_time: '6551.100097618'
+    v: '0.06543727219104767'
+    reference_v: '0.0'
+    nmpc_a: '-0.008297995636543399'
+    route_cte: '0.551576475972975'
+    status: SUCCESS
+  - sim_time: '6551.200097620001'
+    v: '0.06865591555833817'
+    reference_v: '0.0'
+    nmpc_a: '-0.0414835650284412'
+    route_cte: '0.5626164454314694'
+    status: SUCCESS
+  - sim_time: '6551.3000976210005'
+    v: '0.07043460011482239'
+    reference_v: '0.0'
+    nmpc_a: '-0.0650049666267435'
+    route_cte: '0.5701697298827508'
+    status: SUCCESS
+  - sim_time: '6551.400097623'
+    v: '0.07089587301015854'
+    reference_v: '0.0'
+    nmpc_a: '-0.08124824354815763'
+    route_cte: '0.5739997769761859'
+    status: SUCCESS
+  - sim_time: '6551.500097624001'
+    v: '0.07040642946958542'
+    reference_v: '0.0'
+    nmpc_a: '-0.09202834857849083'
+    route_cte: '0.5784477714795649'
+    status: SUCCESS
+  - sim_time: '6551.600097626'
+    v: '0.0002606940979603678'
+    reference_v: '0.0'
+    nmpc_a: '-0.002606833346420763'
+    route_cte: '0.5783943666585938'
+    status: SUCCESS
+  - sim_time: '6551.700097627'
+    v: '-0.00013475246669258922'
+    reference_v: '0.0'
+    nmpc_a: '0.0013495897966359842'
+    route_cte: '0.5784401422194156'
+    status: SUCCESS
+  - sim_time: '6551.800097629'
+    v: '-0.0001709870994091034'
+    reference_v: '0.0'
+    nmpc_a: '0.0017226687044775938'
+    route_cte: '0.5806908871975736'
+    status: SUCCESS
+  - sim_time: '6551.90009763'
+    v: '-0.024221716448664665'
+    reference_v: '0.0'
+    nmpc_a: '0.24221719159886712'
+    route_cte: '0.582323639515541'
+    status: SUCCESS
+  - sim_time: '6552.000097632001'
+    v: '-0.03220730274915695'
+    reference_v: '0.0'
+    nmpc_a: '0.3220730716756758'
+    route_cte: '0.583971741606296'
+    status: SUCCESS
+  - sim_time: '6552.100097633001'
+    v: '-0.03544556349515915'
+    reference_v: '0.0'
+    nmpc_a: '0.3544556881404224'
+    route_cte: '0.5862833386694034'
+    status: SUCCESS
+  - sim_time: '6552.200097635'
+    v: '0.0025096482131630182'
+    reference_v: '0.0'
+    nmpc_a: '0.24032390389176725'
+    route_cte: '0.5883280483050649'
+    status: SUCCESS
+  - sim_time: '6552.300097636001'
+    v: '0.03767949715256691'
+    reference_v: '0.0'
+    nmpc_a: '0.14414589922909019'
+    route_cte: '0.592623571222228'
+    status: SUCCESS
+  accepted: false
+  interpretation: The strict 1 s hold reset during low-speed oscillations; forward
+    creep reached the existing route-end corridor guard. Emergency stop then preceded
+    manager release; this is not an accepted handoff.

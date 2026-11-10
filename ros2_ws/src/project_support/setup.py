@@ -43,6 +43,8 @@ setup(
 
     entry_points={
         'console_scripts': [
+            'nmpc_road_gate = project_support.nmpc_road_gate:main',
+            'nmpc_shadow_node = project_support.nmpc_shadow_node:main',
             'demo_hud = project_support.demo_hud:main',
             'carla_ground_truth_objects = project_support.carla_ground_truth_objects:main',
             'carla_traffic_light_bridge = project_support.carla_traffic_light_bridge:main',

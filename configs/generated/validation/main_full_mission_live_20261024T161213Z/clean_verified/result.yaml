@@ -1,0 +1,25 @@
+stage: clean
+status: SUCCESS
+world_id: 12645066866709886594
+before_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 3.193153816027916e-06
+  pose:
+    x: -87.72969818115234
+    y: 58.94417190551758
+    z: 0.1741238385438919
+    yaw: -0.00030284185749957843
+removed_actor_ids: []
+after_inventory:
+- id: 138
+  model: vehicle.lincoln.mkz_2020
+  role: ego_vehicle
+  speed_mps: 3.193153816027916e-06
+  pose:
+    x: -87.72969818115234
+    y: 58.94417190551758
+    z: 0.1741238385438919
+    yaw: -0.00030284185749957843
+removal_verified: true

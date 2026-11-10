@@ -16,7 +16,7 @@ source ros2_ws/install/setup.bash
 signal_mapping="$signal_project_root/configs/generated/traffic_signals/traffic_signal_mapping.yaml"
 signal_candidate="$signal_project_root/configs/generated/validation/candidate_0136_verified/validation.yaml"
 signal_scenario="$signal_project_root/configs/generated/validation/candidate_0136_verified/autoware_validation_scenario.yaml"
-signal_results="$signal_project_root/results/stock/full_mission_signal_validation"
+signal_results="${FULL_MISSION_SIGNAL_RESULTS_DIR:-$signal_project_root/results/stock/full_mission_signal_validation}"
 case "$stage" in
   stack)
     exec ros2 launch project_support full_mission_signal.launch.py project_root:="$signal_project_root" "$@"

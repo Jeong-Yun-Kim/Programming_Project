@@ -2,11 +2,29 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+
+
+def main_planner_environment(context):
+    overlay = LaunchConfiguration('main_planner_overlay').perform(context)
+    if not overlay:
+        return []
+    # Run after all shell setup files, which otherwise prepend the underlay over
+    # the overlay. Default signal/NPC/Stock launches retain their original env.
+    import sys
+    from pathlib import Path
+    scripts = str(Path(LaunchConfiguration('project_root').perform(context))/'scripts')
+    sys.path.insert(0, scripts)
+    try:
+        from main_mission_planner import planner_environment
+        env = planner_environment(overlay, context.environment)
+    finally:
+        sys.path.remove(scripts)
+    return [SetEnvironmentVariable(key, env[key]) for key in ('AMENT_PREFIX_PATH', 'LD_LIBRARY_PATH')]
 
 
 def generate_launch_description():
@@ -20,6 +38,9 @@ def generate_launch_description():
         DeclareLaunchArgument('sensor_mapping_file', default_value=''),
         DeclareLaunchArgument('publish_dummy_objects', default_value='true'),
         DeclareLaunchArgument('carla_wall_step_s', default_value='0.05'),
+        DeclareLaunchArgument('main_planner_overlay', default_value=''),
+        DeclareLaunchArgument('nmpc_control_container', default_value='false'),
+        OpaqueFunction(function=main_planner_environment),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('project_support'), 'launch', 'baseline.launch.py')),
             launch_arguments={
@@ -33,6 +54,7 @@ def generate_launch_description():
                 'sensor_mapping_file': LaunchConfiguration('sensor_mapping_file'),
                 'publish_dummy_objects': LaunchConfiguration('publish_dummy_objects'),
                 'carla_wall_step_s': LaunchConfiguration('carla_wall_step_s'),
+                'nmpc_control_container': LaunchConfiguration('nmpc_control_container'),
             }.items()),
         Node(package='project_support', executable='carla_traffic_light_bridge', output='screen',
              parameters=[dict(use_sim_time=True,

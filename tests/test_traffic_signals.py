@@ -309,7 +309,14 @@ def test_repeated_mission_ignores_previous_route_until_new_ready_route():
     node.signals = SimpleNamespace(stamp=SimpleNamespace(sec=11, nanosec=0), traffic_light_groups=[])
     node.reg_ids = {'2413': 1, '2395': 2}
     node.red_seen = True
-    node.odom = node.trajectory = object()
+    node.odom = object()
+    node.trajectory = SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=11, nanosec=0)),
+                                      points=[object(), object()])
+    node.received = {'route': time.monotonic()-.2, 'trajectory': time.monotonic()-.1}
+    node.route_received_ros = 11.
+    node.startup_state = None
+    node.report = {}
+    node.get_logger = lambda: SimpleNamespace(info=lambda _: None)
     node.route_uuid = None
     node.route = SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=9, nanosec=0)),
         uuid=SimpleNamespace(uuid=[0]*16), segments=[SimpleNamespace(primitives=[SimpleNamespace(id=1), SimpleNamespace(id=2)])])
