@@ -79,6 +79,7 @@ class DemoHudNode(Node):
             (String, 'logger_ack', lambda m: self.on_json('logger_ack', m), event),
             (String, 'signal_status', lambda m: self.on_json('signal_status', m), event),
             (String, 'object_status', lambda m: self.on_json('object_status', m), event),
+            (String, 'nmpc_context', lambda m: self.on_json('nmpc_context', m), live),
             (TrafficLightGroupArray, 'signals', self.on_signals, live),
             (PredictedObjects, 'objects', self.on_objects, live),
         ]

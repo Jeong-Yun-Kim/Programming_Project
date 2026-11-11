@@ -75,7 +75,7 @@ class HudRenderer:
         size = (config['window']['width'], config['window']['height'])
         flags = pygame.FULLSCREEN if config['window']['fullscreen'] else 0
         self.screen = pygame.display.set_mode(size, flags)
-        pygame.display.set_caption('CARLA Demo HUD | Context-Adaptive MPC')
+        pygame.display.set_caption('CARLA Demo HUD | ' + config['hud']['title'])
         self.canvas = pygame.Surface((1920, 1080))
         self.enabled = config['hud']['enabled']
         self.minimal = False
@@ -196,6 +196,38 @@ class HudRenderer:
                                  ('Target', YELLOW, 182), ('NPC', PURPLE, 273)]:
             self.text(label, x + dx, y + h - 36, 18, color)
 
+    def draw_recording(self, d):
+        """Compact display of the existing snapshot; no inferred control values."""
+        self.panel((36, 30, 620, 130))
+        self.text(d['controller'], 60, 45, 32, WHITE, True, width=572)
+        self.text(f'{d["phase"]}  /  {d["state"]}', 60, 96, 25, GREEN, width=572)
+        a = d.get('adaptive') or {}
+        rows = [('Speed', number(d['speed'], ' m/s')),
+                ('Target', number(d.get('target'), ' m/s')),
+                ('CTE', number(d.get('cte'), ' m', 2)),
+                ('Gear', d['gear'] or '--')]
+        if a:
+            rows += [('α', number(a.get('alpha'), '', 2)),
+                     ('β', number(a.get('beta'), '', 2)),
+                     ('Solver', number(a.get('solver_time_ms'), ' ms')),
+                     ('Segment', str(a.get('segment_id', '--')))]
+        self.rows(36, 180, 'LIVE', rows, BLUE)
+        if d['signal']:
+            s = d['signal']
+            self.rows(1454, 30, 'SIGNAL', [(str(s['id']), s['color']),
+                      ('Stop line', number(s['distance'], ' m'))], AMBER)
+        if d['phase'] == 'PARKED':
+            # The static scene yaw describes the forward slot, not the reverse
+            # maneuver's body heading. Keep it out of the compact filming view.
+            self.rows(1454, 210, 'PARKED', [
+                ('Position', number(d['parking_distance'], ' m', 2))], GREEN)
+        stale_camera = (self.camera_wall is not None and
+                        time.monotonic() - self.camera_wall > self.config['hud']['stale_s'])
+        if d['stale'] or stale_camera:
+            self.panel((680, 30, 600, 60))
+            self.text('DATA UNAVAILABLE' if d['stale'] else 'CAMERA STALE',
+                      704, 44, 28, AMBER)
+
     def render(self, d, frame=None, view='CHASE', overlay=True, fps=0.0):
         self.camera(frame)
         self.canvas.fill((18, 25, 34))
@@ -204,6 +236,11 @@ class HudRenderer:
         else:
             self.text('Waiting for CARLA camera', 685, 510, 32, MUTED)
             self.text('Start the existing simulation interface', 719, 565, 21, MUTED)
+        if self.enabled and self.config['hud'].get('recording_layout', False):
+            self.draw_recording(d)
+            pygame.transform.scale(self.canvas, self.screen.get_size(), self.screen)
+            pygame.display.flip()
+            return self.screen
         if self.enabled:
             cfg = self.config['hud']
             margin, width = self.config['layout']['margin'], self.config['layout']['panel_width']
@@ -231,7 +268,14 @@ class HudRenderer:
                 self.rows(right, 155, 'DRIVING', driving)
             parking_context = d['phase'] in ('PARKING APPROACH', 'PARKING', 'PARKED')
             if cfg['context'] and not self.minimal:
-                if parking_context:
+                if d.get('adaptive'):
+                    a = d['adaptive']
+                    context = [('Alpha', number(a.get('alpha'), '', 2)),
+                               ('Beta', number(a.get('beta'), '', 2)),
+                               ('Solver', number(a.get('solver_time_ms'), ' ms', 1)),
+                               ('Segment', str(a.get('segment_id', '--')))]
+                    color = BLUE
+                elif parking_context:
                     context = [('Target dist', number(d['parking_distance'], ' m', 2)),
                                ('Yaw error', degrees(d['parking_yaw'])),
                                ('Vehicle gap', number(d['min_gap'], ' m', 2)),

@@ -39,6 +39,7 @@ def source_files(root):
             )
         ],
         root / 'configs/nmpc_shadow.yaml',
+        root / 'configs/context_adaptive_nmpc.yaml',
         root / 'configs/carla.yaml',
         root / 'configs/parking/reverse_candidate_0136.yaml',
     ]

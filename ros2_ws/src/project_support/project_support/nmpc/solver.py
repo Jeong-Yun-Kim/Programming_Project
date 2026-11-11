@@ -41,6 +41,8 @@ class KinematicNMPC:
         x, u = ca.SX.sym('x', 4, n + 1), ca.SX.sym('u', 2, n)
         initial, ref = ca.SX.sym('initial', 4), ca.SX.sym('ref', 4, n + 1)
         previous, w = ca.SX.sym('previous', 2), ca.SX.sym('weights', 11)
+        goal = ca.SX.sym('actual_goal', 7)
+        goal_mask = ca.SX.sym('goal_node_beta', n + 1)
 
         def errors(k):
             diff = x[:, k] - ref[:, k]
@@ -68,10 +70,17 @@ class KinematicNMPC:
             )
         ey, ep, ev = errors(n)
         cost += w[8] * ey**2 + w[9] * ep**2 + w[10] * ev**2
+        # Parameter-only objective extension: same dynamics/constraints/solver.
+        # The mask is beta at the first clamped goal node and zero elsewhere.
+        for k in range(n + 1):
+            diff = x[:, k] - goal[:4]
+            yaw = ca.atan2(ca.sin(diff[2]), ca.cos(diff[2]))
+            cost += goal_mask[k] * (goal[4] * (diff[0]**2 + diff[1]**2)
+                                    + goal[5] * yaw**2 + goal[6] * diff[3]**2)
         for k in range(n):
             constraints.append((u[1, k] - (previous[1] if k == 0 else u[1, k - 1])) / c.dt)
         variables = ca.vertcat(ca.vec(x), ca.vec(u))
-        parameters = ca.vertcat(initial, ca.vec(ref), previous, w)
+        parameters = ca.vertcat(initial, ca.vec(ref), previous, w, goal, goal_mask)
         self._solver = ca.nlpsol(
             'common_kinematic_nmpc',
             'ipopt',
@@ -102,7 +111,8 @@ class KinematicNMPC:
         self.reset(status)
         return SolverResult(False, status, backend_status=detail, warm_start_reset_reason=status)
 
-    def solve(self, state, reference, u_prev=(0.0, 0.0), *, timestamp=None, weights=None):
+    def solve(self, state, reference, u_prev=(0.0, 0.0), *, timestamp=None, weights=None,
+              goal_precision=None):
         """Solve one snapshot; never import ROS, issue commands or select gears."""
         c = self.config
         try:
@@ -169,7 +179,12 @@ class KinematicNMPC:
         else:
             ub[7: self._nx: 4] = 0.0
         w = weights if weights is not None else self.weights
-        params = np.r_[state, refs.ravel(), previous, w.values()]
+        try:
+            goal_params = (goal_precision.parameters(reference, c.N + 1)
+                           if goal_precision is not None else [0.0] * (c.N + 8))
+        except (ValueError, AttributeError, TypeError) as error:
+            return self._failure('INVALID_REFERENCE', str(error))
+        params = np.r_[state, refs.ravel(), previous, w.values(), goal_params]
         start = time.perf_counter()
         try:
             solution = self._solver(

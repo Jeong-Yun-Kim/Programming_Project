@@ -1,0 +1,80 @@
+window:
+  width: 1152
+  height: 648
+  fullscreen: false
+  fps: 20
+camera:
+  width: 1280
+  height: 720
+  fov: 90
+  x: -6.0
+  z: 3.2
+  pitch: -12.0
+  sensor_tick: 0.1
+  postprocess: true
+  host: 127.0.0.1
+  port: 2000
+  role_name: ego_vehicle
+  collision_sensor: true
+  rpc_timeout_s: 2.0
+hud:
+  enabled: true
+  mission: true
+  driving: true
+  context: true
+  metrics: true
+  minimap: false
+  title: Context-Adaptive NMPC
+  subtitle: Full Mission Demo
+  stale_s: 1.5
+  signal_range_m: 8.0
+  npc_range_m: 40.0
+  parking_approach_m: 20.0
+  recording_layout: true
+layout:
+  margin: 36
+  panel_width: 430
+  row_height: 46
+  font_size: 26
+  title_size: 19
+world_overlay:
+  enabled: false
+  route: true
+  trajectory: true
+  signals: true
+  parking: true
+  npc_boxes: true
+  interval_s: 0.5
+  lifetime_s: 0.6
+  max_segments: 60
+  radius_m: 65.0
+theme:
+  opacity: 0.72
+  font: Noto Sans CJK KR,DejaVu Sans
+recording:
+  enabled: false
+  directory: results/midterm_demo/screenshots/adaptive
+  fps: 15
+reference:
+  candidate_file: configs/generated/validation/candidate_0136_verified/validation.yaml
+  scenarios_file: configs/scenarios.yaml
+  parking_scene_file: configs/generated/validation/candidate_0136_verified/realistic_parking_scene.yaml
+  signal_mapping_file: configs/generated/traffic_signals/traffic_signal_mapping.yaml
+  candidate_scenarios:
+  - full_mission_01
+  - full_mission_01_validation
+  parking_path_file: ''
+topics:
+  nmpc_context: /project/nmpc/context
+  odometry: /localization/kinematic_state
+  trajectory: /planning/trajectory
+  acceleration: /localization/acceleration
+  steering: /vehicle/status/steering_status
+  engage: /api/autoware/get/engage
+  log_event: /experiment/log_event
+  logger_ack: /experiment/logger_ack
+  parking: /parking/status
+  signals: /perception/traffic_light_recognition/traffic_signals
+  signal_status: /traffic_signal_bridge/status
+  objects: /perception/object_recognition/objects
+  object_status: /ground_truth_objects/status

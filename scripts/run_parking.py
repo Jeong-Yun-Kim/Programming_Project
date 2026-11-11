@@ -503,6 +503,8 @@ def main():
             follower = ParkingFollower(path, vehicle, max_angle, profile=speed_profile)
             if args.parking_controller_mode != 'parking_follower':
                 from nmpc_parking_runtime import ParkingRuntime
+                context_pub = owner.node.create_publisher(
+                    owner.String, '/project/nmpc/context', 10)
                 nmpc_runtime = ParkingRuntime(ROOT, folder, args.parking_controller_mode,
                                               reference, max_angle,
                                               abs(float(wheel_local[0][1]-wheel_local[1][1])),
@@ -567,6 +569,9 @@ def main():
                     ego.apply_control(carla.VehicleControl(throttle=command[0], brake=command[1], steer=command[2],
                         reverse=command[3] < 0, gear=command[3], manual_gear_shift=True))
                 else:
+                    if nmpc_runtime:
+                        context_pub.publish(owner.String(data=json.dumps(
+                            nmpc_runtime.context_runtime.diagnostic, allow_nan=False)))
                     owner.send(command, created_wall=(nmpc_runtime.command_created_wall
                                                       if nmpc_runtime else None),
                                nmpc_input=nmpc_runtime.command_input if nmpc_runtime else None)

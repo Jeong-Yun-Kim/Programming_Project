@@ -54,6 +54,7 @@ def main():
     parser.add_argument('--exercise-keys', action='store_true')
     parser.add_argument('--exit-on-parked', action='store_true')
     parser.add_argument('--headless', action='store_true')
+    parser.add_argument('--config', type=Path, help='Existing HUD config to audit')
     parser.add_argument('--exit-via', choices=('esc', 'sigint', 'sigterm'), default='esc')
     args = parser.parse_args()
     if args.seconds <= 0 or args.baseline_seconds < 0:
@@ -147,6 +148,8 @@ def main():
                        progress=data['progress']['ratio'] if data['progress'] else '',
                        signal_color=(data['signal'] or {}).get('color', ''),
                        objects=len(data['objects']) if data['objects'] is not None else '')
+            for key in ('alpha', 'beta', 'solver_time_ms', 'segment_id'):
+                row[key] = (data.get('adaptive') or {}).get(key, '')
             writer.writerow(row)
             stream.flush()
             report['snapshots'] += 1
@@ -174,7 +177,8 @@ def main():
     fields = ['wall_s', 'ui_fps', 'camera_frame', 'phase', 'state', 'controller', 'speed',
               'target', 'cte', 'yaw_error', 'acceleration', 'jerk', 'gear', 'progress',
               'signal_color', 'lead_gap', 'min_gap', 'objects', 'parking_distance',
-              'parking_yaw', 'collisions', 'stale']
+              'parking_yaw', 'collisions', 'stale', 'alpha', 'beta', 'solver_time_ms',
+              'segment_id']
     try:
         print('BASELINE TIMING', args.baseline_seconds, flush=True)
         time.sleep(args.baseline_seconds)
@@ -183,7 +187,10 @@ def main():
         with (args.output / 'telemetry.csv').open('x', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
-            demo_hud.main(args=['--ros-args', '-p', 'use_sim_time:=true'])
+            hud_args = ['--ros-args', '-p', 'use_sim_time:=true']
+            if args.config:
+                hud_args += ['-p', 'config_file:=' + str(args.config.resolve())]
+            demo_hud.main(args=hud_args)
         phase[0] = 'after'
         time.sleep(5)
         after_actors = inventory(world)

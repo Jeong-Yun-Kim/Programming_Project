@@ -92,6 +92,7 @@ class RoadReferenceTracker:
         self.message = None
         self.reference = None
         self.context = None
+        self.projection = None
         self.anchor = None
 
     def horizon(self, message, state, config):
@@ -102,5 +103,6 @@ class RoadReferenceTracker:
         hit = self.reference.project(state[0], state[1], frame_id='map', context=self.context)
         horizon = reference_horizon(self.reference, hit, config)
         self.context = hit.context
+        self.projection = hit
         self.anchor = (horizon.points[0].x, horizon.points[0].y)
         return horizon

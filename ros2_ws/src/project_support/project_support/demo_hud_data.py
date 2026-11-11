@@ -181,6 +181,7 @@ class HudData:
             new = token != self.session
             if new:
                 self.session, self.metadata = token, {}
+                self.values.pop('nmpc_context', None)
                 # ROAD_DRIVING can arrive before begin from the parking owner.
                 if self.parking != 'ROAD_DRIVING':
                     self.parking = None
@@ -195,6 +196,8 @@ class HudData:
 
     def parking_event(self, state):
         with self.lock:
+            if state == 'WAIT_STOP':
+                self.values.pop('nmpc_context', None)
             self.parking = state if state in (
                 'ROAD_DRIVING', 'WAIT_STOP', 'PARKING', 'PARKED', 'PARKING_FAILED') else None
 
@@ -242,6 +245,7 @@ class HudData:
         with self.lock:
             now = self.clock()
             values = {k: copy.deepcopy(self._fresh(k, now)) for k in self.values}
+            last_context = copy.deepcopy(self.values.get('nmpc_context', (0, None))[1])
             if values.get('engage_alive') is True:
                 values['engage'] = self.values.get('engage', (0, None))[1]
             elif values.get('engage_alive') is False:
@@ -321,8 +325,21 @@ class HudData:
                       'nmpc_active': 'NMPC ACTIVE',
                       'nmpc_shadow': 'Stock + NMPC SHADOW'}.get(
             controller, controller or '--')
-        if phase in ('PARKING', 'PARKED'):
+        if phase in ('PARKING', 'PARKED') and meta.get('controller') != 'nmpc_active':
             controller = 'Parking follower'
+        adaptive = values.get('nmpc_context')
+        # Retain completed-run controller identity, while live numbers still expire.
+        identity = adaptive or (last_context if phase == 'PARKED' else None)
+        if identity:
+            controller = ('Context-Adaptive NMPC' if identity.get('weight_mode') == 'adaptive'
+                          else 'Common NMPC')
+            if identity.get('adaptive_shadow'):
+                controller = 'Common NMPC + Shadow'
+        if adaptive:
+            if adaptive.get('reference_v') is not None:
+                measured['target'] = adaptive['reference_v']
+            if adaptive.get('e_y') is not None:
+                measured['cte'] = adaptive['e_y']
         return dict(phase=phase, state=state, inferred=inferred, controller=controller,
                     route_name=route_name, route=route, progress=projection, pose=pose,
                     speed=odom.get('speed'), steering=values.get('steering'),
@@ -337,4 +354,4 @@ class HudData:
                         'slot_boundary', []) if candidate_active else [],
                     parking_path=self.assets['parking_path'] if candidate_active else [],
                     collisions=carla.get('collisions'), npc_poses=carla.get('npc_poses', []),
-                    stale=not bool(odom), adaptive=None, session=self.session)
+                    stale=not bool(odom), adaptive=adaptive, session=self.session)

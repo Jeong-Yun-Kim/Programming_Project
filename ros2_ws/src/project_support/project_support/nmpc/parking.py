@@ -71,11 +71,13 @@ class ParkingProposal:
 class ParkingNMPC:
     """Consume existing references and reset, but never advance supervisor state."""
 
-    def __init__(self, solver, reference, mode='nmpc_parking_shadow', *, to_axle=None):
+    def __init__(self, solver, reference, mode='nmpc_parking_shadow', *, to_axle=None,
+                 context_runtime=None):
         if mode not in MODES:
             raise ValueError('Unknown parking controller mode')
         self.solver, self.reference, self.mode = solver, reference, mode
         self.to_axle = to_axle
+        self.context_runtime = context_runtime
         self.context = None
         self.identity = None
         self.proposal = None
@@ -159,9 +161,16 @@ class ParkingNMPC:
             solver_horizon = model_horizon(horizon, self.to_axle) if self.to_axle else horizon
             self.last_model_horizon = solver_horizon
             self.last_model_state = solver_state
+            policy = (self.context_runtime.prepare(
+                self.reference, projection, horizon, sim_time,
+                model_horizon=solver_horizon, to_axle=self.to_axle)
+                if self.context_runtime else {})
             result = self.solver.solve(
-                solver_state, solver_horizon, previous_input, timestamp=sim_time
+                solver_state, solver_horizon, previous_input, timestamp=sim_time, **policy
             )
+            if self.context_runtime:
+                self.context_runtime.record(state, solver_state, solver_horizon, previous_input,
+                                            result, sim_time, phase, gear=actual_gear)
             self.last_result = result
             if not result.success:
                 raise ValueError('PARKING_SOLVER_' + result.status)

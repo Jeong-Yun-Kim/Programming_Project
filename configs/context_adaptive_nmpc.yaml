@@ -1,0 +1,37 @@
+# Initial engineering values, not optimized. See docs/context_adaptive_nmpc.md.
+context:
+  curvature_low: 0.005
+  curvature_high: 0.065
+  preview_percentile: 85.0
+  acceleration_low: 0.15
+  acceleration_high: 1.05
+  reverse_base_demand: 0.35
+  cusp_start_distance: 1.875
+  cusp_full_distance: 0.30
+  tau_rise: 0.20
+  tau_fall: 0.80
+  slew_rise: 3.0
+  slew_fall: 1.5
+  beta_start_distance: 1.50
+  beta_full_distance: 0.50
+  beta_horizon_ramp_s: 0.50
+weights_low:
+  q_y: 3.2
+  q_psi: 2.4
+  q_v: 1.8
+  q_a: 0.12
+  r_delta: 0.24
+  q_jerk: 0.07
+  q_steer_rate: 0.28
+weights_high:
+  q_y: 4.8
+  q_psi: 3.6
+  q_v: 2.2
+  q_a: 0.08
+  r_delta: 0.16
+  q_jerk: 0.03
+  q_steer_rate: 0.12
+goal_weights:
+  position: 16.0
+  yaw: 12.0
+  velocity: 8.0

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import time
 
@@ -10,6 +11,7 @@ from nmpc_parking_log import ParkingEvidence
 from nmpc_parking_validation import source_files
 import numpy as np
 from project_support.nmpc.config import load_config
+from project_support.nmpc.context_runtime import ContextRuntime
 from project_support.nmpc.model import tracking_errors
 from project_support.nmpc.parking import ParkingActuatorMap, ParkingNMPC
 from project_support.nmpc.parking_coordinates import actor_predictions
@@ -24,9 +26,12 @@ class ParkingRuntime:
         config, weights, _ = load_config(
             root / 'configs/nmpc_shadow.yaml', root / 'configs/carla.yaml'
         )
-        self.consumer = ParkingNMPC(
-            KinematicNMPC(config, weights), reference, mode, to_axle=planner.axle
-        )
+        solver = KinematicNMPC(config, weights)
+        self.context_runtime = ContextRuntime(
+            root, folder, solver, os.environ.get('NMPC_WEIGHT_MODE', 'fixed'),
+            os.environ.get('NMPC_ADAPTIVE_SHADOW', '0') == '1')
+        self.consumer = ParkingNMPC(solver, reference, mode, to_axle=planner.axle,
+                                    context_runtime=self.context_runtime)
         self.planner = planner
         self.mode, self.folder = mode, folder
         self.segment = 0
@@ -320,6 +325,7 @@ class ParkingRuntime:
 
     def close(self):
         self.log.close()
+        self.context_runtime.close()
         times = [r['solve_time_ms'] for r in self.rows]
         report = {
             'mode': self.mode,

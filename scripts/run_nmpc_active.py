@@ -20,7 +20,13 @@ sys.path.insert(0, str(ROOT / 'ros2_ws/src/project_support'))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage', required=True, choices=('A', 'B', 'C', 'D', 'E', 'FULL'))
+    parser.add_argument('--weight-mode', choices=('fixed', 'adaptive'), default='fixed')
+    parser.add_argument('--adaptive-shadow', action='store_true')
     args = parser.parse_args()
+    if args.adaptive_shadow and args.weight_mode != 'fixed':
+        parser.error('--adaptive-shadow requires --weight-mode fixed')
+    os.environ['NMPC_WEIGHT_MODE'] = args.weight_mode
+    os.environ['NMPC_ADAPTIVE_SHADOW'] = '1' if args.adaptive_shadow else '0'
     calibration = hashlib.sha256((ROOT/'configs/nmpc_actuator.yaml').read_bytes()
                                  + (ROOT/'configs/nmpc_steering_map.csv').read_bytes()).hexdigest()
     previous = {'B': 'A', 'C': 'B', 'D': 'C', 'E': 'D', 'FULL': 'E'}.get(args.stage)
@@ -44,7 +50,9 @@ def main():
     print('ACTIVE EVIDENCE ' + str(directory), flush=True)
     report = dict(stage=args.stage, status='RUNNING', cleanup_errors=[], actuator_config_sha256=calibration)
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    node = NMPCActiveNode(ROOT, directory, mode='nmpc_shadow' if args.stage == 'A' else 'nmpc_active')
+    node = NMPCActiveNode(
+        ROOT, directory, mode='nmpc_shadow' if args.stage == 'A' else 'nmpc_active',
+        weight_mode=args.weight_mode, adaptive_shadow=args.adaptive_shadow)
     executor = SingleThreadedExecutor()
     executor.add_node(node)
     ros_thread = threading.Thread(target=executor.spin, name='nmpc_ros', daemon=True)
@@ -297,6 +305,8 @@ def main():
         executor.shutdown(timeout_sec=5.)
         ros_thread.join(timeout=5.)
         report['nmpc'] = node.close_evidence()
+        if report['nmpc']['failure']:
+            report['status'] = 'FAILED'
         node.destroy_node()
         rclpy.shutdown()
         save()

@@ -177,7 +177,7 @@ class CarlaViewer(threading.Thread):
         c = self.config['camera']
         if self.client is None:
             self.client = self.api.Client(c['host'], c['port'])
-            self.client.set_timeout(0.5)
+            self.client.set_timeout(c.get('rpc_timeout_s', 0.5))
         world = self.client.get_world()
         snapshot = world.get_snapshot()
         probe = (world.id, snapshot.frame)
@@ -367,7 +367,11 @@ class CarlaViewer(threading.Thread):
                     if time.monotonic() - self.last_warning > 5:
                         self.log(f'Demo HUD: {exc}')
                         self.last_warning = time.monotonic()
-                    self.disconnect()
+                    # A slow read is not a new world/ego. Keep our sensors rather
+                    # than forcing another GPU allocation while CARLA is busy.
+                    transient = 'time-out' in str(exc).lower() or 'timeout' in str(exc).lower()
+                    if not (transient and self.world is not None and self.camera is not None):
+                        self.disconnect()
                     self.stop_event.wait(1.0)
         except Exception as exc:
             self.log(f'Demo HUD camera worker stopped: {exc}')

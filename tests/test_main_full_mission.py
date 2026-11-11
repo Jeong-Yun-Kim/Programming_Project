@@ -25,6 +25,19 @@ def test_main_defaults_and_maneuver():
     assert parse_args(['clean']).stage == 'clean'
 
 
+def test_collision_evidence_failure_never_drops_the_contact():
+    """Optional diagnostic details must never suppress collision rejection."""
+    from main_mission_telemetry import MainTelemetry
+    state = NS(collisions=[], sensor=NS(id=7), ego=NS(id=2), phase='PARKING')
+    event = NS(frame=123, other_actor=NS(id=0, type_id='static.static'))
+    # Missing optional CARLA detail must not suppress the original safety event.
+    MainTelemetry.collision_event(state, event)
+    assert len(state.collisions) == 1
+    assert state.collisions[0]['frame'] == 123
+    assert state.collisions[0]['other_type'] == 'static.static'
+    assert state.collisions[0]['diagnostic_error']
+
+
 @pytest.mark.parametrize('args', [['invalid'], ['stack', '--keep-parking-scene'],
                                   ['mission', '--npc'], ['mission', '--config'],
                                   ['stack', 'carla_wall_step_s:=0.1']])

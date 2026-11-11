@@ -34,12 +34,58 @@ def data(config):
     return HudData(config, load_assets(config, ROOT))
 
 
+def test_adaptive_context_is_live_and_expires(config):
+    clock = [10.0]
+    data = HudData(config, load_assets(config, ROOT), clock=lambda: clock[0])
+    data.put('nmpc_context', {
+        'weight_mode': 'adaptive', 'alpha': .7, 'beta': .2,
+        'solver_time_ms': 8., 'reference_v': -.4, 'e_y': .03})
+    live = data.snapshot()
+    assert live['controller'] == 'Context-Adaptive NMPC'
+    assert live['adaptive']['alpha'] == .7 and live['adaptive']['beta'] == .2
+    assert live['target'] == -.4 and live['cte'] == .03
+    clock[0] += config['hud']['stale_s'] + 1
+    assert data.snapshot()['adaptive'] is None
+
+
 def load_analyzer():
     spec = importlib.util.spec_from_file_location(
         'hud_evaluation_parity', ROOT / 'scripts/analyze_experiment.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_completed_controller_identity_retained_but_live_values_expire(config):
+    clock = [10.0]
+    data = HudData(config, load_assets(config, ROOT), clock=lambda: clock[0])
+    begin(data)
+    goal = data.assets['parking']['goal_pose']
+    data.put('nmpc_context', {'weight_mode': 'adaptive', 'alpha': .4, 'beta': 1.})
+    data.parking_event('PARKED')
+    clock[0] += config['hud']['stale_s'] + 1
+    data.carla({'epoch': (1, 2), 'pose': (goal['x'], goal['y'], goal['yaw'])})
+    view = data.snapshot()
+    assert view['phase'] == 'PARKED'
+    assert view['controller'] == 'Context-Adaptive NMPC'
+    assert view['adaptive'] is None
+    begin(data, token='next')
+    assert data.snapshot()['controller'] == 'Stock MPC + PID'
+
+
+def test_nmpc_handoff_without_live_context_never_claims_stock(config):
+    """Identity must not switch to the Stock follower during NMPC preparation."""
+    data = HudData(config, load_assets(config, ROOT))
+    data.log_event({'token': 'nmpc', 'command': 'begin', 'controller': 'nmpc_active'})
+    data.put('nmpc_context', {'weight_mode': 'adaptive', 'alpha': .4, 'beta': 0.})
+    data.parking_event('WAIT_STOP')
+    data.parking_event('PARKING')
+    view = data.snapshot()
+    assert view['controller'] == 'NMPC ACTIVE'
+    assert view['adaptive'] is None
+    assert view.get('target') is None
+    data.put('nmpc_context', {'weight_mode': 'adaptive', 'alpha': .7, 'beta': 0.})
+    assert data.snapshot()['controller'] == 'Context-Adaptive NMPC'
 
 
 @pytest.mark.parametrize('arguments,expected', [
@@ -279,6 +325,31 @@ def test_latest_camera_frame_is_bounded():
     assert slot.get() is None
 
 
+@pytest.mark.parametrize('error,retained', [
+    ('time-out of 2000ms while waiting for the simulator', True),
+    ('World or ego changed; rediscovering', False),
+])
+def test_camera_timeout_retains_sensor_but_world_change_releases(config, data, error, retained):
+    """A delayed RPC retains sensors; a changed world releases them."""
+    worker = CarlaViewer(config, data, log=lambda _: None, carla_api=NS())
+    sensor = worker.owned.add(FakeSensor())
+    worker.camera, worker.world = sensor, NS(id=1)
+    worker.ego = NS(is_alive=True)
+    worker.last_inventory = time.monotonic()
+
+    def observe(_):
+        raise RuntimeError(error)
+
+    def retry_wait(_):
+        assert (sensor.destroyed == 0) == retained
+        worker.stop_event.set()
+
+    worker.observe = observe
+    worker.stop_event.wait = retry_wait
+    worker.run()
+    assert sensor.destroyed == 1 and worker.cleanup_errors == []
+
+
 def test_worker_cleanup_on_partial_sensor_setup_failure(config, data):
     worker = CarlaViewer(config, data, log=lambda message: None, carla_api=NS())
     sensor = FakeSensor()
@@ -420,8 +491,12 @@ def test_fake_world_camera_switch_and_owned_cleanup(config, data):
         with np.errstate(divide='raise', invalid='raise'):
             assert worker.observe({}) == []
         assert data.snapshot()['min_gap'] is None
-        worker.switch_view(2)
-        assert worker.active_view == 2 and len(sensors) == 2
+        for expected, name in enumerate(('HIGH CHASE', 'SIDE', 'TOP', 'CHASE'), start=1):
+            worker.next_view()
+            assert worker.view == expected % 4
+            assert worker.VIEWS[worker.view] == name
+            worker.switch_view(worker.view)
+            assert worker.active_view == expected % 4 and len(sensors) == 2
         assert all(s.destroyed == 0 for s in sensors)
         camera, worker.camera = worker.camera, ego
         with pytest.raises(RuntimeError, match='HUD-owned RGB'):

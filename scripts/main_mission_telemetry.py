@@ -69,8 +69,35 @@ class MainTelemetry(Node):
         import carla
         self.sensor = world.spawn_actor(world.get_blueprint_library().find('sensor.other.collision'),
                                         carla.Transform(), attach_to=ego)
-        self.sensor.listen(lambda e: self.collisions.append(dict(frame=e.frame, other_id=e.other_actor.id,
-                                                                other_type=e.other_actor.type_id)))
+        self.sensor.listen(self.collision_event)
+
+    def collision_event(self, event):
+        """Enrich evidence only: every event still triggers the unchanged rejection."""
+        record = {'frame': event.frame, 'other_id': event.other_actor.id,
+                  'other_type': event.other_actor.type_id}
+        self.collisions.append(record)
+        try:
+            def transform(value):
+                return {'x': value.location.x, 'y': value.location.y, 'z': value.location.z,
+                        'yaw': value.rotation.yaw, 'pitch': value.rotation.pitch,
+                        'roll': value.rotation.roll}
+            record.update(source='main_mission_collision_sensor', sensor_id=self.sensor.id,
+                          ego_id=self.ego.id, epoch=time.time(), parking_phase=self.phase,
+                          event_time=event.timestamp,
+                          sensor_transform=transform(event.transform),
+                          ego_transform=transform(self.ego.get_transform()),
+                          ego_speed=self.ego.get_velocity().length(),
+                          impulse={'x': event.normal_impulse.x, 'y': event.normal_impulse.y,
+                                   'z': event.normal_impulse.z},
+                          contact_location=('unavailable: CARLA CollisionEvent exposes impulse, '
+                                            'not contact point'),
+                          reference_segment='see parking telemetry at matching CARLA frame')
+            try:
+                record['other_transform'] = transform(event.other_actor.get_transform())
+            except RuntimeError as exc:
+                record['other_transform_unavailable'] = str(exc)
+        except Exception as exc:
+            record['diagnostic_error'] = str(exc)
 
     def receive(self, key, message):
         self.trajectories[key] = message

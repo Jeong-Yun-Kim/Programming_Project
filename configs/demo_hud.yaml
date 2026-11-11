@@ -24,7 +24,7 @@ hud:
   context: true
   metrics: true
   minimap: false
-  title: Context-Adaptive MPC
+  title: Context-Adaptive NMPC
   subtitle: Full Mission Demo
   stale_s: 1.5
   signal_range_m: 35.0
@@ -65,6 +65,7 @@ reference:
   # Optional CURRENT run's path.yaml; never automatically load historical plans.
   parking_path_file: ''
 topics:
+  nmpc_context: /project/nmpc/context
   odometry: /localization/kinematic_state
   trajectory: /planning/trajectory
   acceleration: /localization/acceleration

@@ -2,8 +2,10 @@
 
 This is a separate development/demo entry point. The existing NPC mission remains
 the obstacle-interaction validation scenario; its runner, validator, bridge and
-historical evidence are unchanged. No NMPC, alpha scheduler or beta scheduler is
-implemented here.
+historical evidence are unchanged. The original Stock entry point below retains
+its behavior. Common NMPC and the context-policy validation entry point are
+documented in [Context-Adaptive NMPC](context_adaptive_nmpc.md), including the
+current live acceptance status and explicit weight-mode command.
 
 ```bash
 # Start Epic CARLA first. Start exactly one interface/stack in terminal 1:

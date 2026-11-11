@@ -24,6 +24,7 @@ import yaml
 
 from .demo_hud_data import yaw_of
 from .nmpc.config import load_config
+from .nmpc.context_runtime import ContextRuntime
 from .nmpc.evidence import FIELDS, source_hashes, statistics
 from .nmpc.road_control import (
     AUTO_TOPIC, HEARTBEAT_TOPIC, NMPC_TOPIC, command_from_solution, populate_control, road_authorized,
@@ -35,13 +36,16 @@ from .nmpc.solver import KinematicNMPC
 class NMPCActiveNode(Node):
     """One serialized 10 Hz solve. No CARLA control, gear, route or normal engage writes."""
 
-    def __init__(self, root, directory, *, mode='nmpc_active'):
+    def __init__(self, root, directory, *, mode='nmpc_active', weight_mode='fixed',
+                 adaptive_shadow=False):
         super().__init__('nmpc_road_controller', enable_rosout=False,
                          parameter_overrides=[Parameter('use_sim_time', value=True)])
         self.root, self.directory, self.mode = Path(root), Path(directory), mode
         self.config, self.weights, self.settings = load_config(
             self.root / 'configs/nmpc_shadow.yaml', self.root / 'configs/carla.yaml')
         self.solver = KinematicNMPC(self.config, self.weights)
+        self.context_runtime = ContextRuntime(self.root, self.directory, self.solver,
+                                              weight_mode, adaptive_shadow)
         self.tracker = RoadReferenceTracker()
         self.inputs = {}
         self.phase = 'WAIT_START'
@@ -58,6 +62,7 @@ class NMPCActiveNode(Node):
         self.clear_client = self.create_client(Trigger, '/vehicle_cmd_gate/service/clear_external_emergency_stop')
         self.clear_future = None
         self.status_pub = self.create_publisher(String, '/project/nmpc/active/status', 10)
+        self.context_pub = self.create_publisher(String, '/project/nmpc/context', 10)
         live = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
         event = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(Odometry, '/localization/kinematic_state', self.on_state, live)
@@ -94,6 +99,7 @@ class NMPCActiveNode(Node):
                     self.root / 'scripts/run_nmpc_active.py', self.root / 'scripts/main_full_mission.py',
                     self.root / 'configs/nmpc_shadow.yaml', self.root / 'configs/carla.yaml']
         sources += [self.root / 'configs/nmpc_actuator.yaml', self.root / 'configs/nmpc_steering_map.csv']
+        sources += [self.root / 'configs/context_adaptive_nmpc.yaml']
         self.metadata = dict(mode=mode, weights=asdict(self.weights), config=asdict(self.config),
                              source_sha256=source_hashes(sources))
         (self.directory / 'metadata.yaml').write_text(yaml.safe_dump(self.metadata))
@@ -306,7 +312,14 @@ class NMPCActiveNode(Node):
         stock = self.inputs.get('stock')
         if stock and wall - stock['receipt'] < .3:
             row.update(a_stock=stock['value'][0], delta_stock=stock['value'][1])
-        result = self.solver.solve(actual, horizon, previous, timestamp=now)
+        policy = self.context_runtime.prepare(self.tracker.reference, self.tracker.projection,
+                                              horizon, now)
+        result = self.solver.solve(actual, horizon, previous, timestamp=now, **policy)
+        self.context_runtime.record(actual, actual, horizon, previous, result, now, 'ROAD',
+                                    signal_phase=self.safety.get('signal_phase', ''),
+                                    route_s=self.safety.get('route_s', ''))
+        self.context_pub.publish(String(data=json.dumps(self.context_runtime.diagnostic,
+                                                        allow_nan=False)))
         self.last_solve = now
         p = horizon.points[0]
         row.update(status=result.status, success=result.success, backend_status=result.backend_status,
@@ -359,6 +372,10 @@ class NMPCActiveNode(Node):
                 self.ownership.event('TAKEOVER', endpoints=self.ownership.endpoints())
 
     def close_evidence(self):
+        try:
+            self.context_runtime.close()
+        except RuntimeError as error:
+            self.failure = self.failure or str(error)
         for f in self.files:
             f.close()
         rows = [r for r in self.rows if r.get('published')]
