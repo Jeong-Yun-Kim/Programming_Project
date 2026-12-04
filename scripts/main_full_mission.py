@@ -130,6 +130,13 @@ def stack(args):
     try:
         report['planner_overlay'] = verify_build(DEFAULT_INSTALL)
         map_path = stack_signal_map(folder)
+        cloud = (map_path / 'pointcloud_map.pcd').resolve()
+        digest = hashlib.sha256()
+        with cloud.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(chunk)
+        report['pointcloud_map'] = {'path': str(cloud), 'size_bytes': cloud.stat().st_size,
+                                    'sha256': digest.hexdigest()}
         _, world = connect()
         report.update(world_id=world.id, before=inventory(world))
         check_inventory(report['before'], require_ego=False)

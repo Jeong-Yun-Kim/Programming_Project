@@ -258,14 +258,13 @@ def main(argv=None):
     if not source.is_dir() or (args.stage and not args.output):
         parser.error('Supply an existing input directory and --output for stage replay')
     folder = (
-        source
-        / 'analysis'
+        ROOT / 'results/nmpc_parking/analysis'
         / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
     )
     if args.output:
         folder = args.output.resolve()
-        if folder.exists() or folder.is_relative_to(source) or source.is_relative_to(folder):
-            parser.error('--output must be a new directory outside the recording')
+    if folder.exists() or folder.is_relative_to(source) or source.is_relative_to(folder):
+        parser.error('--output must be a new directory outside the recording')
     folder.mkdir(parents=True, exist_ok=False)
     if args.stage:
         try:

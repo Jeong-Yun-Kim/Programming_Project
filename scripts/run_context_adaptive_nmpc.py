@@ -47,6 +47,9 @@ def live_proof(path, identity, stage):
     return (isinstance(proof, dict) and proof.get('status') == 'PASS'
             and proof.get('stage') == stage and proof.get('evidence_kind') == 'live'
             and proof.get('source_identity') == identity
+            and (path.name != 'validation.yaml' or stage not in STAGES or
+                 (proof.get('weight_mode') == 'fixed' and
+                  isinstance(proof.get('adaptive_shadow'), bool)))
             and (path.name != 'summary.yaml' or
                  (proof.get('adaptive_shadow') is True and proof.get('weight_mode') == 'fixed')))
 
@@ -135,6 +138,7 @@ def full_mission(folder, mode, shadow, context_results):
             stderr=subprocess.STDOUT,
         )
         child = None
+        observer_lost = False
         try:
             end = time.monotonic() + 10
             graph = folder / 'ownership_observer.jsonl'
@@ -146,6 +150,12 @@ def full_mission(folder, mode, shadow, context_results):
                 child = subprocess.Popen(
                     command, cwd=ROOT, env=environment, stdout=stream, stderr=subprocess.STDOUT
                 )
+                while child.poll() is None:
+                    if observer.poll() is not None:
+                        observer_lost = True
+                        child.send_signal(signal.SIGINT)
+                        break
+                    time.sleep(.1)
                 code = child.wait()
         finally:
             try:
@@ -153,28 +163,18 @@ def full_mission(folder, mode, shadow, context_results):
                     child.send_signal(signal.SIGINT)
                     child.wait(timeout=100)
             finally:
-                (folder / 'stop_observer').touch(exist_ok=False)
                 try:
+                    (folder / 'stop_observer').touch(exist_ok=False)
                     observer.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     observer.terminate()
                     observer.wait(timeout=5)
                     raise RuntimeError('Passive handoff observer did not finish')
-    if observer.returncode:
+                finally:
+                    if child is not None:
+                        full = record_full_run(folder, child.returncode)
+    if observer_lost or observer.returncode:
         raise RuntimeError(f'Passive handoff observer exited with {observer.returncode}')
-    # Bind to this child even if a second process has produced a report nearby.
-    lines = (folder / 'full.log').read_text().splitlines()
-    locations = [line.removeprefix('ACTIVE EVIDENCE ').strip() for line in lines
-                 if line.startswith('ACTIVE EVIDENCE ')]
-    if code and not locations:
-        reason = next((line for line in reversed(lines) if line.strip()), 'no child diagnostic')
-        raise RuntimeError(f'FULL exited {code} before creating evidence: {reason}')
-    if len(locations) != 1:
-        raise RuntimeError('Child did not identify one FULL road evidence directory')
-    full = Path(locations[0]).resolve()
-    if full.parent != ROOT / 'results/nmpc_active/FULL':
-        raise RuntimeError('Child reported an unexpected FULL evidence directory')
-    (folder / 'full_directory.txt').write_text(str(full) + '\n')
     print('FULL', full, 'exit', code, flush=True)
     if code:
         raise RuntimeError('Main Full Mission failed; raw evidence preserved')
@@ -194,6 +194,24 @@ def full_mission(folder, mode, shadow, context_results):
     write_yaml(folder / 'summary.yaml', summary)
     if summary['status'] != 'PASS':
         raise RuntimeError('Context/strict acceptance failed')
+
+
+def record_full_run(folder, code):
+    """Preserve the child run ID even when the observer or parent fails."""
+    lines = (folder / 'full.log').read_text().splitlines()
+    locations = [line.removeprefix('ACTIVE EVIDENCE ').strip() for line in lines
+                 if line.startswith('ACTIVE EVIDENCE ')]
+    if code and not locations:
+        reason = next((line for line in reversed(lines) if line.strip()), 'no child diagnostic')
+        raise RuntimeError(f'FULL exited {code} before creating evidence: {reason}')
+    if len(locations) != 1:
+        raise RuntimeError('Child did not identify one FULL road evidence directory')
+    full = Path(locations[0]).resolve()
+    if full.parent != ROOT / 'results/nmpc_active/FULL':
+        raise RuntimeError('Child reported an unexpected FULL evidence directory')
+    with (folder / 'full_directory.txt').open('x') as stream:
+        stream.write(str(full) + '\n')
+    return full
 
 
 def main():
@@ -223,7 +241,7 @@ def main():
                     {
                         'status': 'PASS',
                         'parking_prerequisite': str(proof),
-                        'source_identity': source_identity(ROOT),
+                        'source_identity': source_identity(ROOT, 'parking'),
                     }
                 )
             )

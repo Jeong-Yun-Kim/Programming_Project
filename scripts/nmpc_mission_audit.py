@@ -5,6 +5,7 @@ import csv
 from datetime import datetime, timezone
 import json
 import math
+from pathlib import PurePosixPath
 import re
 
 import numpy as np
@@ -13,6 +14,7 @@ import yaml
 from analyze_nmpc_active import analyze as analyze_road  # noqa: E402,I100
 from nmpc_parking_validation import analyze as analyze_parking  # noqa: E402,I100
 from nmpc_parking_validation import error_metrics  # noqa: E402,I100
+from nmpc_source_identity import verify_snapshot  # noqa: E402,I100
 from project_support.nmpc.evidence import statistics  # noqa: E402,I100
 
 
@@ -34,6 +36,22 @@ def nonfinite(rows):
     return counts
 
 
+def road_source_receipt(full, road_summary, replay):
+    """Resolve archived receipt labels without opening the original absolute paths."""
+    recorded = yaml.safe_load((full / 'metadata.yaml').read_text())['source_sha256']
+    if not isinstance(recorded, dict) or recorded != road_summary['metadata']['source_sha256']:
+        raise ValueError('Road metadata and final summary have different source receipts')
+    labels = [PurePosixPath(label) for label in recorded]
+    anchors = [p for p in labels if p.parts[-2:] == ('scripts', 'run_nmpc_active.py')]
+    if len(anchors) != 1:
+        raise ValueError('Road source receipt lacks a unique runner path')
+    base = anchors[0].parents[1]
+    relative = {p.relative_to(base).as_posix(): recorded[str(p)] for p in labels}
+    if len(relative) != len(recorded):
+        raise ValueError('Duplicate Road source receipt labels')
+    return verify_snapshot(full / 'source', relative, allow_absent_python=replay)
+
+
 def audit_mission(root, folder, full, mission, *, replay):
     """Read the road, parking and passive observer streams of one mission."""
     validation = yaml.safe_load((full / 'validation.yaml').read_text())
@@ -42,12 +60,16 @@ def audit_mission(root, folder, full, mission, *, replay):
     parking = parking_result.parent
     parking_report = yaml.safe_load((parking / 'result.yaml').read_text())
     road_analysis = analyze_road(full)
+    road_receipt = road_source_receipt(full, road_analysis['summary'], replay)
+    road_analysis['source_receipt'] = road_receipt
     parking_analysis = analyze_parking(root, parking, 'active_full', replay=replay)
     if 'solver' not in parking_analysis:
         raise ValueError(f"Parking evidence incomplete: {parking_analysis.get('error', parking)}")
     road_rows = read_csv(full / 'control.csv')
     road_solves = [r for r in road_rows if r['solve_attempted'] == 'True']
     road_driving = [r for r in road_rows if r['published'] == 'True']
+    if not road_solves or not road_driving:
+        raise ValueError('No observed Road solves or command publications')
     parking_rows = read_csv(parking / 'parking_control.csv')
     parking_motion = [r for r in parking_rows if r['phase'] == 'FOLLOW']
     parking_predictions = [json.loads(line) for line in
@@ -83,6 +105,8 @@ def audit_mission(root, folder, full, mission, *, replay):
                      and float(road_solves[0]['sim_time']) <= r['sim']
                      <= float(road_solves[-1]['sim_time'])]
     park_observed = [r for r in observed if r['phase'] == 'PARKING']
+    if len(road_observed) < 2 or len(park_observed) < 2:
+        raise ValueError('Insufficient observer samples in Road or Parking for handoff')
     road_parking_messages = (max(r['messages']['parking'] for r in road_observed)
                              - min(r['messages']['parking'] for r in road_observed))
     parking_road_messages = (max(r['messages']['road'] for r in park_observed)
@@ -98,6 +122,7 @@ def audit_mission(root, folder, full, mission, *, replay):
         'parking_nmpc': parking_analysis['solver']['mode'] == 'nmpc_parking_active',
         'parking_strict_acceptance': parking_analysis['status'] == 'PASS',
         'road_no_failure': not road_analysis['summary']['failure'],
+        'road_source_receipt': not road_receipt['problems'],
         'road_counts_match_raw': (road_summary['publications'] == len(road_driving)
                                   and road_summary['solves'] == len(road_solves)
                                   and road_summary['successes'] == sum(
@@ -180,33 +205,52 @@ def audit_mission(root, folder, full, mission, *, replay):
 def add_handoff_checks(report, full, mission, folder, controls):
     """Check stopped release, acquisition and command ordering independently."""
     ownership = yaml.safe_load((full / 'controller_ownership.yaml').read_text())
-    release, = [e for e in ownership['events'] if e['action'] == 'RELEASED']
+    releases = [e for e in ownership['events'] if e['action'] == 'RELEASED']
+    if len(releases) != 1:
+        raise ValueError(f'Expected one Road ownership release, found {len(releases)}')
+    release = releases[0]
     events = [json.loads(line) for line in
               (folder / 'handoff_events.jsonl').read_text().splitlines()]
     states = [e for e in events if e['kind'] == 'odometry']
     graphs = [json.loads(line) for line in
               (folder / 'ownership_observer.jsonl').read_text().splitlines()]
     released_at = release['wall_time']
-    state = [e for e in states if e['epoch'] <= released_at][-1]
+    prior = [e for e in states if e['epoch'] <= released_at]
+    if not prior:
+        raise ValueError('No odometry evidence before Road ownership release')
+    state = prior[-1]
     stable = []
-    for row in reversed([e for e in states if e['epoch'] <= released_at]):
+    for row in reversed(prior):
         if abs(row['state']['speed_mps']) > .05:
             break
         stable.append(row)
+    if not stable:
+        raise ValueError('No observed standstill at Road ownership release')
     hold_sim = stable[0]['state']['stamp'] - stable[-1]['state']['stamp']
     gaps = [b['state']['stamp'] - a['state']['stamp']
             for a, b in zip(reversed(stable), list(reversed(stable))[1:])]
-    last = [r for r in controls if r['published'] == 'True'][-1]
-    first_release = [r for r in controls if r['status'] == 'NMPC_ROAD_RELEASED'][0]
+    published = [r for r in controls if r['published'] == 'True']
+    release_rows = [r for r in controls if r['status'] == 'NMPC_ROAD_RELEASED']
+    if not published or not release_rows:
+        raise ValueError('Missing Road command publication or release record')
+    last, first_release = published[-1], release_rows[0]
     acquired_at = report['parking_acquisition']['wall_time']
-    acquired_state = [e for e in states if e['epoch'] <= acquired_at][-1]
+    prior = [e for e in states if e['epoch'] <= acquired_at]
+    if not prior:
+        raise ValueError('Missing odometry before Parking ownership acquisition')
+    acquired_state = prior[-1]
     movement = [e for e in events if e['kind'] == 'parking_command' and e['command'][0] > 0]
-    first_move = movement[0]
-    removed = [g for g in graphs if g['epoch'] >= released_at and not g['publishers']['road']][0]
+    removals = [g for g in graphs if g['epoch'] >= released_at and not g['publishers']['road']]
+    if not movement or not removals:
+        raise ValueError('Missing parking movement or Road publisher removal evidence')
+    first_move, removed = movement[0], removals[0]
     road_after = [e for e in events if e['kind'] == 'road_command' and e['epoch'] >= acquired_at]
     premature_movement = [e for e in movement if e['epoch'] <= released_at]
     manager = (mission / 'mission/road.log').read_text()
-    goal_line, = [line for line in manager.splitlines() if 'Goal held:' in line]
+    holds = [line for line in manager.splitlines() if 'Goal held:' in line]
+    if len(holds) != 1:
+        raise ValueError(f'Expected one Main goal hold record, found {len(holds)}')
+    goal_line = holds[0]
     match = re.search(r'hold=([0-9.]+) s', goal_line)
     if match is None:
         raise ValueError('Main goal hold duration missing from road.log')

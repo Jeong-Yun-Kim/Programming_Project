@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'ros2_ws/src/project_support'))
-from nmpc_parking_validation import analyze, require_prerequisite, STAGES  # noqa: E402,I100
+from nmpc_parking_validation import (  # noqa: E402,I100
+    analyze, require_prerequisite, STAGES, weight_request)
 
 
 def prepare(folder):
@@ -119,6 +121,16 @@ def main():
     parser.add_argument('--stage', required=True, choices=STAGES)
     parser.add_argument('--prerequisite', type=Path)
     args = parser.parse_args()
+    # Standalone parking admission proves fixed actual weights only (optionally
+    # with the adaptive shadow). Reject an environment adaptive request before
+    # CARLA is imported, the ego is prepared or evidence is created.
+    try:
+        weight_mode, adaptive_shadow = weight_request(os.environ)
+    except ValueError as error:
+        parser.error(str(error))
+    if weight_mode != 'fixed':
+        parser.error('Standalone parking admission runs fixed actual weights; adaptive '
+                     'parking is admitted only in the integrated Full Mission handoff')
     through = STAGES.index(args.stage) - 1
     if through >= 0:
         require_prerequisite(ROOT, through, args.prerequisite)
@@ -157,8 +169,11 @@ def main():
                 '--parking-prerequisite',
                 str(args.prerequisite),
             ]
+        environment = dict(os.environ, NMPC_WEIGHT_MODE='fixed',
+                           NMPC_ADAPTIVE_SHADOW='1' if adaptive_shadow else '0')
         with (folder / 'parking.log').open('x') as stream:
-            child = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT)
+            child = subprocess.run(command, cwd=ROOT, env=environment, stdout=stream,
+                                   stderr=subprocess.STDOUT)
         reports = list((folder / 'parking').glob('*/result.yaml'))
         if len(reports) != 1:
             raise RuntimeError('Expected one parking evidence directory')

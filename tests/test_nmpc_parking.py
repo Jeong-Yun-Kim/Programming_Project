@@ -712,3 +712,129 @@ def test_evidence_write_failure_is_latched_for_controller(tmp_path, monkeypatch)
         log.check()
     with pytest.raises(RuntimeError, match='simulated storage failure'):
         log.close()
+
+
+# Weight-mode admission: standalone parking stages drive fixed weights only; an
+# adaptive parking request is admitted solely in the integrated active handoff
+# with the current full-identity shadow PASS. Every check precedes CARLA import.
+def standalone(monkeypatch, tmp_path, stage='shadow', **env):
+    import run_nmpc_parking
+
+    for key in ('NMPC_WEIGHT_MODE', 'NMPC_ADAPTIVE_SHADOW'):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setitem(sys.modules, 'carla', None)                  # CARLA import fails
+    monkeypatch.setattr(run_nmpc_parking, 'ROOT', tmp_path)           # never touch results/
+    launched = []
+
+    def prepare(folder):
+        import carla  # noqa: F401  # mirrors the real prepare() import
+
+    def child(command, *, cwd, env, stdout, stderr):
+        launched.append(env)
+        return NS(returncode=0)
+
+    monkeypatch.setattr(run_nmpc_parking.subprocess, 'run', child)
+    monkeypatch.setattr(sys, 'argv', ['run_nmpc_parking.py', '--stage', stage])
+    return run_nmpc_parking, prepare, launched
+
+
+@pytest.mark.parametrize('env', [
+    {'NMPC_WEIGHT_MODE': 'adaptive'},
+    {'NMPC_WEIGHT_MODE': 'Adaptive'},
+    {'NMPC_WEIGHT_MODE': ''},
+    {'NMPC_ADAPTIVE_SHADOW': 'yes'},
+    {'NMPC_WEIGHT_MODE': 'adaptive', 'NMPC_ADAPTIVE_SHADOW': '1'},
+], ids=['adaptive', 'case', 'empty', 'shadow-flag', 'adaptive-shadow'])
+def test_standalone_parking_rejects_non_fixed_request_before_carla(
+        monkeypatch, tmp_path, capsys, env):
+    runner, prepare, launched = standalone(monkeypatch, tmp_path, **env)
+    monkeypatch.setattr(runner, 'prepare', lambda folder: pytest.fail('prepared the ego'))
+    with pytest.raises(SystemExit) as rejected:
+        runner.main()
+    assert rejected.value.code == 2 and not launched
+    assert not (tmp_path / 'results').exists()                        # no evidence created
+    error = capsys.readouterr().err
+    assert 'NMPC_' in error or 'fixed actual weights' in error
+
+
+@pytest.mark.parametrize('env,shadow', [
+    ({}, '0'), ({'NMPC_WEIGHT_MODE': 'fixed'}, '0'),
+    ({'NMPC_WEIGHT_MODE': 'fixed', 'NMPC_ADAPTIVE_SHADOW': '1'}, '1'),
+])
+def test_standalone_parking_child_runs_pinned_fixed_weights(monkeypatch, tmp_path, env, shadow):
+    runner, _, launched = standalone(monkeypatch, tmp_path, **env)
+    monkeypatch.setattr(runner, 'prepare', lambda folder: None)
+    assert runner.main() == 2                       # fake child wrote no parking evidence
+    environment, = launched
+    assert environment['NMPC_WEIGHT_MODE'] == 'fixed'
+    assert environment['NMPC_ADAPTIVE_SHADOW'] == shadow
+
+
+def parking_main(monkeypatch, argv, proof=None, **env):
+    """Run run_parking.main() only through its pre-CARLA admission checks."""
+    import run_context_adaptive_nmpc
+    import run_parking
+
+    for key in ('NMPC_WEIGHT_MODE', 'NMPC_ADAPTIVE_SHADOW'):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    calls = []
+
+    def shadow(results, full_identity):
+        calls.append(full_identity)
+        if proof is None:
+            raise RuntimeError('Current-source adaptive shadow Full Mission PASS is required')
+        return proof
+
+    monkeypatch.setattr(run_context_adaptive_nmpc, 'require_shadow_proof', shadow)
+    monkeypatch.setitem(sys.modules, 'carla', None)
+    monkeypatch.setattr(sys, 'argv', ['run_parking.py', *argv])
+    return run_parking.main, calls
+
+
+ACTIVE = ['--parking-controller-mode', 'nmpc_parking_active']
+
+
+@pytest.mark.parametrize('argv', [
+    ['drive', *ACTIVE],
+    ['drive', '--parking-controller-mode', 'nmpc_parking_shadow'],
+    ['handoff', '--parking-controller-mode', 'nmpc_parking_shadow'],
+    ['plan', *ACTIVE],
+], ids=['standalone-active', 'standalone-shadow', 'handoff-shadow-controller', 'plan'])
+def test_parking_rejects_adaptive_outside_integrated_active_handoff(monkeypatch, capsys, argv):
+    main, calls = parking_main(monkeypatch, argv, proof='unused', NMPC_WEIGHT_MODE='adaptive')
+    with pytest.raises(SystemExit) as rejected:
+        main()
+    assert rejected.value.code == 2 and not calls
+    assert 'integrated' in capsys.readouterr().err
+
+
+def test_integrated_adaptive_handoff_requires_current_full_shadow_proof(monkeypatch, capsys):
+    pytest.importorskip('ament_index_python', reason='source ROS 2 (ament index) first')
+    from nmpc_source_identity import source_identity
+
+    main, calls = parking_main(monkeypatch, ['handoff', *ACTIVE], NMPC_WEIGHT_MODE='adaptive')
+    with pytest.raises(SystemExit) as rejected:
+        main()
+    assert rejected.value.code == 2 and 'shadow' in capsys.readouterr().err.lower()
+    assert calls == [source_identity(ROOT, 'full')]
+    # With the proof, admission passes and the existing prerequisite gate is next.
+    main, calls = parking_main(monkeypatch, ['handoff', *ACTIVE], proof=Path('shadow.yaml'),
+                               NMPC_WEIGHT_MODE='adaptive')
+    with pytest.raises(RuntimeError, match='predecessor PASS'):
+        main()
+    assert calls == [source_identity(ROOT, 'full')]
+
+
+@pytest.mark.parametrize('argv,env', [
+    (['handoff', *ACTIVE], {'NMPC_WEIGHT_MODE': 'fixed'}),            # fixed handoff: no gate
+    (['drive'], {'NMPC_WEIGHT_MODE': 'adaptive'}),                    # Stock follower unchanged
+], ids=['fixed-handoff', 'stock-follower'])
+def test_fixed_and_stock_parking_do_not_need_shadow_proof(monkeypatch, argv, env):
+    main, calls = parking_main(monkeypatch, argv, **env)
+    with pytest.raises((RuntimeError, ImportError)):                  # prerequisite or CARLA
+        main()
+    assert not calls

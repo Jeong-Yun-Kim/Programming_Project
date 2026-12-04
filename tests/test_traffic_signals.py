@@ -9,7 +9,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'ros2_ws/src/project_support'))
-from project_support.traffic_signal_mapping import SignalMap, load_mapping, verify_mapping, tags, sha256
+from project_support.traffic_signal_mapping import (
+    load_mapping, sha256, SignalMap, tags, verify_mapping,
+)
 from project_support.traffic_signal_validation import Sequence, SignalOverride
 
 MAPPING = ROOT/'configs/generated/traffic_signals/traffic_signal_mapping.yaml'

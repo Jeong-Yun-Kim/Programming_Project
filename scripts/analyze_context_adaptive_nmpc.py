@@ -286,8 +286,10 @@ def cusp_beta_evidence(parking, path_cusps):
     peaks = {}
     for sid, group in groups.items():
         values = numbers(group, 'beta')
-        peaks[sid] = (max(values) if values and len(values) == len(group)
-                      and all(map(math.isfinite, values)) else None)
+        observed = (values and len(values) == len(group)
+                    and any(row['phase'] == 'FOLLOW' for row in group)
+                    and all(0 <= value <= 1 for value in values))
+        peaks[sid] = max(values) if observed else None
     maximum = max(peaks.values()) if all(v is not None for v in peaks.values()) else None
     return groups, peaks, maximum
 
@@ -397,6 +399,9 @@ def analyze_context(context_run, full, mission, output, *, replay, identity=None
     checks = {
         'expected_cusp_observations': cusp_maximum is not None,
         'beta_zero_at_observed_cusps': cusp_maximum == 0.0,
+        'road_and_signal_beta_zero': all(beta_summary[k] == 0.0 for k in
+                                         ('road_maximum', 'signal_maximum',
+                                          'Parking_Approach_maximum')),
         'strict_full_acceptance': acceptance['status'] == 'PASS',
         'context_finite': counts['nonfinite'] == 0,
         'context_flags_present': all(
@@ -537,6 +542,17 @@ def analyze_context(context_run, full, mission, output, *, replay, identity=None
         'strict_handoff': acceptance['strict_handoff'],
         'graphs': ['alpha_beta_timeline.png', 'weights_timeline.png'],
     }
+    if replay:
+        receipt = acceptance['parking']['source_receipt']
+        road_receipt = acceptance['road']['source_receipt']
+        summary['source_verification'] = {
+            'parking_python_snapshot': ('INTEGRITY_CHECK_FAILED' if receipt['problems']
+                                        else receipt['python_snapshot']),
+            'parking_absent_python_count': len(receipt['absent_python']),
+            'road_receipt_valid': not road_receipt['problems'],
+            'road_absent_python_count': len(road_receipt['absent_python']),
+            'road_verified_files': road_receipt['verified'],
+        }
     return summary
 
 
@@ -552,8 +568,16 @@ def replay_run(context_run, full, mission, output):
     if failure.exists():
         summary.update(status='FAILED', original_status='FAILED',
                        original_failure=read_report(failure))
+    elif verdict.get('status') == 'FAILED':
+        summary.update(status='FAILED', reason='Original context approval failed')
     if full is not None and mission is not None:
-        validation = check_run_links(context_run, full, mission)
+        try:
+            validation = check_run_links(context_run, full, mission)
+        except (OSError, ValueError, TypeError, LookupError, yaml.YAMLError) as error:
+            summary['error'] = f'Cannot link supplied raw runs: {error}'
+            if verdict.get('status') == 'PASS':
+                summary['status'] = 'FAILED'
+            return summary
         if validation.get('status') == 'FAILED':
             summary.update(status='FAILED', road_failure=validation.get('nmpc', {}).get('failure')
                            or validation.get('error'), road_run=str(full))
@@ -566,10 +590,31 @@ def replay_run(context_run, full, mission, output):
                     'first_fault_status': faults[0]['status'] if faults else None,
                     'reasons': sorted({r['failure'] for r in faults}),
                 }
-    if summary['status'] == 'FAILED' or not verdict:
+            main_report = mission / 'result.yaml'
+            if main_report.is_file():
+                main_result = read_report(main_report)
+                summary['main_failure'] = {k: main_result[k] for k in
+                                           ('status', 'error', 'trajectory_stale_diagnostics')
+                                           if k in main_result}
+            summary['parking_lease_faults'] = [
+                {'run': path.parent.name, 'fault': fault}
+                for path in sorted((mission / 'parking').glob('*/result.yaml'))
+                if (fault := read_report(path).get('parking_lease_fault'))
+            ]
+        elif validation.get('status') == 'RUNNING':
+            summary['reason'] = 'Road recording has no terminal validation'
+            if verdict.get('status') == 'PASS':
+                summary['status'] = 'FAILED'
+            return summary
+    if summary['status'] == 'FAILED' or not verdict or verdict.get('status') == 'RUNNING':
         return summary
     if verdict.get('status') != 'PASS':
         summary.update(status='FAILED', reason='Original context approval did not pass')
+        return summary
+    original_checks = verdict.get('checks')
+    if not isinstance(original_checks, dict) or not original_checks or not all(
+            passed is True for passed in original_checks.values()):
+        summary.update(status='FAILED', reason='Original PASS lacks a passing set of checks')
         return summary
     if not full or not mission:
         raise ValueError('Recomputing an accepted run requires --road-run and --main-run')

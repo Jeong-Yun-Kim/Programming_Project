@@ -7,6 +7,7 @@ from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import json
 import math
+import os
 from pathlib import Path
 import signal
 import sys
@@ -258,8 +259,20 @@ class RosOwner:
             self.rclpy.shutdown()
 
 
+def adaptive_handoff_admission():
+    """
+    Require the current full-identity adaptive shadow PASS (integrated handoff only).
+
+    Reuses the road runner's gate, imported lazily so the standalone parking
+    scope does not depend on the road runner or context analysis; an adaptive
+    handoff is admitted by, and bound to, the full scope.
+    """
+    from nmpc_source_identity import source_identity
+    from run_nmpc_active import adaptive_admission
+    return adaptive_admission(source_identity(ROOT, 'full'))
+
+
 def main():
-    import carla
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('plan', 'drive', 'handoff'))
     parser.add_argument('--fixture', action='store_true', help='Own temporary MKZ; never drive an existing road ego')
@@ -277,6 +290,22 @@ def main():
     parser.add_argument('--parking-active-through', type=int, choices=range(4), default=3)
     parser.add_argument('--parking-prerequisite', type=Path)
     args = parser.parse_args()
+    weight_mode, adaptive_shadow, shadow_proof = 'fixed', False, None
+    if args.parking_controller_mode != 'parking_follower':
+        # Checked before CARLA import: ParkingRuntime reads the same variables.
+        from nmpc_parking_validation import weight_request
+        try:
+            weight_mode, adaptive_shadow = weight_request(os.environ)
+        except ValueError as error:
+            parser.error(str(error))
+        if weight_mode == 'adaptive':
+            if args.mode != 'handoff' or args.parking_controller_mode != 'nmpc_parking_active':
+                parser.error('Adaptive parking weights are admitted only in the integrated '
+                             'active handoff; standalone parking runs fixed actual weights')
+            try:
+                shadow_proof = adaptive_handoff_admission()
+            except RuntimeError as error:
+                parser.error(str(error))
     if args.parking_controller_mode == 'nmpc_parking_active':
         from nmpc_parking_validation import require_prerequisite
         require_prerequisite(ROOT, args.parking_active_through, args.parking_prerequisite,
@@ -285,6 +314,7 @@ def main():
         parser.error('NMPC validation requires the existing sole CARLA interface owner')
     if args.mode == 'handoff' and args.fixture:
         parser.error('handoff uses the existing road ego')
+    import carla
     saved = yaml.safe_load((ROOT/'configs/generated/validation/candidate_0136_verified/validation.yaml').read_text())
     parking = saved['candidate']['parking']
     layout = None
@@ -510,6 +540,8 @@ def main():
                                               abs(float(wheel_local[0][1]-wheel_local[1][1])),
                                               planner)
                 report['parking_controller_mode'] = args.parking_controller_mode
+                report.update(weight_mode=weight_mode, adaptive_shadow=adaptive_shadow,
+                              adaptive_shadow_proof=str(shadow_proof) if shadow_proof else None)
                 if args.parking_controller_mode == 'nmpc_parking_active':
                     from nmpc_parking_lease import LeasePublisher
                     owner.lease = LeasePublisher(owner, folder)

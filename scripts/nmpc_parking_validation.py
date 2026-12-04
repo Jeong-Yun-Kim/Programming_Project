@@ -1,5 +1,6 @@
 """Evidence-based stage admission and parking NMPC acceptance/metrics."""
 
+from bisect import bisect_left, bisect_right
 import csv
 import json
 import math
@@ -29,8 +30,42 @@ CUSP_TERMINAL_SPEED_MPS = 0.1
 SEGMENT_MOTION_M = 0.5
 MOVING_SPEED_MPS = 0.05
 TIME_EPS = 1e-6
+# Validated reverse_candidate_0136 maneuver: forward/reverse/forward/reverse,
+# three cusps. Fixed independently so a shortened path+report pair fails.
+REFERENCE_DIRECTIONS = (1, -1, 1, -1)
+POSE_EPS = 1e-6
+# Measured actor origin at the cusp event (supervisor switches at <0.17 m;
+# largest accepted observation 0.17 m).
+CUSP_REACH_M = 0.3
+# Logged distance_to_cusp is the runtime's remaining arc length on the active
+# segment polyline (ReferenceTrajectory.project), not the straight-line
+# distance, which differs by up to 0.106 m at 0.15 m accepted lateral error.
+# Recomputing it from path.yaml reproduced all 1387 archived near samples to
+# 4e-14 m; the logged actor pose equals the telemetry pose of the same tick.
+NEAR_TAIL_M = 1.0
+DISTANCE_AGREEMENT_M = 1e-3
+PARKING_CORRIDOR_M = 0.6  # ParkingNMPC projection max_distance
+WEIGHT_MODES = ('fixed', 'adaptive')
 __all__ = ['STAGES', 'analyze', 'cusp_evidence', 'error_metrics', 'require_prerequisite',
-           'source_identity']
+           'source_identity', 'weight_request']
+
+
+def weight_request(environ):
+    """
+    Return the requested ``(weight_mode, adaptive_shadow)`` of a parking NMPC run.
+
+    Reads the variables ParkingRuntime uses, with its defaults (fixed actual
+    weights, no shadow). Any other value is rejected rather than silently
+    reinterpreted, before CARLA is imported or prepared.
+    """
+    mode = environ.get('NMPC_WEIGHT_MODE', 'fixed')
+    shadow = environ.get('NMPC_ADAPTIVE_SHADOW', '0')
+    if mode not in WEIGHT_MODES or shadow not in ('0', '1'):
+        raise ValueError(
+            f'Invalid NMPC_WEIGHT_MODE={mode!r} / NMPC_ADAPTIVE_SHADOW={shadow!r}')
+    if shadow == '1' and mode != 'fixed':
+        raise ValueError('NMPC_ADAPTIVE_SHADOW=1 requires fixed actual weights')
+    return mode, shadow == '1'
 
 
 def require_prerequisite(root, through, path, *, full_mission=False):
@@ -38,7 +73,9 @@ def require_prerequisite(root, through, path, *, full_mission=False):
     Admit only a live PASS of the expected stage from the current parking source.
 
     A live ``active_full`` PASS of the same source intentionally supersedes
-    every segment-limited stage (it executed all of their segments).
+    every segment-limited stage (it executed all of their segments). Parking
+    admission is proven with fixed actual weights only: the proof's measured
+    ``weight_mode`` must be fixed and its ``adaptive_shadow`` a boolean.
     """
     if path is None:
         raise RuntimeError('Active parking requires predecessor PASS evidence')
@@ -55,6 +92,8 @@ def require_prerequisite(root, through, path, *, full_mission=False):
         or proof.get('stage') not in (expected, 'active_full')
         or not is_identity(proof.get('source_identity'), 'parking')
         or proof.get('source_identity') != current
+        or proof.get('weight_mode') != 'fixed'
+        or not isinstance(proof.get('adaptive_shadow'), bool)
     ):
         raise RuntimeError('Missing current-source predecessor PASS: ' + expected)
     return proof
@@ -85,11 +124,37 @@ def _increasing(values):
     return all(_finite(v) for v in values) and all(b > a for a, b in zip(values, values[1:]))
 
 
-def path_directions(path):
-    """Motion-segment directions of the executed Hybrid A* path (supervisor split)."""
+def path_segments(path):
+    """Split the executed Hybrid A* path exactly as the parking supervisor does."""
     from project_support.hybrid_astar_parking import split_directions
 
-    return [int(segment[-1][3]) for segment in split_directions(path)]
+    return split_directions(path)
+
+
+def path_directions(path):
+    """Motion-segment directions of the executed Hybrid A* path."""
+    return [int(segment[-1][3]) for segment in path_segments(path)]
+
+
+def _stopped(value):
+    """Measured stop speed: finite, nonnegative and below the supervisor threshold."""
+    return _finite(value) and 0 <= value < STOP_SPEED_MPS
+
+
+def _unit(value):
+    return _finite(value) and 0 <= value <= 1
+
+
+def _pose(value):
+    try:
+        pose = [float(v) for v in value[:3]]
+    except (TypeError, ValueError):
+        return None
+    return pose if len(pose) == 3 and all(math.isfinite(v) for v in pose) else None
+
+
+def _same_pose(a, b):
+    return a is not None and b is not None and all(abs(x - y) <= POSE_EPS for x, y in zip(a, b))
 
 
 def _typed_telemetry(rows):
@@ -119,6 +184,8 @@ def _typed_control(rows):
             'segment_id': int(r['segment_id']),
             'direction': int(r['direction']),
             'gear': int(r['gear']),
+            'x': float(r['x']),
+            'y': float(r['y']),
             'distance_to_cusp': _number(r['distance_to_cusp']) if r['distance_to_cusp'] else None,
             'terminal_v_ref': _number(r['terminal_v_ref']),
             'predicted_terminal_v': _number(r['predicted_terminal_v']),
@@ -127,25 +194,63 @@ def _typed_control(rows):
     ]
 
 
-def _horizon(ctl, sid, direction, upper):
-    """Near-cusp NMPC samples of one cusp-ending segment."""
+def _remaining_on_tail(segment, x, y):
+    """Remaining arc length to the segment end and cross-track error of ``(x, y)``."""
+    from project_support.traffic_signal_mapping import project
+
+    points = [{'x': p[0], 'y': p[1]} for p in segment]
+    s = [0.0]
+    for a, b in zip(points, points[1:]):
+        s.append(s[-1] + math.hypot(b['x'] - a['x'], b['y'] - a['y']))
+    first = max(0, bisect_left(s, s[-1] - NEAR_TAIL_M) - 1)
+    try:
+        hit = project({'x': x, 'y': y}, points[first:])
+    except ValueError:
+        return math.nan, math.nan
+    return s[-1] - s[first] - hit['s_m'], hit['error_m']
+
+
+def _telemetry_at(tel, times, t):
+    lo, hi = bisect_left(times, t - TIME_EPS), bisect_right(times, t + TIME_EPS)
+    return tel[lo:hi] if _finite(t) else []
+
+
+def _horizon(ctl, sid, direction, upper, segment, tel):
+    """Near-cusp NMPC samples of one cusp-ending segment, bound to measured geometry."""
     seg = [r for r in ctl if r['segment_id'] == sid]
     follow = [r['sim_time'] for r in seg if r['phase'] == 'FOLLOW']
     near = [
         r for r in seg
-        if _finite(r['distance_to_cusp']) and r['distance_to_cusp'] < CUSP_WINDOW_M
+        if _finite(r['distance_to_cusp']) and 0 <= r['distance_to_cusp'] < CUSP_WINDOW_M
     ]
     times = [r['sim_time'] for r in near]
     finite = bool(seg) and all(
-        _finite(r['distance_to_cusp']) and _finite(r['terminal_v_ref'])
-        and _finite(r['predicted_terminal_v'])
+        _finite(r['distance_to_cusp']) and r['distance_to_cusp'] >= 0
+        and _finite(r['terminal_v_ref']) and _finite(r['predicted_terminal_v'])
         for r in seg
     )
+    # Bind each near sample to the measured actor pose of the same tick and
+    # recompute its remaining distance on the executed path.yaml segment, so
+    # editing only near-cusp log values cannot manufacture an approach.
+    tel_times = [r['time_s'] for r in tel]
+    measured = [_telemetry_at(tel, tel_times, r['sim_time']) for r in near]
+    bound = [len(m) == 1 and abs(m[0]['time_s'] - r['sim_time']) <= TIME_EPS
+             and abs(m[0]['x'] - r['x']) <= POSE_EPS and abs(m[0]['y'] - r['y']) <= POSE_EPS
+             for r, m in zip(near, measured)]
+    geometry = [_remaining_on_tail(segment, r['x'], r['y']) for r in near]
+    gaps = [abs(g[0] - r['distance_to_cusp']) for g, r in zip(geometry, near)]
+    tracks = [g[1] for g in geometry]
     h = {
         'samples': len(near),
         'follow_samples': sum(r['phase'] == 'FOLLOW' for r in near),
         'direction': bool(near) and all(r['direction'] == direction for r in near),
         'finite': finite,
+        'telemetry_bound': bool(bound) and all(bound),
+        'position_consistent': bool(gaps) and all(_finite(g) for g in gaps + tracks)
+        and max(gaps) <= DISTANCE_AGREEMENT_M and max(tracks) <= PARKING_CORRIDOR_M,
+        'max_distance_gap_m': max(gaps) if gaps and all(_finite(g) for g in gaps) else None,
+        'max_cross_track_m': max(tracks) if tracks and all(_finite(g) for g in tracks)
+        else None,
         'time': bool(near) and bool(follow) and _increasing(times)
         and times[0] >= follow[0] and times[-1] <= upper + TIME_EPS,
         'terminal_reference_zero': bool(near) and finite
@@ -154,7 +259,8 @@ def _horizon(ctl, sid, direction, upper):
         if near and finite else None,
     }
     h['pass'] = bool(
-        h['samples'] and h['follow_samples'] and h['direction'] and h['finite'] and h['time']
+        h['samples'] and h['follow_samples'] and h['direction'] and h['finite']
+        and h['telemetry_bound'] and h['position_consistent'] and h['time']
         and h['terminal_reference_zero']
         and h['min_predicted_terminal_speed'] < CUSP_TERMINAL_SPEED_MPS
     )
@@ -178,18 +284,17 @@ def _transition(segment, before, after, report, tel, ctl, actual, motion):
     d.update(request_time_s=t_request, confirmation_time_s=t_confirm)
     d['request'] = (
         request.get('from_gear') == before and request.get('to_gear') == after
-        and _number(request.get('speed_mps')) is not None
-        and _number(request.get('speed_mps')) < STOP_SPEED_MPS
+        and _stopped(_number(request.get('speed_mps')))
     )
     window = [r for r in tel
               if t_request - STOP_HOLD_S + 1e-3 <= r['time_s'] <= t_request + TIME_EPS]
     d['stop_samples'] = len(window)
     d['stopped_before_request'] = len(window) >= 3 and all(
-        r['speed_mps'] < STOP_SPEED_MPS and r['brake'] >= 0.99 and r['throttle'] == 0
+        _stopped(r['speed_mps']) and r['brake'] >= 0.99 and r['throttle'] == 0
         and r['actual_gear'] == before and r['segment'] == segment
         and r['phase'] in ('BRAKE', 'SHIFT')
         for r in window
-    )
+    ) and abs(window[-1]['time_s'] - t_request) <= TIME_EPS
     previous = [r['time_s'] for r in tel if r['segment'] == segment - 1 and r['phase'] == 'FOLLOW']
     shifted = [
         a for a in actual
@@ -197,8 +302,8 @@ def _transition(segment, before, after, report, tel, ctl, actual, motion):
         and t_request - TIME_EPS <= a['time_s'] <= t_confirm + TIME_EPS
     ]
     d['actual_gear_change'] = len(shifted) == 1 and (
-        max(shifted[0]['speed_mps'], shifted[0]['previous_speed_mps']) < STOP_SPEED_MPS
-        and shifted[0]['previous_brake'] >= 0.99
+        _stopped(shifted[0]['speed_mps']) and _stopped(shifted[0]['previous_speed_mps'])
+        and _finite(shifted[0]['previous_brake']) and shifted[0]['previous_brake'] >= 0.99
     )
     t_actual = shifted[0]['time_s'] if len(shifted) == 1 else math.nan
     d['actual_time_s'] = t_actual
@@ -208,8 +313,7 @@ def _transition(segment, before, after, report, tel, ctl, actual, motion):
         and _finite(_number(confirmation.get('request_time_s')))
         and abs(_number(confirmation.get('request_time_s')) - t_request) <= TIME_EPS
         and _finite(hold) and hold >= CONFIRM_HOLD_S - TIME_EPS
-        and _number(confirmation.get('speed_mps')) is not None
-        and _number(confirmation.get('speed_mps')) < STOP_SPEED_MPS
+        and _stopped(_number(confirmation.get('speed_mps')))
         and t_confirm - t_actual >= CONFIRM_HOLD_S - TIME_EPS
     )
     tel_follow = [r for r in tel if r['segment'] == segment and r['phase'] == 'FOLLOW']
@@ -222,7 +326,7 @@ def _transition(segment, before, after, report, tel, ctl, actual, motion):
         and all(r['actual_gear'] == after for r in tel_follow)
         and all(r['gear'] == after and r['direction'] == after for r in ctl_follow)
         and any(r['signed_speed_mps'] * after > MOVING_SPEED_MPS for r in tel_follow)
-        and d['motion_distance_m'] > SEGMENT_MOTION_M
+        and _finite(d['motion_distance_m']) and d['motion_distance_m'] > SEGMENT_MOTION_M
     )
     # Previous segment FOLLOW ends before the stop window; then request,
     # actual change, confirmation and the first new-gear FOLLOW sample.
@@ -239,43 +343,71 @@ def _transition(segment, before, after, report, tel, ctl, actual, motion):
     return d
 
 
-def cusp_evidence(report, rows, telemetry, directions, stage):
-    """
-    Derive this stage's expected cusps from the actual path and prove each one.
+_CUSP_KEYS = ('from_segment', 'to_segment', 'from_direction', 'to_direction')
 
-    ``directions`` come from the executed path. Segments ``0..last`` are in the
-    stage scope (``last`` is the final segment for shadow/active_full, else the
-    stage's ``through`` segment). Every in-scope cusp-ending segment needs
-    finite, same-direction, time-ordered near-cusp NMPC samples with a zero
-    terminal reference and a near-zero predicted terminal speed. Every
-    in-scope direction change needs, in order, a brake-held standstill, one
-    gear request, one measured actual gear change, the confirmation hold and
-    FOLLOW in the new gear with physical motion in the new direction. A
-    segment-limited stage must stop at its scoped cusp without any request,
-    gear change or FOLLOW of the next segment.
+
+def _cusp_meta(cusps):
+    if not isinstance(cusps, list) or not all(isinstance(c, dict) for c in cusps):
+        return None
+    return [{k: c.get(k) for k in _CUSP_KEYS} for c in cusps]
+
+
+def _segment_meta(segments):
+    if not isinstance(segments, list) or not all(isinstance(s, dict) for s in segments):
+        return None
+    return [(s.get('segment_id'), s.get('direction')) for s in segments]
+
+
+def cusp_evidence(report, rows, telemetry, path_document, stage):
+    """
+    Derive this stage's expected cusps from the executed path and prove each one.
+
+    ``path_document`` is the run's ``path.yaml``. Its executed path, split as
+    the supervisor does, must give the validated F/R/F/R maneuver
+    (``REFERENCE_DIRECTIONS``); the directions, segments and cusp
+    pose/from/to recorded in ``path.yaml`` and ``result.yaml`` must equal the
+    split. Segments ``0..last`` are in the stage scope (``last`` is the final
+    segment for shadow/active_full, else the stage's ``through`` segment).
+    Every in-scope cusp needs finite, nonnegative, same-direction, time-ordered
+    near-cusp NMPC samples whose logged pose equals the same-tick telemetry
+    pose and whose logged distance equals the remaining arc length recomputed
+    on the executed segment, a zero terminal reference, a near-zero predicted
+    terminal speed and a measured telemetry pose at the cusp event (gear
+    request or stage stop). Every in-scope direction change needs, in order, a
+    brake-held standstill, one gear request, one measured actual gear change,
+    the confirmation hold and FOLLOW in the new gear with physical motion in
+    the new direction. A segment-limited stage must stop at its scoped cusp
+    without any request, gear change or FOLLOW of the next segment.
     Returns ``(checks, detail)``; nothing here trusts reported pass flags.
     """
     full = stage in FULL_STAGES
-    directions = list(directions or [])
+    document = path_document if isinstance(path_document, dict) else {}
+    try:
+        executed = path_segments(document['path'])
+    except (KeyError, TypeError, ValueError):
+        executed = []
+    directions = [int(segment[-1][3]) for segment in executed]
+    ends = [_pose(segment[-1]) for segment in executed]
     n = len(directions)
     last = n - 1 if full else STAGES.index(stage) - 1
-    cusps = report.get('cusps') or []
-    segments = report.get('segments') or []
     expected_cusps = [
         {'from_segment': i, 'to_segment': i + 1,
          'from_direction': directions[i], 'to_direction': directions[i + 1]}
         for i in range(n - 1)
     ]
-    keys = ('from_segment', 'to_segment', 'from_direction', 'to_direction')
+    recorded = [c for source in (report.get('cusps'), document.get('cusps'))
+                if isinstance(source, list) for c in source]
     checks = {
         'path_cusps_consistent': bool(
-            n and 0 <= last < n and (full or last < n - 1)
-            and report.get('directions') == directions
-            and all(isinstance(s, dict) for s in segments)
-            and [(s.get('segment_id'), s.get('direction')) for s in segments]
-            == list(enumerate(directions))
-            and all(isinstance(c, dict) for c in cusps)
-            and [{k: c.get(k) for k in keys} for c in cusps] == expected_cusps
+            directions == list(REFERENCE_DIRECTIONS)
+            and 0 <= last < n and (full or last < n - 1)
+            and report.get('directions') == directions == document.get('directions')
+            and _segment_meta(report.get('segments')) == list(enumerate(directions))
+            and _segment_meta(document.get('segments')) == list(enumerate(directions))
+            and _cusp_meta(report.get('cusps')) == expected_cusps
+            and _cusp_meta(document.get('cusps')) == expected_cusps
+            and all(_same_pose(_pose(c.get('pose')), ends[c['from_segment']])
+                    for c in recorded)
         ),
     }
     mode = report.get('parking_controller_mode')
@@ -283,7 +415,7 @@ def cusp_evidence(report, rows, telemetry, directions, stage):
         mode == 'nmpc_parking_shadow' if stage == 'shadow'
         else mode == 'nmpc_parking_active' and report.get('active_through_segment') == last
     )
-    detail = {'segment_count': n,
+    detail = {'segment_count': n, 'directions': directions,
               'last_segment': last if checks['path_cusps_consistent'] else None,
               'expected_cusp_segments': [], 'expected_transitions': [],
               'horizons': {}, 'transitions': []}
@@ -306,7 +438,10 @@ def cusp_evidence(report, rows, telemetry, directions, stage):
         _increasing([r['sim_time'] for r in ctl]),
         all(b['segment'] >= a['segment'] for a, b in zip(tel, tel[1:])),
         all(b['segment_id'] >= a['segment_id'] for a, b in zip(ctl, ctl[1:])),
-        all(_finite(r[k]) for r in tel for k in ('x', 'y', 'yaw', 'speed_mps')),
+        all(_finite(r[k]) for r in tel for k in ('x', 'y', 'yaw', 'signed_speed_mps')),
+        all(_finite(r['speed_mps']) and r['speed_mps'] >= 0 for r in tel),
+        all(_unit(r['brake']) and _unit(r['throttle']) for r in tel),
+        all(_finite(r['x']) and _finite(r['y']) for r in ctl),
     ))
     from project_support.parking_control import motion_evidence
 
@@ -317,9 +452,8 @@ def cusp_evidence(report, rows, telemetry, directions, stage):
     for sid in cusp_ids:
         upper = stop_time if (not full and sid == last) else math.inf
         detail['horizons'][sid] = _horizon(ctl, sid, directions[sid],
-                                           upper if upper is not None else -math.inf)
-    checks['cusp_horizons'] = len(detail['horizons']) == len(cusp_ids) and all(
-        h['pass'] for h in detail['horizons'].values())
+                                           upper if upper is not None else -math.inf,
+                                           executed[sid], tel)
     requests = report.get('gear_requests') or []
     initial = [g for g in requests if g.get('segment') == 0]
     transitions = [(s, directions[s - 1], directions[s]) for s in range(1, last + 1)]
@@ -329,13 +463,28 @@ def cusp_evidence(report, rows, telemetry, directions, stage):
     actual = motion['actual_gear_transitions']
     detail['transitions'] = [_transition(s, a, b, report, tel, ctl, actual, motion)
                              for s, a, b in transitions]
+    # The measured actor must physically be at each cusp when the supervisor
+    # requests the next gear (or, for the scoped final cusp, stops the stage).
+    events = {d['segment'] - 1: d.get('request_time_s') for d in detail['transitions']}
+    if not full:
+        events[last] = stop_time
+    for sid, h in detail['horizons'].items():
+        at = [r for r in tel if _finite(events.get(sid))
+              and abs(r['time_s'] - events[sid]) <= TIME_EPS]
+        h['approach_distance_m'] = (math.hypot(at[0]['x'] - ends[sid][0],
+                                               at[0]['y'] - ends[sid][1])
+                                    if len(at) == 1 else None)
+        h['reached'] = _finite(h['approach_distance_m']) and \
+            h['approach_distance_m'] <= CUSP_REACH_M
+        h['pass'] = h['pass'] and h['reached']
+    checks['cusp_horizons'] = len(detail['horizons']) == len(cusp_ids) and all(
+        h['pass'] for h in detail['horizons'].values())
     confirmations = report.get('GEAR_CHANGES') or []
     times = [(d.get('request_time_s'), d.get('confirmation_time_s'))
              for d in detail['transitions']]
     checks['cusp_transitions'] = bool(
         len(initial) == 1 and initial[0].get('to_gear') == directions[0]
-        and _number(initial[0].get('speed_mps')) is not None
-        and _number(initial[0].get('speed_mps')) < STOP_SPEED_MPS
+        and _stopped(_number(initial[0].get('speed_mps')))
         and len(requests) == last + 1
         and all(isinstance(g.get('segment'), int) and 0 <= g['segment'] <= last for g in requests)
         and len(confirmations) == len(transitions) == len(actual)
@@ -351,11 +500,60 @@ def cusp_evidence(report, rows, telemetry, directions, stage):
             and not any(k > last for k in motion['segment_motion_distance_m'])
             and tel[-1]['segment'] == last + 1 and tel[-1]['phase'] == 'SHIFT'
             and tel[-1]['actual_gear'] == directions[last]
-            and tel[-1]['speed_mps'] < STOP_SPEED_MPS
+            and _stopped(tel[-1]['speed_mps'])
             and _finite(stop_time) and abs(tel[-1]['time_s'] - stop_time) <= TIME_EPS
         )
     detail['measured_motion'] = {k: motion[k] for k in (
         'forward_distance_m', 'reverse_distance_m', 'segment_motion_distance_m')}
+    return checks, detail
+
+
+def weight_evidence(folder, rows, report, replay):
+    """
+    Bind the actual/shadow weight mode to the measured per-solve context log.
+
+    ``context.csv`` (ContextRuntime) must have exactly one row per logged
+    solve (same sim_time, segment and phase) and one consistent mode; fixed
+    actual weights also mean zero actual goal-precision beta. The run's
+    requested mode (result.yaml) must equal the measured one. Only the
+    integrated road-to-parking ``handoff`` may drive adaptive weights; every
+    other run, including all standalone admission stages, must be fixed.
+    A legacy replay recorded before context logging reports the mode as
+    unrecorded and adds no check.
+    """
+    requested = (report.get('weight_mode'), report.get('adaptive_shadow'))
+    detail = {'weight_mode': None, 'adaptive_shadow': None, 'context_rows': 0,
+              'requested_weight_mode': requested[0],
+              'requested_adaptive_shadow': requested[1], 'run_mode': report.get('mode')}
+    path = folder / 'context.csv'
+    if not path.is_file():
+        if replay and requested == (None, None):
+            detail['note'] = '미기록 (unrecorded): legacy run before context.csv logging'
+            return {}, detail
+        return {'weight_mode_measured': False}, detail
+    with path.open() as stream:
+        context = list(csv.DictReader(stream))
+    detail['context_rows'] = len(context)
+    bound = bool(context) and len(context) == len(rows) and all(
+        _number(c.get('sim_time')) == _number(r['sim_time'])
+        and c.get('segment_id') == r['segment_id'] and c.get('phase') == r['phase']
+        for c, r in zip(context, rows)
+    )
+    modes = {c.get('weight_mode') for c in context}
+    shadows = {c.get('adaptive_shadow') for c in context}
+    mode = next(iter(modes)) if len(modes) == 1 else None
+    shadow = {'True': True, 'False': False}.get(next(iter(shadows))) \
+        if len(shadows) == 1 else None
+    consistent = (mode in WEIGHT_MODES and shadow is not None
+                  and not (shadow and mode != 'fixed'))
+    fixed_actual = mode == 'fixed' and all(_number(c.get('actual_beta')) == 0 for c in context)
+    if consistent:
+        detail.update(weight_mode=mode, adaptive_shadow=shadow)
+    checks = {'weight_mode_measured': bool(
+        bound and consistent and (mode == 'adaptive' or fixed_actual)
+        and (requested == (mode, shadow) or (replay and requested == (None, None))))}
+    if report.get('mode') != 'handoff':
+        checks['standalone_fixed_weights'] = bool(consistent and fixed_actual)
     return checks, detail
 
 
@@ -394,7 +592,8 @@ def analyze(root, folder, stage, *, replay=False):
         return failed(report.get('error', 'Parking stopped before NMPC initialization'),
                       {'nmpc_initialized': False},
                       cleanup_errors=report.get('cleanup_errors', []))
-    required = _REQUIRED + (() if stage == 'shadow' else ('parking_publications.csv',))
+    required = (_REQUIRED + (() if stage == 'shadow' else ('parking_publications.csv',))
+                + (() if replay else ('context.csv',)))
     missing = [n for n in required if not (folder / n).is_file()]
     missing += [] if (folder / 'nmpc_source').is_dir() else ['nmpc_source/']
     if missing:
@@ -423,11 +622,22 @@ def _analyze(root, folder, stage, replay, kind, report):
     # present files and every non-Python input must still match exactly.
     snapshot = verify_snapshot(folder / 'nmpc_source', receipt, allow_absent_python=replay)
     problems = snapshot['problems']
+    recorded_python = [k for k in receipt if str(k).endswith('.py')] \
+        if isinstance(receipt, dict) else []
+    absent = snapshot['absent_python']
     source = {'receipt_sha256': receipt_digest(receipt),
               'receipt_files': len(receipt) if isinstance(receipt, dict) else 0,
               'verified_files': snapshot['verified'],
-              'absent_python': snapshot['absent_python'],
+              'python_snapshot': 'VERIFIED' if not absent
+              else 'NOT_PROVIDED_UNVERIFIABLE' if len(absent) == len(recorded_python)
+              else 'PARTIALLY_NOT_PROVIDED_UNVERIFIABLE',
+              'absent_python': absent,
               'problems': problems}
+    if absent:
+        source['python_snapshot_note'] = (
+            '미제공/확인 불가 (not provided / unverifiable): recorded executable .py '
+            'snapshot files are absent from this data-only archive and were never executed; '
+            'all present files and every non-Python input matched their recorded hashes.')
     if replay:
         source_checks = {'historical_source_receipt': not problems}
     else:
@@ -437,12 +647,9 @@ def _analyze(root, folder, stage, replay, kind, report):
             current = None
             problems.append(str(error))
         source_checks = {'current_source': not problems and receipt == current}
-    try:
-        directions = path_directions(yaml.safe_load((folder / 'path.yaml').read_text())['path'])
-    except (KeyError, TypeError, ValueError) as error:
-        directions = []
-        source['path_error'] = str(error)
-    cusp_checks, cusp_detail = cusp_evidence(report, rows, telemetry, directions, stage)
+    path_document = yaml.safe_load((folder / 'path.yaml').read_text())
+    cusp_checks, cusp_detail = cusp_evidence(report, rows, telemetry, path_document, stage)
+    weight_checks, weights = weight_evidence(folder, rows, report, replay)
     last = cusp_detail['last_segment']
     expected = list(range(last + 1)) if last is not None else None
     motion = [r for r in rows if r['phase'] == 'FOLLOW']
@@ -493,6 +700,7 @@ def _analyze(root, folder, stage, replay, kind, report):
         'solver_timing': summary.get('timing_ms', {}).get('p95', math.inf) < 50
         and summary.get('timing_ms', {}).get('max', math.inf) < 100,
         **cusp_checks,
+        **weight_checks,
         'lease_fault_zero': not report.get('parking_lease_fault'),
         'clearance': report.get('minimum_clearance_m', 0) > 0.50,
     }
@@ -553,6 +761,9 @@ def _analyze(root, folder, stage, replay, kind, report):
         'stage': stage,
         'status': 'PASS' if all(checks.values()) else 'FAILED',
         'evidence_kind': kind,
+        # Measured from context.csv (None when unrecorded or inconsistent).
+        'weight_mode': weights['weight_mode'],
+        'adaptive_shadow': weights['adaptive_shadow'],
     }
     if not replay:
         result['source_identity'] = (
@@ -560,6 +771,7 @@ def _analyze(root, folder, stage, replay, kind, report):
             if isinstance(receipt, dict) and receipt else None)
     result.update({
         'source_receipt': source,
+        'weight_evidence': weights,
         'evidence': str(folder),
         'checks': checks,
         'solver': summary,
@@ -567,8 +779,8 @@ def _analyze(root, folder, stage, replay, kind, report):
         'cusp_horizons': cusp_detail['horizons'],
         'cusp_transitions': cusp_detail['transitions'],
         'cusp_scope': {k: cusp_detail.get(k) for k in (
-            'segment_count', 'last_segment', 'expected_cusp_segments', 'expected_transitions',
-            'measured_motion', 'error')},
+            'segment_count', 'directions', 'last_segment', 'expected_cusp_segments',
+            'expected_transitions', 'measured_motion', 'error')},
         'reverse_steering': {'samples': len(reverse_sign), 'sign_matches': sum(reverse_sign)},
         'comfort': {
             'acceleration': error_metrics([float(r['applied_a']) for r in rows]),

@@ -10,7 +10,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy
 from rcl_interfaces.srv import GetParameters
 from std_msgs.msg import String
 from autoware_perception_msgs.msg import TrafficLightGroupArray, TrafficLightGroup, TrafficLightElement
-from project_support.traffic_signal_mapping import load_mapping, verify_mapping, sha256
+from project_support.traffic_signal_mapping import load_mapping, sha256, verify_mapping
 
 TOPIC = '/perception/traffic_light_recognition/traffic_signals'
 

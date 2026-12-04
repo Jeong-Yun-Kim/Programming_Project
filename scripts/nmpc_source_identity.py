@@ -7,7 +7,8 @@ that the scoped stage executes or whose values it consumes:
 
 * ``parking``: parking-only runner, supervisor, solver, lease/gate, validation.
 * ``road``: staged road launcher, NMPC node/gate/ownership, manager, launch,
-  planner overlay manifest and calibration.
+  verified signal lanelet map/projector, planner overlay libraries and
+  calibration.
 * ``full``: union of both plus the context runner, audit and passive observer.
 
 Installed dependencies are resolved only through the ament index
@@ -43,6 +44,8 @@ _COMMON = (
     'configs/carla.yaml',
     _FIXTURE + 'validation.yaml',
     'scripts/nmpc_source_identity.py',
+    # Identity logic dependency: names the planner overlay libraries hashed.
+    'scripts/main_mission_planner.py',
 )
 
 _PARKING = (
@@ -72,7 +75,7 @@ _ROAD = (
     *('scripts/' + n for n in (
         'run_nmpc_active.py', 'run_nmpc_active.sh', 'main_full_mission.py',
         'main_mission_speed.py', 'main_mission_telemetry.py', 'main_mission_diagnostics.py',
-        'main_mission_planner.py', 'run_npc_validation.py', 'run_full_mission_main.sh',
+        'run_npc_validation.py', 'run_full_mission_main.sh',
         'run_full_mission_parking.sh', 'run_full_mission_signal.sh')),
     'configs/nmpc_actuator.yaml',
     'configs/nmpc_steering_map.csv',
@@ -80,9 +83,15 @@ _ROAD = (
     'configs/parking_sensor_mapping.yaml',
     _FIXTURE + 'autoware_validation_scenario.yaml',
     'configs/generated/traffic_signals/traffic_signal_mapping.yaml',
-    # Pins the tested planner sources and shared-library hashes it verifies.
-    'build/main_planner_overlay/current/manifest.json',
+    # Verified signal map the Main stack loads (the point cloud stays external).
+    'configs/generated/traffic_signals/Town05/lanelet2_map.osm',
+    'configs/generated/traffic_signals/Town05/map_projector_info.yaml',
 )
+# Planner overlay: hash the two loaded libraries under stable labels, not the
+# raw build manifest (absolute commands and timestamps change on rebuild).
+# main_mission_planner.verify_build still checks the manifest in the stack.
+PLANNER_INSTALL = 'build/main_planner_overlay/current/install/'
+PLANNER_LABEL = 'planner_overlay/'
 
 _ANALYSIS = tuple('scripts/' + n for n in (
     'analyze_nmpc_active.py', 'analyze_context_adaptive_nmpc.py', 'nmpc_mission_audit.py',
@@ -164,6 +173,12 @@ def source_inputs(root, scope='parking'):
     root = Path(root)
     scope = _scope(scope)
     inputs = {label: root / label for label in _REPOSITORY[scope]}
+    if scope in ('road', 'full'):
+        from main_mission_planner import PACKAGES
+
+        for name in PACKAGES:
+            library = name + '/lib/lib' + name + '.so'
+            inputs[PLANNER_LABEL + library] = root / PLANNER_INSTALL / library
     prefix = interface_prefix()
     for relative in (*_INSTALLED[scope], *_interface_python(prefix)):
         inputs[INSTALLED_PREFIX + INTERFACE + '/' + relative] = prefix / relative

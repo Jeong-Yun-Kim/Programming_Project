@@ -17,6 +17,10 @@ from nmpc_parking_validation import require_prerequisite  # noqa: E402,I100
 import nmpc_source_identity as identity  # noqa: E402
 
 PKG = 'ros2_ws/src/project_support/project_support/'
+OVERLAY = 'build/main_planner_overlay/current/install/'
+PLANNER = ['planner_overlay/' + n + '/lib/lib' + n + '.so' for n in (
+    'autoware_motion_velocity_out_of_lane_module',
+    'autoware_motion_velocity_road_user_stop_module')]
 SHARE = 'share/autoware_carla_interface/'
 PYTHON = 'local/lib/python3.10/dist-packages/autoware_carla_interface/'
 
@@ -46,8 +50,14 @@ def fake(tmp_path, monkeypatch):
     root = tmp_path / 'root'
     for label, path in identity.source_inputs(ROOT, 'full'):
         if not label.startswith(identity.INSTALLED_PREFIX):
-            (root / label).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, root / label)
+            target = root / path.relative_to(ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if path.stat().st_size > 1_000_000:   # large map/library: stand-in bytes
+                target.write_text('stand-in for ' + label + '\n')
+            else:
+                shutil.copyfile(path, target)
+    manifest = root / 'build/main_planner_overlay/current/manifest.json'
+    manifest.write_text(json.dumps({'commands': ['/abs/a'], 'built': '2026-10-25T16:22'}))
     return root, prefix
 
 
@@ -73,8 +83,12 @@ def test_identity_is_versioned_scoped_and_real_inputs_resolve():
         assert required in labels('parking') and required in labels('road')
     assert any(label.endswith('/carla_ros.py') for label in labels('parking'))
     assert {'configs/nmpc_actuator.yaml', 'configs/nmpc_steering_map.csv',
-            'build/main_planner_overlay/current/manifest.json',
-            PKG + 'nmpc_road_gate.py', PKG + 'nmpc_active_node.py'} <= labels('road')
+            'configs/generated/traffic_signals/Town05/lanelet2_map.osm',
+            'configs/generated/traffic_signals/Town05/map_projector_info.yaml',
+            PKG + 'nmpc_road_gate.py', PKG + 'nmpc_active_node.py', *PLANNER} <= labels('road')
+    assert not any('manifest.json' in label or label.endswith('.pcd')
+                   for label in labels('full'))
+    assert 'scripts/analyze_nmpc_active.py' in labels('full') - labels('road')
     road_only = {PKG + 'nmpc_active_node.py', 'scripts/run_nmpc_active.py'}
     assert road_only.isdisjoint(labels('parking'))
     assert {PKG + 'parking_control.py', 'scripts/nmpc_parking_validation.py'}.isdisjoint(
@@ -87,11 +101,15 @@ def test_identity_is_versioned_scoped_and_real_inputs_resolve():
         identity.source_identity(ROOT, 'stock')
 
 
-def local_imports(path):
+def local_imports(path, skip=()):
     """Project-local modules imported by one file (scripts or project_support)."""
     found = set()
     tree = ast.parse(path.read_text())
+    skipped = {id(n) for f in ast.walk(tree)
+               if isinstance(f, ast.FunctionDef) and f.name in skip for n in ast.walk(f)}
     for node in ast.walk(tree):
+        if id(node) in skipped:
+            continue
         names = []
         if isinstance(node, ast.Import):
             names = [a.name for a in node.names]
@@ -123,6 +141,11 @@ ENTRY = {
 }
 
 
+# Adaptive-only admission imports, exempt from the scope that never runs them.
+ADAPTIVE_ONLY = {'scripts/run_nmpc_active.py': (('adaptive_admission',), ('road',)),
+                 'scripts/run_parking.py': (('adaptive_handoff_admission',), ('parking',))}
+
+
 @pytest.mark.parametrize('scope', identity.SCOPES)
 def test_scope_covers_every_transitively_imported_project_module(scope):
     entries = ENTRY[scope] + (ENTRY['road'] + ENTRY['parking'] if scope == 'full' else [])
@@ -132,7 +155,12 @@ def test_scope_covers_every_transitively_imported_project_module(scope):
         path = stack.pop()
         if path not in seen:
             seen.add(path)
-            stack += local_imports(path)
+            # The only exemptions: adaptive admission runs solely in road stages
+            # that record the full scope (see test_adaptive_stages_record_full)
+            # and in the integrated handoff, admitted by the full identity.
+            functions, scopes = ADAPTIVE_ONLY.get(str(path.relative_to(ROOT)), ((), ()))
+            skip = functions if scope in scopes else ()
+            stack += local_imports(path, skip)
     missing = {str(p.relative_to(ROOT)) for p in seen} - labels(scope)
     assert not missing, 'Add new runtime imports to the source manifest: ' + str(sorted(missing))
 
@@ -147,8 +175,13 @@ def test_every_nmpc_module_is_classified():
     (PKG + 'nmpc_road_gate.py', {'road', 'full'}),                   # gate
     ('ros2_ws/src/project_support/launch/baseline.launch.py', {'road', 'full'}),
     ('scripts/main_full_mission.py', {'road', 'full'}),              # manager
-    ('scripts/main_mission_planner.py', {'road', 'full'}),           # planner
-    ('build/main_planner_overlay/current/manifest.json', {'road', 'full'}),
+    ('scripts/main_mission_planner.py', {'road', 'parking', 'full'}),  # identity dependency
+    (OVERLAY + PLANNER[0][len('planner_overlay/'):], {'road', 'full'}),   # loaded planner .so
+    (OVERLAY + PLANNER[1][len('planner_overlay/'):], {'road', 'full'}),
+    ('build/main_planner_overlay/current/manifest.json', set()),       # rebuild timestamps
+    ('configs/generated/traffic_signals/Town05/lanelet2_map.osm', {'road', 'full'}),
+    ('configs/generated/traffic_signals/Town05/map_projector_info.yaml', {'road', 'full'}),
+    ('scripts/analyze_nmpc_active.py', {'full'}),
     ('configs/nmpc_actuator.yaml', {'road', 'full'}),                # calibration
     ('configs/nmpc_steering_map.csv', {'road', 'full'}),
     (PKG + 'parking_control.py', {'parking', 'full'}),               # supervisor
@@ -262,7 +295,7 @@ def test_parking_prerequisite_requires_live_current_versioned_exact_stage(fake, 
     root, prefix = fake
     current = identity.source_identity(root, 'parking')
     good = {'status': 'PASS', 'evidence_kind': 'live', 'stage': 'active_segment0',
-            'source_identity': current}
+            'source_identity': current, 'weight_mode': 'fixed', 'adaptive_shadow': True}
     assert require_prerequisite(root, 1, write_proof(tmp_path / 'p.yaml', **good))
     # Intended supersession: an active_full live PASS covers segment-limited stages.
     full = write_proof(tmp_path / 'full.yaml', **dict(good, stage='active_full'))
@@ -275,6 +308,10 @@ def test_parking_prerequisite_requires_live_current_versioned_exact_stage(fake, 
         {k: v for k, v in good.items() if k != 'evidence_kind'},     # legacy proof
         dict(good, source_identity=current.split(':')[-1]),          # legacy bare digest
         dict(good, source_identity=identity.source_identity(root, 'full')),  # wrong scope
+        dict(good, weight_mode='adaptive', adaptive_shadow=False),  # adaptive admission
+        {k: v for k, v in good.items() if k != 'weight_mode'},      # unmeasured mode
+        dict(good, adaptive_shadow='True'),                          # non-boolean shadow
+        dict(good, adaptive_shadow=None),
     ]
     for number, proof in enumerate(rejected):
         with pytest.raises(RuntimeError, match='predecessor'):
@@ -332,3 +369,66 @@ def test_runtime_snapshot_and_calibration_use_scoped_identity_module():
     accel = (identity.interface_share() / 'accel_map.csv').read_bytes()
     label = 'ament/autoware_carla_interface/' + SHARE + 'accel_map.csv'
     assert hashlib.sha256(accel).hexdigest() == receipt[label]
+
+
+def test_missing_planner_library_fails_closed(fake):
+    root, _ = fake
+    (root / OVERLAY / PLANNER[1][len('planner_overlay/'):]).unlink()
+    assert identity.source_identity(root, 'parking')
+    for scope in ('road', 'full'):
+        with pytest.raises(RuntimeError, match='planner_overlay'):
+            identity.source_identity(root, scope)
+
+
+def run_active(monkeypatch, argv, proof):
+    """Run run_nmpc_active.main() only up to its pre-CARLA admission checks."""
+    import run_context_adaptive_nmpc
+    import run_nmpc_active
+
+    calls = []
+
+    def shadow(results, full_identity):
+        calls.append((results, full_identity))
+        if proof is None:
+            raise RuntimeError('Current-source adaptive shadow Full Mission PASS is required')
+        return proof
+
+    monkeypatch.setattr(run_context_adaptive_nmpc, 'require_shadow_proof', shadow)
+    monkeypatch.setattr(run_nmpc_active, 'road_predecessor', lambda *a: None)
+    monkeypatch.setattr(sys, 'argv', ['run_nmpc_active.py', *argv])
+    with pytest.raises(SystemExit) as stopped:
+        run_nmpc_active.main()
+    return stopped.value.code, calls
+
+
+@pytest.mark.parametrize('stage', ['C', 'D', 'E', 'FULL'])
+def test_direct_adaptive_drive_requires_current_full_shadow_proof(
+        monkeypatch, tmp_path, capsys, stage):
+    monkeypatch.setenv('NMPC_CONTEXT_RESULTS', str(tmp_path))
+    code, calls = run_active(monkeypatch, ['--stage', stage, '--weight-mode', 'adaptive'], None)
+    assert code == 2 and 'adaptive shadow' in capsys.readouterr().err
+    assert calls == [(tmp_path, identity.source_identity(ROOT, 'full'))]
+    code, calls = run_active(monkeypatch, ['--stage', stage, '--weight-mode', 'adaptive'],
+                             tmp_path / 'shadow/summary.yaml')
+    assert code == 2 and len(calls) == 1      # admitted; then the road predecessor gate
+
+
+@pytest.mark.parametrize('argv', [
+    ['--stage', 'FULL'], ['--stage', 'FULL', '--adaptive-shadow'], ['--stage', 'E'],
+    ['--stage', 'B', '--weight-mode', 'adaptive'],
+])
+def test_fixed_and_fixed_shadow_runs_do_not_require_shadow_proof(monkeypatch, capsys, argv):
+    code, calls = run_active(monkeypatch, argv, None)
+    assert code == 2 and calls == []
+    assert 'has no current-source live PASS evidence' in capsys.readouterr().err
+
+
+def test_adaptive_stages_record_full_scope_and_fixed_stages_road():
+    from run_nmpc_active import evidence_scope
+
+    for stage in 'ABCDE':
+        assert evidence_scope(stage, 'fixed') == 'road'
+    assert evidence_scope('FULL', 'fixed') == evidence_scope('FULL', 'adaptive') == 'full'
+    for stage in 'CDE':
+        assert evidence_scope(stage, 'adaptive') == 'full'
+    assert evidence_scope('A', 'adaptive') == evidence_scope('B', 'adaptive') == 'road'

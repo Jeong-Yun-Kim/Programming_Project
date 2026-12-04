@@ -25,8 +25,9 @@ def report(folder, filename='summary.yaml'):
 
 def test_cusp_context_distinguishes_missing_and_zero():
     path = [{'from_segment': i} for i in range(3)]
-    rows = [{'segment_id': i, 'distance_to_cusp': '.1', 'alpha': '1', 'beta': '0'}
-            for i in range(3)]
+    rows = [
+        {'segment_id': i, 'phase': 'FOLLOW', 'distance_to_cusp': '.1', 'alpha': '1', 'beta': '0'}
+        for i in range(3)]
     for included, expected in ((rows, 0.0), (rows[:2], None), ([], None)):
         groups, peaks, maximum = cusp_beta_evidence(included, path)
         assert maximum == expected
@@ -36,6 +37,8 @@ def test_cusp_context_distinguishes_missing_and_zero():
         with pytest.raises(ValueError):
             cusp_beta_evidence([dict(rows[0], distance_to_cusp=invalid)], path)
     assert cusp_beta_evidence([*rows[:2], dict(rows[2], beta='nan')], path)[2] is None
+    assert cusp_beta_evidence([*rows, dict(rows[2], beta='-0.1')], path)[2] is None
+    assert cusp_beta_evidence([*rows[:2], dict(rows[2], phase='SUPERVISOR_HOLD')], path)[2] is None
 
 
 def test_live_shadow_requires_matching_stage_source_mode_and_live_origin(tmp_path):
@@ -107,6 +110,49 @@ def test_replay_binds_observer_to_road_and_main(tmp_path):
     (road / 'validation.yaml').write_text('stage: FULL\nmain_directories: [/archive/other-main]')
     assert main(argv + ['--output', str(tmp_path / 'second')]) == 2
     assert 'supplied Main' in report(tmp_path / 'second')['error']
+    (road / 'validation.yaml').write_text('stage: FULL\nstatus: PASS\nmain_directories: [main]')
+    (context / 'summary.yaml').write_text('status: PASS\nchecks: {strict_full_acceptance: false}')
+    assert main(argv + ['--output', str(tmp_path / 'contradictory')]) == 2
+    assert 'Original PASS' in report(tmp_path / 'contradictory')['reason']
+
+
+def test_failure_survives_missing_child_link_and_running_verdict(tmp_path):
+    context, road, mission = (tmp_path / name for name in ('context', 'road', 'main'))
+    for folder in (context, road, mission):
+        folder.mkdir()
+    args = ['--context-run', str(context), '--road-run', str(road), '--main-run', str(mission)]
+    failure = context / 'failure.yaml'
+    failure.write_text('status: FAILED\nerror: observer exited\n')
+    assert main(args + ['--output', str(tmp_path / 'lost')]) == 2
+    failed = report(tmp_path / 'lost')
+    assert failed['status'] == 'FAILED'
+    assert failed['original_failure']['error'] == 'observer exited'
+    assert 'Cannot link' in failed['error']
+    failure.unlink()
+    (context / 'full_directory.txt').write_text(str(road))
+    (road / 'validation.yaml').write_text('stage: FULL\nstatus: RUNNING\nmain_directories: [main]')
+    assert main(args + ['--output', str(tmp_path / 'cut')]) == 2
+    assert report(tmp_path / 'cut')['status'] == 'INCOMPLETE'
+
+
+def test_relocated_road_receipt_detects_changed_calibration(tmp_path):
+    from nmpc_mission_audit import road_source_receipt
+
+    snapshots = tmp_path / 'source/configs'
+    snapshots.mkdir(parents=True)
+    calibration = snapshots / 'nmpc_steering_map.csv'
+    calibration.write_bytes(b'angle,steer\n')
+    recorded = {
+        '/former/project/configs/nmpc_steering_map.csv': hashlib.sha256(
+            calibration.read_bytes()).hexdigest(),
+        '/former/project/scripts/run_nmpc_active.py': '0' * 64,
+    }
+    metadata = {'source_sha256': recorded}
+    (tmp_path / 'metadata.yaml').write_text(yaml.safe_dump(metadata))
+    before = road_source_receipt(tmp_path, {'metadata': metadata}, replay=True)
+    assert not before['problems'] and before['absent_python'] == ['scripts/run_nmpc_active.py']
+    calibration.write_bytes(b'changed')
+    assert road_source_receipt(tmp_path, {'metadata': metadata}, replay=True)['problems']
 
 
 def test_observer_start_failure_prevents_mission_launch(tmp_path, monkeypatch):
@@ -126,6 +172,51 @@ def test_observer_start_failure_prevents_mission_launch(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match='observer failed to start'):
         runner.full_mission(tmp_path, 'fixed', True, tmp_path)
     assert len(launches) == 1 and (tmp_path / 'stop_observer').is_file()
+
+
+def test_observer_loss_interrupts_child_and_preserves_id(tmp_path, monkeypatch):
+    import signal
+    import run_context_adaptive_nmpc as runner
+    from unittest.mock import Mock
+
+    run = tmp_path / 'context'
+    run.mkdir()
+    full = tmp_path / 'results/nmpc_active/FULL/child'
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    monkeypatch.setattr(runner, 'latest_proof', lambda stage: tmp_path / 'prerequisite')
+    monkeypatch.setattr(runner, 'source_identity', lambda root, scope: 'full-id')
+    observer = Mock(returncode=7)
+    observer.poll.return_value = 7
+    child = Mock(returncode=2)
+    child.poll.side_effect = [None, 2]
+    child.wait.return_value = 2
+
+    def start(command, **kwargs):
+        if command[0] == sys.executable:
+            (run / 'ownership_observer.jsonl').write_text('{}\n')
+            return observer
+        print('ACTIVE EVIDENCE', full, file=kwargs['stdout'], flush=True)
+        return child
+
+    monkeypatch.setattr(runner.subprocess, 'Popen', start)
+    with pytest.raises(RuntimeError, match='observer exited with 7'):
+        runner.full_mission(run, 'fixed', True, tmp_path)
+    child.send_signal.assert_called_once_with(signal.SIGINT)
+    assert (run / 'full_directory.txt').read_text().strip() == str(full)
+
+
+def test_direct_adaptive_full_checks_shadow_before_vehicle_import(tmp_path, monkeypatch, capsys):
+    import nmpc_source_identity
+    import run_nmpc_active
+
+    monkeypatch.setenv('NMPC_CONTEXT_RESULTS', str(tmp_path))
+    monkeypatch.setattr(nmpc_source_identity, 'source_identity', lambda root, scope: 'v2-' + scope)
+    monkeypatch.setattr(run_nmpc_active, 'road_predecessor', lambda *args: tmp_path / 'road-E')
+    monkeypatch.setitem(sys.modules, 'carla', None)
+    monkeypatch.setattr(sys, 'argv', ['runner', '--stage', 'FULL', '--weight-mode', 'adaptive'])
+    with pytest.raises((SystemExit, RuntimeError)) as rejected:
+        run_nmpc_active.main()
+    assert 'shadow' in (str(rejected.value) + capsys.readouterr().err).lower()
 
 
 ARCHIVES = Path(os.environ.get('NMPC_TEST_RESULTS', ROOT / 'results')).resolve()
@@ -175,6 +266,9 @@ def test_accepted_run_relocated_without_archived_python(tmp_path, accepted):
     assert proc.returncode == 0, (proc.stderr, report(out))
     reviewed = report(out)
     assert reviewed['status'] == 'PASS' and reviewed['evidence_kind'] == 'historical_replay'
+    assert reviewed['source_verification']['parking_absent_python_count'] > 0
+    assert reviewed['source_verification']['road_receipt_valid'] is True
+    assert reviewed['source_verification']['road_absent_python_count'] > 0
     strict = report(out / 'strict_audit', 'acceptance.yaml')
     receipt = strict['parking']['source_receipt']
     assert receipt['verified_files'] > 0 and receipt['absent_python']
@@ -251,3 +345,16 @@ def test_parking_stage_without_terminal_validation_is_incomplete(tmp_path):
     assert parking_replay([str(stage), '--stage', 'shadow',
                            '--output', str(tmp_path / 'review')]) == 2
     assert report(tmp_path / 'review')['status'] == 'INCOMPLETE'
+
+
+def test_parking_metrics_default_output_stays_outside_run(tmp_path, monkeypatch):
+    import analyze_nmpc_parking as parking
+
+    archived = tmp_path / 'archive/run'
+    archived.mkdir(parents=True)
+    monkeypatch.setattr(parking, 'ROOT', tmp_path / 'checkout')
+    monkeypatch.setattr(parking, 'metrics', lambda source: {'source': str(source)})
+    assert parking.main([str(archived)]) == 0
+    assert not list(archived.iterdir())
+    result, = (parking.ROOT / 'results/nmpc_parking/analysis').glob('*/metrics.yaml')
+    assert report(result.parent, result.name)['source'] == str(archived)

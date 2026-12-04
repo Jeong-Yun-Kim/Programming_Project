@@ -17,6 +17,37 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'ros2_ws/src/project_support'))
 
 
+ADAPTIVE_DRIVING_STAGES = ('C', 'D', 'E', 'FULL')
+
+
+def evidence_scope(stage, weight_mode):
+    """
+    Return the source scope a stage run executes and records.
+
+    Fixed road launcher stages A-E bind to the road scope. FULL (parking,
+    analysis, observer) and every adaptive driving stage (which executes the
+    full-scope adaptive admission below) bind to the full scope.
+    """
+    adaptive = weight_mode == 'adaptive' and stage in ADAPTIVE_DRIVING_STAGES
+    return 'full' if stage == 'FULL' or adaptive else 'road'
+
+
+def adaptive_admission(full_identity):
+    """
+    Require the wrapper's current shadow Full Mission PASS before adaptive drive.
+
+    Adaptive weights may drive only with the same current full-scope
+    fixed-actual/adaptive-shadow Full Mission PASS that the context wrapper
+    requires, so a direct call cannot bypass it. Fixed stages and the fixed
+    --adaptive-shadow run that produces that proof never call this.
+    """
+    from run_context_adaptive_nmpc import require_shadow_proof
+
+    return require_shadow_proof(
+        Path(os.environ.get('NMPC_CONTEXT_RESULTS', ROOT / 'results/context_adaptive_nmpc')),
+        full_identity)
+
+
 def road_predecessor(root, previous, calibration, road_identity):
     """Newest live PASS of stage ``previous`` with the current calibration and road scope."""
     for path in sorted((root / 'results/nmpc_active' / previous).glob('*/validation.yaml'),
@@ -46,10 +77,14 @@ def main():
     calibration = hashlib.sha256((ROOT/'configs/nmpc_actuator.yaml').read_bytes()
                                  + (ROOT/'configs/nmpc_steering_map.csv').read_bytes()).hexdigest()
     from nmpc_source_identity import source_identity
-    # Road launcher stages A-E are bound to the road scope; FULL additionally
-    # executes parking, analysis and observer code and records the full scope.
-    scope = 'full' if args.stage == 'FULL' else 'road'
+    scope = evidence_scope(args.stage, args.weight_mode)
     identity = source_identity(ROOT, scope)
+    shadow_proof = None
+    if scope == 'full' and args.weight_mode == 'adaptive':
+        try:
+            shadow_proof = adaptive_admission(source_identity(ROOT, 'full'))
+        except RuntimeError as error:
+            parser.error(str(error))
     previous = {'B': 'A', 'C': 'B', 'D': 'C', 'E': 'D', 'FULL': 'E'}.get(args.stage)
     predecessor = None
     if previous:
@@ -73,6 +108,7 @@ def main():
     report = dict(stage=args.stage, status='RUNNING', evidence_kind='live',
                   source_identity=identity, source_scope=scope,
                   predecessor=str(predecessor) if predecessor else None,
+                  adaptive_shadow_proof=str(shadow_proof) if shadow_proof else None,
                   cleanup_errors=[], actuator_config_sha256=calibration)
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = NMPCActiveNode(

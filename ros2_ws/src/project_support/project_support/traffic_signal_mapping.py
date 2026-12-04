@@ -8,7 +8,7 @@ import yaml
 
 
 def load_mapping(path):
-    """Resolve the verified overlay relative to its mapping file, including legacy absolute paths."""
+    """Resolve relative and legacy absolute overlay paths from the mapping."""
     path = Path(path).resolve()
     document = yaml.safe_load(path.read_text())
     document['map_path'] = str(path.parent / Path(document['map_path']).expanduser())
