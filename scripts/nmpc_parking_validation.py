@@ -508,7 +508,7 @@ def cusp_evidence(report, rows, telemetry, path_document, stage):
     return checks, detail
 
 
-def weight_evidence(folder, rows, report, replay):
+def weight_evidence(folder, rows, report, replay, *, context_logged):
     """
     Bind the actual/shadow weight mode to the measured per-solve context log.
 
@@ -518,16 +518,19 @@ def weight_evidence(folder, rows, report, replay):
     requested mode (result.yaml) must equal the measured one. Only the
     integrated road-to-parking ``handoff`` may drive adaptive weights; every
     other run, including all standalone admission stages, must be fixed.
-    A legacy replay recorded before context logging reports the mode as
-    unrecorded and adds no check.
+    ``context_logged`` tells whether the run's own source receipt records the
+    context logger (``.../context_runtime.py``). Only a replay of a legacy
+    version without it may report the mode as unrecorded (no check); a run
+    whose version logged context.csv fails when the file is absent.
     """
     requested = (report.get('weight_mode'), report.get('adaptive_shadow'))
     detail = {'weight_mode': None, 'adaptive_shadow': None, 'context_rows': 0,
               'requested_weight_mode': requested[0],
-              'requested_adaptive_shadow': requested[1], 'run_mode': report.get('mode')}
+              'requested_adaptive_shadow': requested[1], 'run_mode': report.get('mode'),
+              'context_logger_in_receipt': context_logged}
     path = folder / 'context.csv'
     if not path.is_file():
-        if replay and requested == (None, None):
+        if replay and not context_logged and requested == (None, None):
             detail['note'] = '미기록 (unrecorded): legacy run before context.csv logging'
             return {}, detail
         return {'weight_mode_measured': False}, detail
@@ -649,7 +652,11 @@ def _analyze(root, folder, stage, replay, kind, report):
         source_checks = {'current_source': not problems and receipt == current}
     path_document = yaml.safe_load((folder / 'path.yaml').read_text())
     cusp_checks, cusp_detail = cusp_evidence(report, rows, telemetry, path_document, stage)
-    weight_checks, weights = weight_evidence(folder, rows, report, replay)
+    # The run's receipt says whether its version had the context logger.
+    context_logged = isinstance(receipt, dict) and any(
+        str(label).endswith('/context_runtime.py') for label in receipt)
+    weight_checks, weights = weight_evidence(folder, rows, report, replay,
+                                             context_logged=context_logged)
     last = cusp_detail['last_segment']
     expected = list(range(last + 1)) if last is not None else None
     motion = [r for r in rows if r['phase'] == 'FOLLOW']

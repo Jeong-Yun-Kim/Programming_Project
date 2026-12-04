@@ -673,4 +673,19 @@ def test_legacy_replay_without_context_reports_unrecorded_mode():
     assert result['status'] == 'PASS'
     assert result['weight_mode'] is result['adaptive_shadow'] is None
     assert result['weight_evidence']['note'].startswith('미기록')
+    assert result['weight_evidence']['context_logger_in_receipt'] is False
     assert 'weight_mode_measured' not in result['checks']
+
+
+def test_replay_of_context_logging_version_requires_its_context_log(tmp_path):
+    """A deleted Nov 10 context.csv is not mistaken for a legacy run."""
+    _, parking = accepted('active_full')
+    folder = relocated(tmp_path, parking)
+    replayed = analyze(ROOT, folder, 'active_full', replay=True)
+    assert replayed['status'] == 'PASS'
+    assert replayed['weight_evidence']['context_logger_in_receipt'] is True
+    (folder / 'context.csv').unlink()
+    deleted = analyze(ROOT, folder, 'active_full', replay=True)
+    assert deleted['status'] == 'FAILED' and deleted['weight_mode'] is None
+    assert [k for k, v in deleted['checks'].items() if not v] == ['weight_mode_measured']
+    assert 'note' not in deleted['weight_evidence']
