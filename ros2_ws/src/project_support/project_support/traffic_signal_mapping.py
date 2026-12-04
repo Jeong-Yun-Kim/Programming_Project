@@ -4,6 +4,18 @@ import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+import yaml
+
+
+def load_mapping(path):
+    """Resolve the verified overlay relative to its mapping file, including legacy absolute paths."""
+    path = Path(path).resolve()
+    document = yaml.safe_load(path.read_text())
+    document['map_path'] = str(path.parent / Path(document['map_path']).expanduser())
+    if 'source_map' in document:
+        document['source_map'] = str(Path(document['source_map']).expanduser())
+    return document
+
 
 def tags(element):
     return {t.get('k'): t.get('v') for t in element.findall('tag')}

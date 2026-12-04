@@ -1,14 +1,12 @@
 """Parking runner integration and append-only common-NMPC diagnostics."""
 
-import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import time
 
 from nmpc_parking_log import ParkingEvidence
-from nmpc_parking_validation import source_files
+from nmpc_source_identity import interface_share, write_snapshot
 import numpy as np
 from project_support.nmpc.config import load_config
 from project_support.nmpc.context_runtime import ContextRuntime
@@ -43,22 +41,10 @@ class ParkingRuntime:
         self.actual_publications = 0
         self.command_created_wall = None
         self.command_input = None
-        sources = source_files(root)
-        source_dir = folder / 'nmpc_source'
-        source_dir.mkdir()
-        for path in sources:
-            target = source_dir / path.relative_to(root)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(path.read_bytes())
-        (folder / 'nmpc_source_sha256.json').write_text(
-            json.dumps(
-                {
-                    str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-                    for p in sources
-                },
-                indent=2,
-            )
-        )
+        # Parking-scope snapshot: repository sources plus installed interface
+        # dependencies (ament prefix-relative labels); same bytes as hashed.
+        receipt = write_snapshot(root, 'parking', folder / 'nmpc_source')
+        (folder / 'nmpc_source_sha256.json').write_text(json.dumps(receipt, indent=2))
         self.actuator = None
         (folder / 'nmpc_actuator_geometry.yaml').write_text(
             yaml.safe_dump(
@@ -77,10 +63,8 @@ class ParkingRuntime:
             )
         )
         if mode == 'nmpc_parking_active':
-            maps = Path(
-                '/home/kjy/autoware/install/autoware_carla_interface/share/'
-                'autoware_carla_interface'
-            )
+            # Same installed interface maps, located only via the ament index.
+            maps = interface_share()
             self.actuator = ParkingActuatorMap(
                 maps / 'accel_map.csv',
                 maps / 'brake_map.csv',

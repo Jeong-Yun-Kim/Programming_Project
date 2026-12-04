@@ -130,7 +130,7 @@ def main():
     )
     folder.mkdir(parents=True, exist_ok=False)
     print('PARKING NMPC EVIDENCE', folder, flush=True)
-    report = {'stage': args.stage, 'status': 'FAILED'}
+    report = {'stage': args.stage, 'status': 'FAILED', 'evidence_kind': 'live'}
     try:
         prepare(folder)
         command = [
@@ -164,6 +164,7 @@ def main():
             raise RuntimeError('Expected one parking evidence directory')
         report = analyze(ROOT, reports[0].parent, args.stage)
         report['child_returncode'] = child.returncode
+        report['prerequisite'] = str(args.prerequisite) if through >= 0 else None
         if child.returncode:
             report['status'] = 'FAILED'
     except Exception as error:

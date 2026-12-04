@@ -1,8 +1,8 @@
 schema_version: 1
-source_map: /home/kjy/autoware_data/maps/Town05/lanelet2_map.osm
+source_map: ~/autoware_data/maps/Town05/lanelet2_map.osm
 source_map_sha256: 45cdcfd7eca052969e84c645becdfcbda5b0d9f63002da49d6f22b553fab6ad0
 original_traffic_light_regulatory_count: 0
-map_path: /home/kjy/Programming_Project/configs/generated/traffic_signals/Town05/lanelet2_map.osm
+map_path: Town05/lanelet2_map.osm
 map_sha256: dbaf2da52ed136173ec3fe8662ebcaa08b43c1dbebab68aee935592223f1cd34
 source_opendrive_sha256: 7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851
 route_lanelet_ids:

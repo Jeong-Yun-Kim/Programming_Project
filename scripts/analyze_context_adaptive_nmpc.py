@@ -5,9 +5,10 @@ import argparse
 import csv
 import json
 import math
+import os
 from pathlib import Path
-import runpy
 import sys
+from tempfile import NamedTemporaryFile
 
 import matplotlib
 
@@ -18,7 +19,7 @@ import yaml  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'ros2_ws/src/project_support')]
-from nmpc_parking_validation import source_identity  # noqa: E402,I100
+from nmpc_mission_audit import audit_mission  # noqa: E402,I100
 from project_support.nmpc.context import load_context_config, smoothstep  # noqa: E402,I100
 from project_support.nmpc.evidence import statistics  # noqa: E402,I100
 
@@ -241,25 +242,66 @@ def graphs(folder, road, parking, markers, title):
     plt.close(fig)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder', type=Path)
-    parser.add_argument('full', type=Path)
-    args = parser.parse_args()
-    folder, full = args.folder.resolve(), args.full.resolve()
-    audit = runpy.run_path(
-        str(ROOT / 'results/nmpc_handoff/20261110T152058_721373Z/analyze_handoff.py')
-    )['main']
-    audit.__globals__['FOLDER'] = folder
-    original_argv = sys.argv
-    try:
-        sys.argv = [str(audit.__code__.co_filename), str(full)]
-        audit()
-    finally:
-        sys.argv = original_argv
-    audit_folder = Path((folder / 'analysis_path.txt').read_text().strip())
-    acceptance = yaml.safe_load((audit_folder / 'acceptance.yaml').read_text())
-    mission = Path(acceptance['evidence']['main'])
+def write_yaml(path, data):
+    """Publish a complete report once, including when admission readers run concurrently."""
+    with NamedTemporaryFile(mode='w', dir=path.parent) as stream:
+        yaml.safe_dump(data, stream, sort_keys=False)
+        stream.flush()
+        os.link(stream.name, path)
+
+
+def read_report(path):
+    report = yaml.safe_load(path.read_text())
+    if not isinstance(report, dict):
+        raise ValueError(f'Expected a report mapping in {path}')
+    return report
+
+
+def check_run_links(context_run, full, mission):
+    """Use run IDs for linkage, leaving archived absolute directories untouched."""
+    recorded_full = (context_run / 'full_directory.txt').read_text().strip()
+    if not recorded_full or Path(recorded_full).name != full.name:
+        raise ValueError('Context observer and FULL road run IDs differ')
+    validation = read_report(full / 'validation.yaml')
+    main_ids = [Path(p).name for p in validation.get('main_directories', [])]
+    if validation.get('stage') != 'FULL' or main_ids != [mission.name]:
+        raise ValueError('Road validation does not identify the supplied Main run')
+    return validation
+
+
+def cusp_beta_evidence(parking, path_cusps):
+    """Report zero only when each expected cusp has measured, finite beta samples."""
+    expected = [c['from_segment'] for c in path_cusps]
+    if expected != [0, 1, 2]:
+        raise ValueError(f'Expected three ordered Main parking cusps, got {expected}')
+    groups = {sid: [] for sid in expected}
+    for row in parking:
+        if row['distance_to_cusp'] == '':
+            continue
+        sid, distance = int(row['segment_id']), float(row['distance_to_cusp'])
+        if sid not in groups or not math.isfinite(distance) or distance < 0:
+            raise ValueError('Invalid context cusp distance or segment')
+        if distance < 0.3:
+            groups[sid].append(row)
+    peaks = {}
+    for sid, group in groups.items():
+        values = numbers(group, 'beta')
+        peaks[sid] = (max(values) if values and len(values) == len(group)
+                      and all(map(math.isfinite, values)) else None)
+    maximum = max(peaks.values()) if all(v is not None for v in peaks.values()) else None
+    return groups, peaks, maximum
+
+
+def analyze_context(context_run, full, mission, output, *, replay, identity=None):
+    """Analyze the raw streams. Only the runner issues a live approval."""
+    check_run_links(context_run, full, mission)
+    request = json.loads((context_run / 'request.json').read_text())
+    acceptance = audit_mission(ROOT, context_run, full, mission, replay=replay)
+    audit_folder = output / 'strict_audit'
+    audit_folder.mkdir()
+    write_yaml(audit_folder / 'acceptance.yaml', acceptance)
+    with (output / 'analysis_path.txt').open('x') as stream:
+        stream.write(str(audit_folder) + '\n')
     park_path = Path(acceptance['evidence']['parking'])
     park_report = yaml.safe_load((park_path / 'result.yaml').read_text())
     road, parking = read_csv(full / 'context.csv'), read_csv(park_path / 'context.csv')
@@ -278,7 +320,9 @@ def main():
             row['clock_domain'] = domain
             row['mission_time_s'] = float(row['sim_time']) - correction - origin
     combined = road + parking
-    policy, provider = load_context_config(ROOT / 'configs/context_adaptive_nmpc.yaml')
+    policy, provider = load_context_config(
+        park_path / 'nmpc_source/configs/context_adaptive_nmpc.yaml'
+    )
     counts = context_checks([road, parking], policy, provider)
     times = numbers(combined, 'solver_time_ms')
     success = sum(r['solver_status'] == 'SUCCESS' for r in combined)
@@ -305,16 +349,7 @@ def main():
     parking_approach = road[-20:]
     forward = [r for r in parking if r['phase'] == 'FOLLOW' and r['direction'] == '1']
     reverse = [r for r in parking if r['phase'] == 'FOLLOW' and r['direction'] == '-1']
-    cusps = {
-        sid: [
-            r
-            for r in parking
-            if r['segment_id'] == str(sid)
-            and r['distance_to_cusp']
-            and float(r['distance_to_cusp']) < 0.3
-        ]
-        for sid in range(3)
-    }
+    cusps, cusp_beta, cusp_maximum = cusp_beta_evidence(parking, park_report['cusps'])
     context_summary = {
         name: alpha_group(rows)
         for name, rows in [
@@ -331,15 +366,16 @@ def main():
     }
     context_summary['cusp_peaks'] = {sid: alpha_group(rows) for sid, rows in cusps.items()}
     beta_summary = {
-        name: max(numbers(rows, 'beta'), default=0.0)
+        name: max(numbers(rows, 'beta'), default=None)
         for name, rows in [
             ('road_maximum', road),
             ('signal_maximum', red),
             ('Parking_Approach_maximum', parking_approach),
-            ('cusp_maximum', [r for rows in cusps.values() for r in rows]),
         ]
     }
     beta_summary.update(
+        cusp_by_segment=cusp_beta,
+        cusp_maximum=cusp_maximum,
         maximum=max(numbers(combined, 'beta')),
         first_activation={
             k: activation[0][k]
@@ -359,8 +395,16 @@ def main():
         false_activation_count=counts['false_beta'],
     )
     checks = {
+        'expected_cusp_observations': cusp_maximum is not None,
+        'beta_zero_at_observed_cusps': cusp_maximum == 0.0,
         'strict_full_acceptance': acceptance['status'] == 'PASS',
         'context_finite': counts['nonfinite'] == 0,
+        'context_flags_present': all(
+            row[key] in ('True', 'False')
+            for row in combined
+            for key in ('adaptive_shadow', 'final_goal_valid', 'final_segment',
+                        'goal_in_horizon', 'trajectory_match')
+        ),
         'weights_bounded': counts['weight_bound_violation'] == 0,
         'beta_gate': counts['false_beta'] == 0,
         'alpha_slew': counts['alpha_slew_violation'] == 0,
@@ -372,7 +416,8 @@ def main():
             r['weight_mode'] == road[0]['weight_mode']
             and r['adaptive_shadow'] == road[0]['adaptive_shadow'] for r in combined
         ),
-        'all_context_solves_successful': success == len(times),
+        'all_context_solves_successful': success == len(times) == len(combined)
+        and all(r['actual_solver_status'] == 'SUCCESS' for r in combined),
         'context_p95_under_50': statistics(times)['p95'] < 50,
         'context_overruns_zero': max(times) < 100,
         'road_cte_guard': acceptance['road']['summary']['tracking']['e_y']['max_abs'] < 0.35,
@@ -382,7 +427,7 @@ def main():
     acquired_at = acceptance['strict_handoff']['parking_acquisition_epoch_s']
     observer_states = [
         json.loads(line)
-        for line in (folder / 'handoff_events.jsonl').read_text().splitlines()
+        for line in (context_run / 'handoff_events.jsonl').read_text().splitlines()
     ]
     acquisition_state = [
         e for e in observer_states if e['kind'] == 'odometry' and e['epoch'] <= acquired_at
@@ -399,8 +444,34 @@ def main():
     if activation:
         markers.append(('Final β', float(activation[0]['mission_time_s'])))
     shadow = truth(road[0]['adaptive_shadow'])
+    stage = request['stage']
+    checks['requested_controller'] = (
+        stage in ('shadow', 'mission') and shadow == (stage == 'shadow')
+        and road[0]['weight_mode'] == ('fixed' if shadow else request['weight_mode'])
+    )
+    controls = [r for r in read_csv(full / 'control.csv') if truth(r['solve_attempted'])]
+    parking_controls = read_csv(park_path / 'parking_control.csv')
+    # The context and the actual-command logger observed the same projected horizon.
+    # The final segment has no next cusp and both fields must then be blank.
+    checks['parking_cusp_samples_match_controls'] = len(parking) == len(parking_controls) and all(
+        c['phase'] == r['phase'] and c['direction'] == r['direction']
+        and (c['distance_to_cusp'] == r['distance_to_cusp'] == '' or (
+            c['distance_to_cusp'] != '' and r['distance_to_cusp'] != ''
+            and float(c['distance_to_cusp']) == float(r['distance_to_cusp'])))
+        for c, r in zip(parking, parking_controls)
+    )
+    for domain, context_rows, raw, status_field in (
+        ('road', road, controls, 'status'), ('parking', parking, parking_controls, 'solver_status')
+    ):
+        checks[domain + '_context_matches_solves'] = len(context_rows) == len(raw) and all(
+            float(c['sim_time']) == float(r['sim_time'])
+            and float(c['actual_solver_time_ms']) == float(r['solve_time_ms'])
+            and c['segment_id'] == r['segment_id']
+            and c['actual_solver_status'] == r[status_field]
+            for c, r in zip(context_rows, raw)
+        )
     graphs(
-        folder,
+        output,
         road,
         parking,
         markers,
@@ -409,7 +480,7 @@ def main():
         else 'Context-Adaptive NMPC · Road + Parking Full Mission',
     )
     fields = list(dict.fromkeys(k for row in combined for k in row))
-    with (folder / 'context.csv').open('x', newline='') as stream:
+    with (output / 'context.csv').open('x', newline='') as stream:
         writer = csv.DictWriter(stream, fields)
         writer.writeheader()
         writer.writerows(combined)
@@ -425,7 +496,7 @@ def main():
         'actual_solver_time_ms',
         'constraint_violation',
     ]
-    with (folder / 'solver.csv').open('x', newline='') as stream:
+    with (output / 'solver.csv').open('x', newline='') as stream:
         writer = csv.DictWriter(stream, solver_fields, extrasaction='ignore')
         writer.writeheader()
         writer.writerows(combined)
@@ -434,7 +505,9 @@ def main():
         'checks': checks,
         'weight_mode': road[0]['weight_mode'],
         'adaptive_shadow': shadow,
-        'source_identity': source_identity(ROOT),
+        'stage': stage,
+        'evidence_kind': 'historical_replay' if replay else 'live',
+        'source_identity': identity,
         'common_acceptance': str(audit_folder / 'acceptance.yaml'),
         'full': str(full),
         'main': str(mission),
@@ -464,9 +537,80 @@ def main():
         'strict_handoff': acceptance['strict_handoff'],
         'graphs': ['alpha_beta_timeline.png', 'weights_timeline.png'],
     }
-    with (folder / 'summary.yaml').open('x') as stream:
-        yaml.safe_dump(summary, stream, sort_keys=False)
-    print('CONTEXT', summary['status'], checks, flush=True)
+    return summary
+
+
+def replay_run(context_run, full, mission, output):
+    """Keep a failed or unfinished recording out of the live admission chain."""
+    failure = context_run / 'failure.yaml'
+    recorded = context_run / 'summary.yaml'
+    verdict = read_report(recorded) if recorded.exists() else {}
+    if verdict.get('evidence_kind') == 'historical_replay':
+        raise ValueError('Supply the original recording as --context-run')
+    summary = {'evidence_kind': 'historical_replay', 'status': 'INCOMPLETE',
+               'original_status': verdict.get('status'), 'context_run': str(context_run)}
+    if failure.exists():
+        summary.update(status='FAILED', original_status='FAILED',
+                       original_failure=read_report(failure))
+    if full is not None and mission is not None:
+        validation = check_run_links(context_run, full, mission)
+        if validation.get('status') == 'FAILED':
+            summary.update(status='FAILED', road_failure=validation.get('nmpc', {}).get('failure')
+                           or validation.get('error'), road_run=str(full))
+            controls = full / 'control.csv'
+            if controls.is_file():
+                raw = read_csv(controls)
+                faults = [row for row in raw if row.get('failure')]
+                summary['road_failure_observations'] = {
+                    'samples': len(raw),
+                    'first_fault_status': faults[0]['status'] if faults else None,
+                    'reasons': sorted({r['failure'] for r in faults}),
+                }
+    if summary['status'] == 'FAILED' or not verdict:
+        return summary
+    if verdict.get('status') != 'PASS':
+        summary.update(status='FAILED', reason='Original context approval did not pass')
+        return summary
+    if not full or not mission:
+        raise ValueError('Recomputing an accepted run requires --road-run and --main-run')
+    if (Path(verdict['full']).name != full.name or Path(verdict['main']).name != mission.name):
+        raise ValueError('Archived summary references different raw runs')
+    parking_result, = (mission / 'parking').glob('*/result.yaml')
+    if Path(verdict['parking']).name != parking_result.parent.name:
+        raise ValueError('Archived parking run ID differs from the Main parking child')
+    result = analyze_context(context_run, full, mission, output, replay=True)
+    result.update(original_status='PASS', original_source_identity=verdict.get('source_identity'))
+    return result
+
+
+def main(argv=None):
+    """Reanalyze a recording into a new, disjoint output directory."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--context-run', type=Path, required=True)
+    parser.add_argument('--road-run', type=Path)
+    parser.add_argument('--main-run', type=Path)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args(argv)
+    if bool(args.road_run) != bool(args.main_run):
+        parser.error('--road-run and --main-run must be supplied together')
+    context_run = args.context_run.resolve()
+    full = args.road_run.resolve() if args.road_run else None
+    mission = args.main_run.resolve() if args.main_run else None
+    inputs = [p for p in (context_run, full, mission) if p is not None]
+    if not all(p.is_dir() for p in inputs):
+        parser.error('Input run directories must exist')
+    output = args.output.resolve()
+    overlaps = any(output.is_relative_to(p) or p.is_relative_to(output) for p in inputs)
+    if output.exists() or overlaps:
+        parser.error('--output must be a new directory outside every input run')
+    output.mkdir(parents=True, exist_ok=False)
+    try:
+        summary = replay_run(context_run, full, mission, output)
+    except (OSError, ValueError, TypeError, LookupError, RuntimeError, yaml.YAMLError) as error:
+        summary = {'status': 'FAILED', 'evidence_kind': 'historical_replay',
+                   'error': f'{type(error).__name__}: {error}'}
+    write_yaml(output / 'summary.yaml', summary)
+    print('REPLAY', summary['status'], output, flush=True)
     return 0 if summary['status'] == 'PASS' else 2
 
 

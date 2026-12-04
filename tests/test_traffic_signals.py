@@ -6,11 +6,10 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'ros2_ws/src/project_support'))
-from project_support.traffic_signal_mapping import SignalMap, verify_mapping, tags, sha256
+from project_support.traffic_signal_mapping import SignalMap, load_mapping, verify_mapping, tags, sha256
 from project_support.traffic_signal_validation import Sequence, SignalOverride
 
 MAPPING = ROOT/'configs/generated/traffic_signals/traffic_signal_mapping.yaml'
@@ -18,7 +17,32 @@ MAPPING = ROOT/'configs/generated/traffic_signals/traffic_signal_mapping.yaml'
 
 @pytest.fixture
 def mapping():
-    return yaml.safe_load(MAPPING.read_text())
+    return load_mapping(MAPPING)
+
+
+def test_map_input_from_relocated_checkout(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.syspath_prepend(str(ROOT / 'scripts'))
+    import main_full_mission
+
+    root = tmp_path / 'checkout'
+    maps = root / MAPPING.parent.relative_to(ROOT)
+    shutil.copytree(MAPPING.parent, maps, ignore=shutil.ignore_patterns('*.pcd'))
+    document = load_mapping(maps / MAPPING.name)
+    overlay = maps / 'Town05/lanelet2_map.osm'
+    assert Path(document['map_path']) == overlay
+    assert sha256(overlay) == document['map_sha256']
+    run = tmp_path / 'stack'
+    run.mkdir()
+    pointcloud = tmp_path / 'external.pcd'
+    monkeypatch.setattr(main_full_mission, 'ROOT', root)
+    monkeypatch.setenv('TOWN05_POINTCLOUD_MAP', str(pointcloud))
+    with pytest.raises(FileNotFoundError, match='Town05'):
+        main_full_mission.stack_signal_map(run)
+    pointcloud.write_bytes(b'sample')
+    active = main_full_mission.stack_signal_map(run)
+    assert (active / 'pointcloud_map.pcd').resolve() == pointcloud
+    assert (active / overlay.name).resolve() == overlay
 
 
 @pytest.mark.parametrize('state,constant', [('Red', 'RED'), ('Yellow', 'AMBER'), ('Green', 'GREEN'), ('Off', 'UNKNOWN'), ('Unknown', 'UNKNOWN'), ('invalid', 'UNKNOWN')])

@@ -1,10 +1,8 @@
 """Read-only CARLA to installed Autoware TrafficLightGroupArray bridge."""
 import json
 import math
-from pathlib import Path
 import time
 
-import yaml
 import rclpy
 from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
@@ -12,7 +10,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy
 from rcl_interfaces.srv import GetParameters
 from std_msgs.msg import String
 from autoware_perception_msgs.msg import TrafficLightGroupArray, TrafficLightGroup, TrafficLightElement
-from project_support.traffic_signal_mapping import verify_mapping, sha256
+from project_support.traffic_signal_mapping import load_mapping, verify_mapping, sha256
 
 TOPIC = '/perception/traffic_light_recognition/traffic_signals'
 
@@ -72,7 +70,7 @@ class TrafficLightBridge(Node):
         super().__init__('carla_traffic_light_bridge')
         for key, value in {'mapping_file': '', 'host': 'localhost', 'port': 2000}.items():
             self.declare_parameter(key, value)
-        self.document = yaml.safe_load(Path(self.get_parameter('mapping_file').value).read_text())
+        self.document = load_mapping(self.get_parameter('mapping_file').value)
         verify_mapping(self.document, self.document['map_path'])
         self.publisher = self.create_publisher(TrafficLightGroupArray, TOPIC, 1)
         self.status = self.create_publisher(String, '/traffic_signal_bridge/status',

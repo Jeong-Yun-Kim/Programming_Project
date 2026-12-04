@@ -17,6 +17,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'ros2_ws/src/project_support'))
 
 
+def road_predecessor(root, previous, calibration, road_identity):
+    """Newest live PASS of stage ``previous`` with the current calibration and road scope."""
+    for path in sorted((root / 'results/nmpc_active' / previous).glob('*/validation.yaml'),
+                       reverse=True):
+        try:
+            proof = yaml.safe_load(path.read_text())
+        except (OSError, yaml.YAMLError):
+            continue
+        if (isinstance(proof, dict) and proof.get('status') == 'PASS'
+                and proof.get('evidence_kind') == 'live' and proof.get('stage') == previous
+                and proof.get('actuator_config_sha256') == calibration
+                and proof.get('source_identity') == road_identity):
+            return path
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage', required=True, choices=('A', 'B', 'C', 'D', 'E', 'FULL'))
@@ -29,12 +45,18 @@ def main():
     os.environ['NMPC_ADAPTIVE_SHADOW'] = '1' if args.adaptive_shadow else '0'
     calibration = hashlib.sha256((ROOT/'configs/nmpc_actuator.yaml').read_bytes()
                                  + (ROOT/'configs/nmpc_steering_map.csv').read_bytes()).hexdigest()
+    from nmpc_source_identity import source_identity
+    # Road launcher stages A-E are bound to the road scope; FULL additionally
+    # executes parking, analysis and observer code and records the full scope.
+    scope = 'full' if args.stage == 'FULL' else 'road'
+    identity = source_identity(ROOT, scope)
     previous = {'B': 'A', 'C': 'B', 'D': 'C', 'E': 'D', 'FULL': 'E'}.get(args.stage)
+    predecessor = None
     if previous:
-        reports = (ROOT / 'results/nmpc_active' / previous).glob('*/validation.yaml')
-        if not any((d := yaml.safe_load(p.read_text())).get('status') == 'PASS'
-                   and d.get('actuator_config_sha256') == calibration for p in reports):
-            parser.error('Previous stage ' + previous + ' has no PASS evidence')
+        predecessor = road_predecessor(ROOT, previous, calibration, source_identity(ROOT, 'road'))
+        if predecessor is None:
+            parser.error('Previous stage ' + previous
+                         + ' has no current-source live PASS evidence')
     import carla
     import rclpy
     from rclpy.signals import SignalHandlerOptions
@@ -48,7 +70,10 @@ def main():
 
     directory = new_directory(ROOT / 'results/nmpc_active' / args.stage)
     print('ACTIVE EVIDENCE ' + str(directory), flush=True)
-    report = dict(stage=args.stage, status='RUNNING', cleanup_errors=[], actuator_config_sha256=calibration)
+    report = dict(stage=args.stage, status='RUNNING', evidence_kind='live',
+                  source_identity=identity, source_scope=scope,
+                  predecessor=str(predecessor) if predecessor else None,
+                  cleanup_errors=[], actuator_config_sha256=calibration)
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = NMPCActiveNode(
         ROOT, directory, mode='nmpc_shadow' if args.stage == 'A' else 'nmpc_active',
@@ -309,6 +334,13 @@ def main():
             report['status'] = 'FAILED'
         node.destroy_node()
         rclpy.shutdown()
+        try:
+            if source_identity(ROOT, scope) != identity:
+                report['status'] = 'FAILED'
+                report['source_identity_error'] = 'Scoped sources changed during the run'
+        except RuntimeError as exc:
+            report['status'] = 'FAILED'
+            report['source_identity_error'] = str(exc)
         save()
         print(yaml.safe_dump({k:v for k,v in report.items() if k != 'nmpc'}, sort_keys=False), flush=True)
     return 0 if report['status'] == 'PASS' else 2

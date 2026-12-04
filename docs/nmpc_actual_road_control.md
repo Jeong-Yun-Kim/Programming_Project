@@ -144,7 +144,10 @@ with 3.75 s stable stop. Parking NMPC publications: **0**; router NMPC count sta
 Start a fresh stack using `bash scripts/run_full_mission_main.sh stack
 --controller-mode nmpc_active`, then run `bash scripts/run_nmpc_active.sh --stage A`
 and B/C/D/E/FULL in order. Do not start a second stack over an existing ego.
-The runner requires predecessor PASS evidence with the same actuator-config hash.
+Stages B–FULL require a live PASS of the preceding Road stage with the current
+versioned Road source identity and actuator calibration. FULL additionally records
+the Full Mission identity. The historical approvals listed below remain available
+for replay. Use fresh A–E admissions before starting a new FULL run.
 Shadow observation remains available through the existing shadow launcher.
 
 Evidence paths below are under `results/nmpc_active/`:

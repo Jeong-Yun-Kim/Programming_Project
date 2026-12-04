@@ -131,8 +131,38 @@ CTE and gear displays; no control publisher, tick or world-setting change.
 Combined evidence aligns ROS GameTime with CARLA elapsed time using Main telemetry,
 then exports `context.csv`, `solver.csv`, `summary.yaml`, alpha/beta/speed and weight
 timelines (PNG and SVG). Original clock domains and the measured offset are recorded.
-Existing strict handoff and full-mission acceptance scripts are reused unchanged.
-Their historical source is read; all outputs go into new timestamped directories.
+The runner uses `scripts/observe_nmpc_handoff.py` and `scripts/nmpc_mission_audit.py`
+from the checkout. The same audit reads explicit input directories during replay.
+
+### 보존한 실험의 재분석
+
+ROS 및 프로젝트 Python 환경을 준비한 뒤 다음과 같이 실행한다. 입력 세 디렉터리의
+상위 경로는 바꿀 수 있다. 마지막 디렉터리명은 당시 observer, Road, Main 기록을
+서로 연결하는 실행 ID이므로 보존한다. `--output`은 아직 존재하지 않는 별도 경로다.
+
+```bash
+.venv/nmpc/bin/python scripts/analyze_context_adaptive_nmpc.py \
+  --context-run "$ARCHIVE/context_adaptive_nmpc/full_mission/20261110T185638_417295Z" \
+  --road-run "$ARCHIVE/nmpc_active/FULL/20261110T185640_226885Z" \
+  --main-run "$ARCHIVE/main_full_mission/mission_20261110T185648_781489Z" \
+  --output "$REVIEW_ROOT/adaptive-20261110"
+```
+
+여기서 `ARCHIVE`는 원본 `results`에 해당하는 데이터 루트, `REVIEW_ROOT`는 검토자의 출력 루트다.
+세 입력에는 CSV, JSONL, YAML, 설정 스냅샷, 소스 해시 기록을 포함한다. 분석 결과의
+`evidence_kind: historical_replay`는 당시 기록에 대한 판정이다. 원래 실패 기록은
+`FAILED`, 최상위 판정이 없는 중단 기록은 `INCOMPLETE`이고 둘 다 종료 코드는 2다.
+관측되지 않은 cusp의 β 최댓값은 `null`, 실제 0을 관측한 경우는 `0.0`이다.
+
+주차 단계만 보존된 경우에는 `validation.yaml`을 포함한 단계 디렉터리를 지정한다.
+출력에서 `original_status`는 당시 승인, `recomputed_status`는 원시 주행 자료의
+현재 계산, `status`는 두 근거를 합친 역사적 판정이다.
+
+```bash
+.venv/nmpc/bin/python scripts/analyze_nmpc_parking.py \
+  "$ARCHIVE/nmpc_parking/shadow/20261109T131237_616487Z" --stage shadow \
+  --output "$REVIEW_ROOT/shadow-20261109"
+```
 
 ## Execution
 
@@ -142,8 +172,14 @@ Start the existing Epic CARLA server and exactly one Main stack:
 bash scripts/run_full_mission_main.sh stack --controller-mode nmpc_active --rviz false
 ```
 
-With the stopped existing ego, refresh any missing current-source parking admission
-stages, run fixed actual + adaptive shadow, then the adaptive mission:
+Main uses the checkout's verified signal OSM and the installed Town05 point cloud.
+Set `TOWN05_POINTCLOUD_MAP` if the PCD lives outside `~/autoware_data/maps/Town05/`.
+Build the project package and the verified Main planner overlay in a fresh checkout.
+The Road runner requires current A–E approvals before FULL. Run each stage under
+its documented stopped-ego preconditions and continue only after PASS.
+
+With the stopped existing ego, refresh current-source parking admission stages,
+run fixed actual + adaptive shadow, then the adaptive mission:
 
 ```bash
 bash scripts/run_context_adaptive_nmpc.sh prepare

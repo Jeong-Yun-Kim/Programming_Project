@@ -18,7 +18,7 @@ from autoware_planning_msgs.msg import LaneletRoute, Trajectory
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String
 from project_support.carla_traffic_light_bridge import TOPIC, discover
-from project_support.traffic_signal_mapping import project, verify_mapping
+from project_support.traffic_signal_mapping import load_mapping, project, verify_mapping
 from project_support.traffic_signal_validation import SignalOverride, Sequence
 from project_support.parking_scene import snapshot_ready
 
@@ -40,7 +40,7 @@ class TestController(Node):
         for key, value in defaults.items():
             self.declare_parameter(key, value)
         param = lambda name: self.get_parameter(name).value
-        self.document = yaml.safe_load(Path(param('mapping_file')).read_text())
+        self.document = load_mapping(param('mapping_file'))
         verify_mapping(self.document, self.document['map_path'])
         candidate = yaml.safe_load(Path(param('candidate_file')).read_text())['candidate']
         self.path = candidate['reference_path']

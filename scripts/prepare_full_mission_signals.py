@@ -95,7 +95,8 @@ def prepare(source, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
     ET.indent(road.root); ET.ElementTree(road.root).write(destination, encoding='utf-8', xml_declaration=True)
     document = dict(schema_version=1, source_map=str(source), source_map_sha256=source_hash,
-        original_traffic_light_regulatory_count=len(existing), map_path=str(destination.resolve()),
+        original_traffic_light_regulatory_count=len(existing),
+        map_path=str(destination.relative_to(destination.parent.parent)),
         map_sha256=sha256(destination), source_opendrive_sha256=survey['opendrive_sha256'],
         route_lanelet_ids=lanes, signals=records, mapping_status='OFFLINE_GEOMETRY_VERIFIED_LIVE_PENDING',
         visual_geometry_note='Lamp line is an explicit actor-origin/XODR-width proxy, not measured lamp-face geometry.')

@@ -7,9 +7,14 @@ from datetime import datetime, timezone
 import json
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'ros2_ws/src/project_support'))
+from nmpc_parking_validation import analyze, STAGES  # noqa: E402,I100
 
 
 def model_point_metrics(rows, rear_offset):
@@ -205,21 +210,78 @@ def metrics(folder):
     }
 
 
-def main():
+def replay_stage(root, stage_run, stage):
+    """Reconcile a standalone stage's original approval with its raw parking evidence."""
+    verdict = {'stage': stage, 'evidence_kind': 'historical_replay', 'status': 'INCOMPLETE',
+               'original_status': None, 'recomputed_status': None}
+    original = stage_run / 'validation.yaml'
+    if not original.is_file():
+        verdict['reason'] = 'Missing stage validation.yaml'
+        return verdict
+    recorded = yaml.safe_load(original.read_text())
+    if not isinstance(recorded, dict) or recorded.get('stage') != stage:
+        raise ValueError('Original validation does not identify the supplied stage')
+    if recorded.get('evidence_kind') == 'historical_replay':
+        raise ValueError('Supply the original stage directory')
+    original_status = recorded.get('status')
+    checks = recorded.get('checks', {})
+    if not isinstance(checks, dict):
+        raise ValueError('Malformed checks in original stage validation')
+    verdict.update(original_status=original_status, original_error=recorded.get('error'),
+                   original_failed_checks=[k for k, v in checks.items() if v is False])
+    if original_status not in ('PASS', 'FAILED'):
+        verdict['reason'] = 'Stage has no terminal verdict'
+        return verdict
+    verdict['status'] = 'FAILED'
+    raw = list((stage_run / 'parking').glob('*/result.yaml'))
+    if len(raw) != 1 or Path(recorded.get('evidence') or '').name != raw[0].parent.name:
+        verdict['reason'] = 'Missing or mismatched raw parking run'
+        return verdict
+    audit = analyze(root, raw[0].parent, stage, replay=True)
+    verdict.update(recomputed_status=audit['status'], audit=audit)
+    if (original_status == audit['status'] == 'PASS'
+            and checks and all(v is True for v in checks.values())
+            and recorded.get('child_returncode') == 0):
+        verdict['status'] = 'PASS'
+    return verdict
+
+
+def main(argv=None):
     """Write a new timestamped analysis directory for the supplied parking run."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('parking_evidence', type=Path)
-    args = parser.parse_args()
+    parser.add_argument('--stage', choices=STAGES,
+                        help='Replay a stage directory containing its original validation.yaml')
+    parser.add_argument('--output', type=Path, help='New directory outside the input recording')
+    args = parser.parse_args(argv)
+    source = args.parking_evidence.resolve()
+    if not source.is_dir() or (args.stage and not args.output):
+        parser.error('Supply an existing input directory and --output for stage replay')
     folder = (
-        args.parking_evidence
+        source
         / 'analysis'
         / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
     )
+    if args.output:
+        folder = args.output.resolve()
+        if folder.exists() or folder.is_relative_to(source) or source.is_relative_to(folder):
+            parser.error('--output must be a new directory outside the recording')
     folder.mkdir(parents=True, exist_ok=False)
-    report = metrics(args.parking_evidence)
-    (folder / 'metrics.yaml').write_text(yaml.safe_dump(report, sort_keys=False))
-    print(folder / 'metrics.yaml')
+    if args.stage:
+        try:
+            report = replay_stage(ROOT, source, args.stage)
+        except (OSError, ValueError, TypeError, LookupError, yaml.YAMLError) as error:
+            report = {'status': 'FAILED', 'evidence_kind': 'historical_replay',
+                      'error': str(error)}
+        output = folder / 'summary.yaml'
+    else:
+        report = metrics(source)
+        output = folder / 'metrics.yaml'
+    with output.open('x') as stream:
+        yaml.safe_dump(report, stream, sort_keys=False)
+    print(output)
+    return 2 if args.stage and report['status'] != 'PASS' else 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

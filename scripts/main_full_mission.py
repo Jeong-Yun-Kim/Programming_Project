@@ -104,6 +104,24 @@ def check_inventory(rows, *, require_ego=True, parking=False):
     return egos
 
 
+def stack_signal_map(folder):
+    """Pair the checkout's signal map with the installed Town05 point cloud."""
+    maps = ROOT / 'configs/generated/traffic_signals/Town05'
+    pcd = Path(os.environ.get('TOWN05_POINTCLOUD_MAP',
+                              Path.home() / 'autoware_data/maps/Town05/pointcloud_map.pcd'))
+    inputs = {'lanelet2_map.osm': maps / 'lanelet2_map.osm',
+              'map_projector_info.yaml': maps / 'map_projector_info.yaml',
+              'pointcloud_map.pcd': pcd.expanduser()}
+    for item in inputs.values():
+        if not item.is_file():
+            raise FileNotFoundError(f'Missing Town05 map input: {item}')
+    output = folder / 'Town05'
+    output.mkdir()
+    for name, src in inputs.items():
+        (output / name).symlink_to(src.resolve())
+    return output
+
+
 def stack(args):
     from main_mission_planner import DEFAULT_INSTALL, verify_build
     folder = new_output('stack')
@@ -111,11 +129,13 @@ def stack(args):
     save(folder, report)
     try:
         report['planner_overlay'] = verify_build(DEFAULT_INSTALL)
+        map_path = stack_signal_map(folder)
         _, world = connect()
         report.update(world_id=world.id, before=inventory(world))
         check_inventory(report['before'], require_ego=False)
         # The reused stack preflight is the existing map/bootstrap owner.
         command = ['bash', str(ROOT/'scripts/run_full_mission_parking.sh'), 'stack',
+                   'signal_map_path:='+str(map_path),
                    'carla_wall_step_s:='+str(args.config_data['road']['carla_wall_step_s']),
                    'publish_dummy_objects:=true', 'rviz:='+args.rviz,
                    'main_planner_overlay:='+str(DEFAULT_INSTALL.resolve())]
