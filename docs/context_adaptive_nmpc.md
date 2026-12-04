@@ -153,10 +153,20 @@ ROS 및 프로젝트 Python 환경을 준비한 뒤 다음과 같이 실행한�
 `evidence_kind: historical_replay`는 당시 기록에 대한 판정이다. 원래 실패 기록은
 `FAILED`, 최상위 판정이 없는 중단 기록은 `INCOMPLETE`이고 둘 다 종료 코드는 2다.
 관측되지 않은 cusp의 β 최댓값은 `null`, 실제 0을 관측한 경우는 `0.0`이다.
+데이터 전용 사본에서는 Road와 Parking 각각의 보존된 설정·보정 파일을 당시 해시와
+대조한다. Python 파일을 생략한 수는 `summary.yaml`의 `source_verification`에
+기록한다. 제공된 Python 파일도 해시만 읽는다.
+
+현재 실험에서 주차 단계의 승인서는 각 solve의 시각·세그먼트·phase를
+`context.csv`와 대조하고 실측 가중치 모드와 shadow 여부를 기록한다.
+단독 주차 단계의 실제 제어 모드는 `fixed`다. 실제 adaptive 주행은 현재 Full
+identity의 fixed actual + adaptive shadow 통합 승인 후에 시작한다.
 
 주차 단계만 보존된 경우에는 `validation.yaml`을 포함한 단계 디렉터리를 지정한다.
 출력에서 `original_status`는 당시 승인, `recomputed_status`는 원시 주행 자료의
 현재 계산, `status`는 두 근거를 합친 역사적 판정이다.
+별도의 상세 지표만 계산하는 기존 주차 CLI는 `--stage` 없이 사용한다. 이 모드의
+기본 출력은 `results/nmpc_parking/analysis/<UTC>`이며 `--output`으로 바꿀 수 있다.
 
 ```bash
 .venv/nmpc/bin/python scripts/analyze_nmpc_parking.py \
