@@ -2,7 +2,7 @@
 
 Town05에서 Lincoln MKZ 2020으로 신호 대응, 정지 인계, F/R/F/R 주차를 실시간 수행한다. Autoware Stock, Fixed NMPC, Context-Adaptive NMPC를 지원한다. 12월 15일 동일 조건 한 블록에서 세 모드 모두 PARKED에 도달했다.
 
-[발표 당일 실행 명령](docs/final_live_demo.md) · [실시간 리허설 결과](docs/final_live_rehearsal.md) · [동일 조건 성능과 안전 복구](docs/adaptive_safety_recovery.md) · [의존성·지도·GitHub 제출 범위](docs/final_submission.md) · [알고리즘 발표자료](docs/presentation_nmpc.md)
+[발표 당일 실행 명령](docs/final_live_demo.md) · [최종 호스트 점검·리허설](docs/final_host_rehearsal.md) · [동일 조건 성능과 안전 복구](docs/adaptive_safety_recovery.md) · [의존성·지도·GitHub 제출 범위](docs/final_submission.md) · [알고리즘 발표자료](docs/presentation_nmpc.md)
 
 ## 기존 Stock 개별 실험
 

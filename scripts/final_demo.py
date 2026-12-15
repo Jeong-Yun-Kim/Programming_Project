@@ -1,6 +1,7 @@
 """Supervise one fresh presentation session. Only a separate start request can drive."""
 
 import argparse
+import csv
 from datetime import datetime, timezone
 import fcntl
 import hashlib
@@ -124,8 +125,17 @@ def await_request(folder, action):
 def print_status(folder):
     state = state_of(folder)
     print(f"{state['state']} · {folder.name}")
+    if state["state"] == "FAILED" and state.get("full"):
+        try:
+            diagnosis = first_road_failure(Path(state["full"]) / "control.csv")
+        except (OSError, UnicodeError, csv.Error):
+            diagnosis = None
+        if diagnosis and diagnosis[0].get("phase"):
+            state = dict(state, phase=diagnosis[0]["phase"],
+                         last_reported_phase=state.get("phase"))
     for key in (
         "phase",
+        "last_reported_phase",
         "hud_active",
         "mission_started",
         "result",
@@ -613,6 +623,18 @@ class Session:
         return issues
 
 
+def first_road_failure(control):
+    """Return the first failed cycle and its predecessor from native evidence."""
+    if control.is_file():
+        previous = None
+        with control.open(newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row.get("failure"):
+                    return row, previous
+                previous = row
+    return None
+
+
 def native_failure(record):
     details = []
     if record.get("full"):
@@ -621,6 +643,14 @@ def native_failure(record):
             cause = (yaml.safe_load(validation.read_text()) or {}).get("nmpc") or {}
             if cause.get("failure"):
                 details.append(str(cause["failure"])[:240])
+        diagnosis = first_road_failure(validation.with_name("control.csv"))
+        if diagnosis and "STALE_APPLIED_COMMAND" in diagnosis[0]["failure"]:
+            row, previous = diagnosis
+            age = row.get("applied_receipt_age_s") or "unknown"
+            details.append(f"Road gate output last received {age} s ago "
+                           "(limit 0.300 s); stopped before the next solve")
+            if previous and previous.get("solve_time_ms"):
+                details.append("Previous solve duration: " + previous["solve_time_ms"] + " ms")
     if record.get("mission"):
         root = Path(record["mission"])
         for path in (root / "signal").glob("*/traffic_signal_validation.yaml"):
@@ -676,6 +706,16 @@ def read_result(record):
 
 
 def supervise(hud):
+    # This stable, read-only inode is shared with repository pytest sessions.
+    with (ROOT / "scripts/final_demo.sh").open() as rehearsal:
+        try:
+            fcntl.flock(rehearsal, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("A rehearsal or repository test session is active") from exc
+        return run_session(hud)
+
+
+def run_session(hud):
     BASE.mkdir(parents=True, exist_ok=True)
     with (ROOT / "results/.controller_comparison.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

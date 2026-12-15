@@ -2,7 +2,9 @@
 
 ## 발표자 명령 한 장
 
-Ubuntu 개발 PC의 그래픽 세션에서 터미널 두 개를 연다. HUD OFF로 실제 완주 2회와 안전 중단 이력을 확인했다. [리허설 결과와 한계](final_live_rehearsal.md)
+Ubuntu 개발 PC의 그래픽 세션에서 터미널 두 개를 연다. 첫 리허설에서 HUD OFF 완주 2회와 안전 중단을 기록했다. 이후 동일 조건 반복 검증과 실패 분석은 별도 보고서에서 확인할 수 있다. [첫 리허설](final_live_rehearsal.md) · [반복 검증과 실패 원인](final_demo_stability.md)
+
+기동 전 `free -h`, `vmstat -w 1 6`, `nvidia-smi`로 가용 메모리, 최근 swap 입출력·I/O 대기, GPU 프로세스를 확인한다. vmstat의 첫 줄은 부팅 이후 평균이다. 기동할 때 ROS 스택과 지도를 읽으며 I/O가 집중되므로 발표 전에 준비하고 READY에서 기다린다. 업데이트·인덱싱·빌드가 진행 중이면 완료 후 시작한다. [호스트 실측과 판단 근거](final_host_rehearsal.md)
 
 **터미널 1 · 발표 전 준비**
 

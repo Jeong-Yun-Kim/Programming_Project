@@ -98,3 +98,30 @@ def test_absent_or_foreign_converter_is_never_signalled(tmp_path, monkeypatch):
     monkeypatch.setattr(psutil, "Process", unexpected_lookup)
     supervisor.release_converter(lambda: {123: ["foreign"]})
     supervisor.release_converter(lambda: {})
+
+
+def test_prepare_rejects_concurrent_repository_tests():
+    # The repository conftest holds a shared rehearsal lock throughout this test.
+    with pytest.raises(RuntimeError, match="test session is active"):
+        demo.supervise(False)
+
+
+def test_stale_applied_failure_explains_which_cycle_stopped(tmp_path):
+    (tmp_path / "control.csv").write_text(
+        "failure,solve_time_ms,applied_receipt_age_s\n,5.9,0.088\n"
+        "ValueError: STALE_APPLIED_COMMAND,,0.428\n")
+    details = demo.native_failure({"full": str(tmp_path)})
+    assert "0.428 s ago" in details[0] and "before the next solve" in details[0]
+    assert "5.9 ms" in details[1]
+
+
+
+def test_status_displays_first_road_failure_separately_from_shutdown(tmp_path, capsys):
+    session(tmp_path, state="FAILED", phase="PARKING_FAILED", full=str(tmp_path))
+    (tmp_path / "control.csv").write_text(
+        "phase,failure\nROAD_DRIVING,STALE_APPLIED_COMMAND\nPARKING,STOPPING\n")
+    assert demo.print_status(tmp_path) == 2
+    output = capsys.readouterr().out
+    assert 'phase = "ROAD_DRIVING"' in output
+    assert 'last_reported_phase = "PARKING_FAILED"' in output
+    assert demo.state_of(tmp_path)["phase"] == "PARKING_FAILED"

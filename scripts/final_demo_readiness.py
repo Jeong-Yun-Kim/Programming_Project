@@ -68,6 +68,7 @@ EXPECTED_SERVER = Path.home() / 'carla/CarlaUE4/Binaries/Linux/CarlaUE4-Linux-Sh
 STOCK_OBSERVER_TOPIC = '/project/nmpc/stock/control_cmd'
 TOPICS = {
     'clock': '/clock', 'state': '/localization/kinematic_state',
+    'applied': '/control/command/control_cmd',
     'gear': '/vehicle/status/gear_status', 'engage': '/api/autoware/get/engage',
     'route_state': '/api/routing/state', 'trajectory': '/planning/trajectory',
     'signals': '/perception/traffic_light_recognition/traffic_signals',
@@ -286,6 +287,7 @@ def make_observer():
     from rclpy.parameter import Parameter
     from rclpy.qos import DurabilityPolicy, QoSProfile
     from autoware_adapi_v1_msgs.msg import RouteState
+    from autoware_control_msgs.msg import Control
     from autoware_perception_msgs.msg import TrafficLightGroupArray
     from autoware_planning_msgs.msg import LaneletRoute, Trajectory
     from autoware_vehicle_msgs.msg import Engage, GearReport
@@ -310,6 +312,9 @@ def make_observer():
             subscriptions = {
                 'clock': (Clock, live, lambda m: {'clock': seconds(m.clock)}),
                 'state': (Odometry, live, self.keep_odometry),
+                'applied': (Control, live, lambda m: {
+                    'stamp': seconds(m.stamp), 'acceleration': m.longitudinal.acceleration,
+                    'steering': m.lateral.steering_tire_angle}),
                 'gear': (GearReport, live, lambda m: {'stamp': seconds(m.stamp),
                                                       'report': int(m.report)}),
                 'engage': (Engage, latched, lambda m: {'stamp': seconds(m.stamp),
@@ -488,7 +493,7 @@ def observe(timeout, mode, phase, goal_pose):
         deadline = max(start + timeout, window + OBSERVE_S)
         ros_start = node.ros_now()
         need = ['clock', 'state', 'gear', 'engage', 'route_state', 'signals', 'bridge']
-        repeated = ['clock', 'state'] + (['trajectory'] if phase == 'ready' else [])
+        repeated = ['clock', 'state'] + (['trajectory', 'applied'] if phase == 'ready' else [])
         if mode != 'stock':
             need.append('road_owner')
         if phase == 'ready':
@@ -708,6 +713,17 @@ def evaluate(obs, mode, start_pose, vehicle_model, trajectory_topics, stale_reas
     if not (finite(engage.get('receipt_age_s')) and engage['receipt_age_s'] < FRESH_S):
         reasons.append(f'engage status stale: age={engage.get("receipt_age_s")}')
     put('disengaged', reasons)
+
+    if requested == 'ready':
+        applied = streams.get('applied', {})
+        value = applied.get('value') or {}
+        age = applied.get('receipt_age_s')
+        reasons = []
+        if applied.get('count', 0) < 2 or not (finite(age) and 0 <= age <= .3):
+            reasons.append(f'disengaged gate output missing or stale: receipt age={age}')
+        if not all(finite(value.get(k)) for k in ('acceleration', 'steering')):
+            reasons.append('gate output has missing or nonfinite longitudinal/lateral command')
+        put('stationary_gate_output', reasons, **applied)
 
     # Publisher ownership, including mission-owned writers that must be absent.
     expected = dict(COMMON_OWNERS, **MODE_OWNERS['nmpc_ready' if nmpc_ready else 'stock'])

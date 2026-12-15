@@ -114,6 +114,8 @@ def preview(obs=None):
     """Turn a pre-route observation into a fresh stationary preview route."""
     obs = obs or good(hud=True)
     streams = obs['ros']['streams']
+    streams['applied'] = {'count': 30, 'receipt_age_s': .049,
+                          'value': {'acceleration': -1.5, 'steering': 0.}}
     streams['route_state'] = {'count': 1, 'value': {'stamp': 10., 'state': fr.ROUTE_SET},
                               'receipt_age_s': 3.}
     streams['trajectory'] = {'count': 30, 'value': {'stamp': 22.6, 'points': 80},
@@ -459,3 +461,12 @@ def test_preview_receipt_requires_ready_phase(tmp_path):
     """A receipt has no meaning before the preview route exists."""
     with pytest.raises(SystemExit):
         fr.main(['--output', str(tmp_path / 'r.json'), '--preview-receipt', 'x.json'])
+
+
+
+@pytest.mark.parametrize('key,value', [('count', 0), ('receipt_age_s', .301),
+                                       ('value', {'acceleration': float('nan'), 'steering': 0.})])
+def test_stationary_preview_requires_recent_gate_output(key, value):
+    obs = preview()
+    obs['ros']['streams']['applied'][key] = value
+    assert 'stationary_gate_output' in failed(run(obs, requested='ready')[2])
