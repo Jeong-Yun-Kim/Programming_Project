@@ -199,3 +199,39 @@ def test_study_server_loads_town05_and_preserves_native_arguments(monkeypatch):
         ("mission", ["native", "mission"]),
     ]
     assert session.data["server_argv"] == calls[0][1]
+
+
+def test_failed_parking_solve_keeps_previous_samples(tmp_path):
+    import csv
+    import analyze_ablation_study as study
+    from project_support.nmpc.context import load_context_config
+
+    _, provider = load_context_config(ROOT / "configs/context_adaptive_nmpc.yaml")
+    context = dict(reference_curvature=0., alpha=.5, actual_alpha=.5, actual_beta=0., study_actual_arm="F",
+                   actual_solver_status="SUCCESS", actual_goal_cost=0., segment_id=0, phase="FOLLOW")
+    context.update({"actual_" + k: getattr(provider.fixed, k) for k in provider.names})
+    control = dict(segment_id=0, phase="FOLLOW", e_psi=0., e_y=.1, e_v=0.)
+    for name, data in [
+        ("parking_control.csv", [dict(control, sim_time=i / 10) for i in range(3)]),
+        ("context.csv", [dict(context, sim_time=0.), dict(context, sim_time=.1),
+                         dict(context, sim_time=.2, actual_solver_status="INFEASIBLE", actual_goal_cost="")]),
+    ]:
+        with (tmp_path / name).open("x") as f:
+            writer = csv.DictWriter(f, list(data[0]))
+            writer.writeheader()
+            writer.writerows(data)
+    series, _ = study.trace(tmp_path, False, "F")
+    assert [r["valid"] for r in series] == [True, True, False]
+    assert series[-1]["reason"] == "failed_solve"
+    assert series[-1]["phase"] == "FOLLOW"
+    assert len(study.valid_intervals(series, study.GAP)) == 1
+    with pytest.raises(ValueError, match="objective receipt"):
+        study.actual_weights([dict(context, actual_goal_cost="")], "F", False)
+
+
+def test_pairing_refuses_different_server_start_options():
+    from analyze_ablation_study import compatible
+
+    default = dict(scenario="P1", server_profile=[])
+    direct = dict(scenario="P1", server_profile=["CarlaUE4", "/Game/Carla/Maps/Town05"])
+    assert not compatible(default, direct)

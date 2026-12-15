@@ -52,14 +52,18 @@ def actual_weights(rows, mode, road):
             raise ValueError("Actual objective differs from registered arm")
         if road and num(r, "beta") != 0:
             raise ValueError("Road advertised a positive goal gate")
-        if not road and (
+        if road:
+            continue
+        cost = num(r, "actual_goal_cost")
+        if (
             r["study_actual_arm"] != mode
             or num(r, "actual_alpha") != alpha
             or (
                 beta
                 and (r["final_segment"] != "True" or r["goal_in_horizon"] != "True")
             )
-            or (beta == 0 and num(r, "actual_goal_cost") != 0)
+            or (cost is None and r["actual_solver_status"] == "SUCCESS")
+            or (cost is not None and (cost < 0 or (beta == 0 and cost != 0)))
         ):
             raise ValueError("Invalid parking objective receipt")
 
@@ -123,7 +127,13 @@ def trace(folder, road, mode):
         s = dict(
             time_s=t, segment=sid, valid=good, reason=None if good else "outside_phase"
         )
-        if good:
+        if not road:
+            s["phase"] = r["phase"]
+        if c is not None:
+            s["solver_status"] = c["actual_solver_status"]
+            if s["solver_status"] != "SUCCESS":
+                s.update(valid=False, reason="failed_solve")
+        if s["valid"]:
             yaw = num(r, "e_psi")
             s.update(
                 cte=num(r, "e_y"),
@@ -148,6 +158,9 @@ def trace(folder, road, mode):
                 solve_ms=num(c, "actual_solver_time_ms"),
                 command_a=num(r, "command_acceleration" if road else "nmpc_a"),
             )
+            if road:
+                s.update(route_s=num(r, "route_s"), route_cte=num(r, "route_cte"),
+                         signal_phase=r["signal_phase"])
         samples.append(s)
     return samples, ctx
 
@@ -155,8 +168,10 @@ def trace(folder, road, mode):
 def metrics(folder, road, mode, report):
     samples, ctx = trace(folder, road, mode)
     valid = [s for s in samples if s["valid"]]
+    solver_counts = dict(solver_attempts=len(ctx),
+                         solver_successes=sum(c["actual_solver_status"] == "SUCCESS" for c in ctx))
     if not valid:
-        return {}, samples
+        return (solver_counts if ctx else {}), samples
     info = summarize(samples, GAP)
     d = {
         k: info[k]
@@ -175,7 +190,7 @@ def metrics(folder, road, mode, report):
     yaw2 = weighted(samples, "yaw2")
     periods = valid_intervals(samples, GAP)
     exposure = [s for s in valid if s["beta"] > 0]
-    times = distribution([float(r["actual_solver_time_ms"]) for r in ctx])
+    times = distribution([t for r in ctx if (t := num(r, "actual_solver_time_ms")) is not None])
     curvature = distribution([s["k"] for s in valid])
     curve_samples = [
         dict(s, valid=s["valid"] and s["k"] >= 0.02) if s["valid"] else s
@@ -223,9 +238,16 @@ def metrics(folder, road, mode, report):
         ),
         solver_p95_ms=times["p95"],
         solver_max_ms=times["max"],
-        solver_attempts=times["n"],
-        solver_successes=sum(c["actual_solver_status"] == "SUCCESS" for c in ctx),
+        **solver_counts,
     )
+    if road:
+        route = [dict(s, cte=s.get("route_cte"), valid=s["valid"] and s.get("route_cte") is not None)
+                 for s in samples]
+        d["surveyed_cte_rmse_m"] = summarize(route, GAP)["cte_rmse_m"]
+        after_20 = [dict(s, valid=s["valid"] and s.get("route_s") is not None and 20 < s["route_s"] <= 85)
+                    for s in samples]
+        d["after_20m_internal_cte_rmse_m"] = summarize(after_20, GAP)["cte_rmse_m"]
+        d["red_sample_fraction"] = sum(s["signal_phase"] == "Red" for s in valid) / len(valid)
     if not road:
         tel = read_csv(folder / "telemetry.csv")
         hold = next((r for r in tel if r["phase"] == "PARKED_HOLD"), None)
@@ -244,10 +266,11 @@ def metrics(folder, road, mode, report):
             )
             for r in tel
         ]
+        parked = report.get("state") == "PARKED" and report.get("PARKING_DRIVE") == "SUCCESS"
         d.update(
-            final_position_m=report.get("PARKING_FINAL_POSITION_ERROR"),
-            final_yaw_deg=report.get("PARKING_FINAL_YAW_ERROR"),
-            final_speed_mps=report.get("final_speed_mps"),
+            final_position_m=report.get("PARKING_FINAL_POSITION_ERROR") if parked else None,
+            final_yaw_deg=report.get("PARKING_FINAL_YAW_ERROR") if parked else None,
+            final_speed_mps=report.get("final_speed_mps") if parked else None,
             hold_distance_m=num(hold or {}, "goal_error_m"),
             hold_yaw_deg=num(hold or {}, "yaw_error_deg"),
             near_mean_position_m=weighted(near, "distance"),
@@ -282,6 +305,9 @@ def load_attempt(path):
         mode=rec["mode"],
         scenario=rec["scenario"],
         status=rec["state"],
+        server_profile=[v for v in rec.get("server_argv", []) if not v.startswith("-abslog=")],
+        parking_started=False if stage in ("mission", "shadow") and not rec["mission_started"] else None,
+        failure_stage=("setup" if not rec["mission_started"] else "unknown") if rec["state"] == "FAILED" else None,
         run_path=str(path.parent),
         started=rec["mission_started"],
         error=rec.get("native_reason") or rec.get("error"),
@@ -305,6 +331,7 @@ def load_attempt(path):
                     if info.get("status") == "failed" and not outcome["first_failure"]:
                         outcome["first_failure"] = info.get("reason")
             outcome["movement_publications"] = nmpc.get("publications")
+            outcome["failure_stage"] = "road_before_control" if nmpc.get("publications") == 0 else "road"
         outcome.update(
             collisions=len(report["collisions"]) if "collisions" in report else None,
             safe_stop=report.get("safe_stop"),
@@ -328,6 +355,14 @@ def load_attempt(path):
         )
         if report.get("parking_lease_fault"):
             outcome["first_failure"] = report.get("error") or report["parking_lease_fault"]
+        outcome["source"] = str(folder)
+        if report.get("parking_acquisition") is None and not (folder / "parking_control.csv").exists() and outcome["status"] == "FAILED":
+            outcome.update(parking_started=False, failure_stage="before_parking")
+            return outcome, []
+        if report.get("PARKING_PATH") == "FAILED" and report.get("parking_acquisition") and outcome["status"] == "FAILED":
+            outcome.update(parking_started=False, failure_stage="parking_path",
+                           first_failure=report.get("error") or "Parking path failed")
+            return outcome, []
     else:
         if rec.get("context"):
             context = Path(rec["context"])
@@ -357,6 +392,10 @@ def load_attempt(path):
         applied = "F" if stage == "shadow" else rec["mode"]
         d, series = metrics(folder, road, applied, report)
         outcome["applied_arm"] = applied
+        if not road:
+            outcome["parking_started"] = any(s["phase"] == "FOLLOW" for s in series)
+            if outcome["status"] == "FAILED":
+                outcome["failure_stage"] = "parking_control" if outcome["parking_started"] else "parking_initialization"
         if stage == "shadow" and d:
             follow = [r for r in read_csv(folder / "context.csv") if r["phase"] == "FOLLOW"]
             if any(r["study_arm"] != rec["mode"] for r in follow):
@@ -366,21 +405,23 @@ def load_attempt(path):
                 "arm": rec["mode"],
                 "follow_samples": len(follow),
                 "positive_beta_samples": len(exposed),
-                "peak_beta": max(num(r, "candidate_beta") for r in follow),
-                "peak_predicted_goal_cost": max(num(r, "candidate_goal_cost") for r in follow),
+                "peak_beta": max((num(r, "candidate_beta") for r in follow), default=None),
+                "peak_predicted_goal_cost": max((v for r in follow if (v := num(r, "candidate_goal_cost")) is not None), default=None),
             }
     except (OSError, KeyError, ValueError, TypeError) as e:
         outcome["analysis_error"] = str(e)
         return outcome, []
     outcome.update(
         metrics=d,
-        exposure_ok=stage != "shadow" and bool(d)
+        exposure_ok=outcome["status"] == "SUCCESS" and stage != "shadow" and bool(d.get("valid_time_s"))
         and (road or rec["mode"] not in ("B", "AB") or d["beta_active_samples"] > 0),
     )
     return outcome, series
 
 
 def compatible(left, right):
+    if left.get("server_profile") != right.get("server_profile"):
+        return False
     if left["scenario"].startswith("R"):
         return True
 
@@ -483,7 +524,7 @@ def summarize_runs(runs):
                     continue
                 group = [g[0] for g in matched]
                 if not all(compatible(group[0], r) for r in group[1:]):
-                    excluded.append([block, "reference mismatch"])
+                    excluded.append([block, "server configuration or reference mismatch"])
                     continue
                 pairs.append([r["run_id"] for r in group])
                 for k in group[0]["metrics"]:

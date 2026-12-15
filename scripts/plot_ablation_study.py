@@ -168,7 +168,15 @@ def figures(source, out, replay=None):
                     t - t[0],
                     [float(x["actual_alpha"]) for x in rows],
                     color=PALETTE["A"],
+                    label="적용 α",
                 )
+                for key, label, color, style in (
+                    ("curvature_demand", "예측 곡률 요구", "#008871", "--"),
+                    ("speed_change_demand", "속도 변화 요구", "#63458e", ":"),
+                ):
+                    ax.plot(t-t[0], [float(x[key]) for x in rows], label=label,
+                            color=color, linestyle=style, alpha=.85)
+                ax.legend(fontsize=8, loc="lower left")
                 ax.set(
                     ylabel="적용 α",
                     xlabel="시뮬레이션 시간 (s)",
@@ -230,15 +238,17 @@ def figures(source, out, replay=None):
         ]
         n = [sum(r["status"] == "SUCCESS" for r in g) for g in groups]
         ax.bar(keys, n, color="#177d69", label="완료")
-        ax.bar(
-            keys,
-            [len(g) - v for g, v in zip(groups, n)],
-            bottom=n,
-            color="#b35744",
-            label="실패·중단",
-        )
+        bottom = np.asarray(n)
+        reasons = {"setup": "준비 중단", "road_before_control": "도로 제어 전 중단",
+                   "road": "도로 주행 중단", "before_parking": "주차 인계 전 중단",
+                   "parking_path": "주차 경로 생성 실패", "parking_initialization": "주차 초기화 중단",
+                   "parking_control": "주차 제어 중단", "unknown": "중단 단계 미확인"}
+        for stage in sorted({r["failure_stage"] for r in trials if r["status"] == "FAILED"}):
+            counts = [sum(r["failure_stage"] == stage for r in g) for g in groups]
+            ax.bar(keys, counts, bottom=bottom, label=reasons[stage])
+            bottom = bottom + counts
         ax.set(ylabel="시행 횟수 (회)", title="사전 등록된 시도와 완주")
-        ax.legend()
+        ax.legend(fontsize=8, ncol=2)
         save(fig, "completion", trials)
 
 

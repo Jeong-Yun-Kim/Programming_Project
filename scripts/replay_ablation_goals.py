@@ -80,6 +80,13 @@ def replay_run(run, solver, weights):
                         predicted_goal_node_abs_yaw_deg=abs(math.degrees(math.remainder(psi-goal.yaw, 2*math.pi))),
                         objective_goal_cost=goal_cost(cost, sol.predicted_states),
                     )
+                    if arm == run["applied_arm"]:
+                        row["live_accel_residual_mps2"] = sol.first_acceleration - float(control["nmpc_a"])
+                        row["live_steer_residual_rad"] = sol.first_steering - float(control["nmpc_delta"])
+                    if run["stage"] == "shadow" and arm == run["mode"]:
+                        row["candidate_accel_residual_mps2"] = sol.first_acceleration - float(context["evaluated_a"])
+                        row["candidate_steer_residual_rad"] = sol.first_steering - float(context["evaluated_delta"])
+                        row["candidate_goal_cost_residual"] = row["objective_goal_cost"] - float(context["candidate_goal_cost"])
                 rows.append(row)
     return rows
 
@@ -103,7 +110,9 @@ def main():
         for arm in ("F", "A", "B", "AB"):
             selected = [r for r in data if r["arm"] == arm]
             ok = [r for r in selected if r["status"] == "SUCCESS"]
+            residuals = {k for r in ok for k in r if "_residual" in k}
             summary.append(dict(run_id=run["run_id"], source_stage=run["stage"], arm=arm,
+                                **{"max_abs_" + k: max(abs(r[k]) for r in ok) for k in sorted(residuals)},
                                 samples=len(selected), success=len(ok), **{
                                     k: mean(r[k] for r in ok) if ok else None for k in
                                     ("predicted_goal_node_position_m", "predicted_goal_node_abs_yaw_deg",

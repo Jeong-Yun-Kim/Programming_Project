@@ -16,3 +16,5 @@
 도로 8시행 중 7회 단계 경계 정지. 주차 fixed 선행 5단계 PASS, integrated shadow 3/5 PASS. 등록한 actual 16개 중 3개를 시작해 P1/A 한 번 PARKED. P1/F actual 도로 명령 나이 초과와 P2/B shadow 주차 상태 신선도 중단이 발생해 다음 CARLA 기동을 중단했다. P2/AB 첫 actual은 서버 기동 중, ROS 스택을 올리기 전 Vulkan SIGSEGV가 발생했다. 정리와 발표 파일·native scope 무결성 대조를 완료했다. 13개 actual 미착수, 주차 요인별 짝 0개이므로 이 계획은 active에 둔다.
 
 동일 상태 보완 분석에서 게이트가 양수인 FOLLOW 42개에 네 목적함수를 적용했다. 오프라인 예측과 실제 주행 결과는 별도 표로 제공한다. [발표 자료·전체 결과](../../studies/nmpc_ablation/README.md)
+
+Claude 리뷰 후 재분석에서 도로 출발 전, 주차 인계 전, 주차 제어 중 중단을 구분했다. 42개 스냅샷에서 실제 적용 모드를 다시 풀어 첫 가속도·조향 명령을 원본 로그와 대조했다. R2에는 측량 경로 CTE와 명령 jerk·실측 조향률을 함께 보고했다. [실행별 결과](../../studies/nmpc_ablation/tables/runs.csv) · [재생 잔차](../../studies/nmpc_ablation/tables/snapshot_replay_means.csv)

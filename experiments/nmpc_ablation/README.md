@@ -28,14 +28,14 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 .venv/nmpc/bin/python scripts/plot_ablation_study.py results/nmpc_ablation/NEW-analysis results/nmpc_ablation/NEW-plots
 ```
 
-도로는 원래 C/D 실행기의 지도·신호·footprint 감독, actuator 변환, 스택 정리를 사용한다. 각 주기에서 β=0 및 실제 가중치를 검사한다. 시나리오별 출발점은 같고 planner가 차량 상태에 따라 참조를 실시간으로 갱신한다.
+도로는 원래 C/D 실행기의 지도·신호·footprint 감독, actuator 변환, 스택 정리를 사용한다. 주행 후 기록된 제어 주기에서 β=0 및 실제 가중치를 대조한다. 시나리오별 출발점은 같고 planner가 차량 상태에 따라 참조를 실시간으로 갱신한다.
 
 주차는 `build_study.py`가 독립 폴더에 native 스크립트와 실험 어댑터를 조립한다. 변경되는 원본 구문이 사라지거나 중복되면 조립이 중단된다. 주차 어댑터 본문을 parking/full 해시에 포함시키고, 시나리오·arm 상수를 full 해시에 포함시킨다. 실험 소스와 모든 결과는 각 캠페인의 `inputs/`와 `attempts/` 아래에 있다.
 
 - 실험 트리에서 기존 단계 승인 함수가 영수증의 실제 범위 해시를 대조한다. Road E는 도로 바이트가 같은 경우에만 재사용한다. 새 parking 해시로 shadow와 네 active 단계를 수행한다. 동일한 parking 바이트의 genuine fixed 승인서는 다른 arm도 대조할 수 있다.
 - 각 시나리오·arm의 full 해시로 Fixed actual과 해당 후보 shadow가 전 임무를 완주해야 actual이 허용된다. 실제 네 모드 모두 도로를 동일한 Adaptive 설정으로 수행한다. `study_actual_arm`은 실제 주차 솔버에 전달한 arm이다.
 - 단독 주차 단계는 기존 fixed 전용 정책을 유지한다. 실험 arm은 도로의 정지·disengage·정리까지 증명된 진짜 통합 handoff에서만 선택한다. 연구용 위치 재설정은 도로 제어가 해제되고 주차 소유권을 획득하기 전에 수행한다. 통제 초기화 전후의 pose와 frame을 기록한다. 이 구간의 이동은 주차 추종 거리에서 제외한다.
-- 경로는 각 실행에서 다시 생성하고 충돌·공간 경계·방향 전환을 검사한다. 주차 효과 계산에서는 네 세그먼트, 동일 FinalGoal, 각 세그먼트 길이와 중심선 차이 ≤2 cm, 물리 yaw 차이 ≤1°, 기준 속도 차이 ≤0.05 m/s인 짝만 포함한다. 비교는 각 세그먼트의 정규화된 호 길이 201점에서 수행한다. 성공률에서는 경로 생성과 승인 중단을 별도로 나타낸다.
+- 경로는 각 실행에서 다시 생성하고 충돌·공간 경계·방향 전환을 검사한다. 주차 효과 계산에서는 서버 기동 옵션(로그 경로 제외), 네 세그먼트, 동일 FinalGoal, 각 세그먼트 길이와 중심선 차이 ≤2 cm, 물리 yaw 차이 ≤1°, 기준 속도 차이 ≤0.05 m/s인 짝만 포함한다. 비교는 각 세그먼트의 정규화된 호 길이 201점에서 수행한다. 성공률에서는 경로 생성과 승인 중단을 별도로 나타낸다.
 
 ## 지표
 
