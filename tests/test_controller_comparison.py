@@ -81,16 +81,117 @@ def test_reference_stamp_frame_and_witness_are_required():
         carla_elapsed_seconds=31,
     )
     assert road_samples([r], c)[0]["speed_error"] == pytest.approx(0.2)
+    for ts in (4.0, math.nextafter(4.0, -math.inf), math.nextafter(4.0, math.inf)):
+        assert road_samples([dict(r, simulation_time=ts, trajectory_age_s=ts - 4)], c)[
+            0
+        ]["valid"]
+    assert road_samples([dict(r, simulation_time=6, trajectory_age_s=2)], c)[0]["valid"]
+    c.frames[10]["wheel_angle_rad"] = "nan"
+    assert road_samples([r], c)[0]["wheel"] is None
     for changes, reason in [
         ({"frame": 11}, "missing_snapshot"),
         ({"carla_elapsed_seconds": 31.05}, "frame_time_mismatch"),
         ({"trajectory_age_s": 2.1}, "stale_reference"),
+        ({"trajectory_age_s": -0.05}, "future_reference"),
+        ({"trajectory_age_s": -1.0e-9}, "future_reference"),
+        ({"trajectory_age_s": 2.000000001}, "stale_reference"),
+        ({"trajectory_receipt_age_s": -0.05}, "stale_reference"),
         ({"trajectory_age_s": 0.9}, "no_exact_reference"),
         ({"planning_target_velocity": 2}, "reference_witness_mismatch"),
     ]:
         assert road_samples([dict(r, **changes)], c)[0]["reason"] == reason
     c.references[4_000_000_000]["b"] = ref
     assert road_samples([r], c)[0]["reason"] == "conflicting_stamp"
+
+
+def test_invalid_wheel_pair_keeps_snapshot_and_next_measurement():
+    import csv
+    from io import StringIO
+    from threading import Event
+    from types import SimpleNamespace
+    from comparison_observer import snapshots
+
+    class Actor:
+        id = 7
+
+        def get_transform(self):
+            return SimpleNamespace(
+                location=SimpleNamespace(x=3, y=4), rotation=SimpleNamespace(yaw=0)
+            )
+
+        def get_velocity(self):
+            return SimpleNamespace(x=2.0, y=0.0)
+
+        get_acceleration = get_velocity
+
+        def get_wheel_steer_angle(self, _wheel):
+            return next(angles)
+
+    class World:
+        frame = 0
+
+        def wait_for_tick(self, _timeout):
+            self.frame += 1
+            if self.frame == 3:
+                stop.set()
+            return SimpleNamespace(
+                frame=self.frame,
+                find=lambda _: ego,
+                timestamp=SimpleNamespace(elapsed_seconds=self.frame * 0.05),
+            )
+
+        def get_snapshot(self):
+            return SimpleNamespace(frame=self.frame)
+
+    angles = iter([2, -2, math.nan, 0, 2, 2])
+    out, stop, errors, ego = StringIO(), Event(), [], Actor()
+    snapshots(World(), ego, out, stop, errors)
+    rows = list(csv.DictReader(out.getvalue().splitlines()))
+    assert not errors and [r["frame"] for r in rows] == ["1", "2", "3"]
+    assert (
+        rows[0]["wheel_angle_exclusion"] == "Inconsistent Ackermann front wheel signs"
+    )
+    assert rows[1]["wheel_angle_exclusion"] == "Invalid measured front wheel angles"
+    assert [r["wheel_angle_rad"] for r in rows[:2]] == ["", ""]
+    assert float(rows[2]["wheel_angle_rad"]) == pytest.approx(-math.radians(2))
+    assert all(float(r["a"]) == 2 for r in rows)
+
+
+def test_filtered_jerk_on_atomic_frames_respects_gaps_and_segment_boundaries():
+    from comparison_metrics import filtered_body_jerk
+
+    frames = {i: dict(time_s=i * 0.05, a=i * 0.05) for i in range(61)}
+    samples = [
+        dict(valid=True, frame=i, time_s=i * 0.05, segment=0) for i in range(0, 61, 4)
+    ]
+
+    def measure():
+        return filtered_body_jerk(samples, frames, 0.31)
+
+    assert measure()["rms_mps3"] == pytest.approx(1)
+    assert measure()["valid_time_s"] == pytest.approx((60 - 16) * 0.05)
+    del frames[30]
+    for i in range(31, 61):
+        frames[i]["a"] += 100
+    assert measure()["rms_mps3"] == pytest.approx(1)
+    assert measure()["valid_time_s"] == pytest.approx(2 * (29 - 16) * 0.05)
+    for s in samples:
+        s["segment"] = s["frame"] // 12
+    assert measure() == dict(rms_mps3=None, samples=0, valid_time_s=0)
+
+
+def test_road_groups_use_measured_speed_even_with_positive_plan_at_red():
+    from evaluate_controller_comparison import road_motion_summary
+
+    samples = [
+        dict(valid=True, time_s=i * 0.2, segment=0, v=v, cte=0, speed_error=v - 0.25)
+        for i, v in enumerate((2, 2, 0, 0, 2, 2))
+    ]
+    rows = [dict(signal_2413="Red", distance_to_2413_stop_line_m=1)] * len(samples)
+    groups = road_motion_summary(samples, rows)
+    assert groups["moving"]["valid_time_s"] == pytest.approx(0.4)
+    assert groups["red_wait_2413"]["speed_rmse_mps"] == pytest.approx(0.25)
+    assert groups["other_low_speed"]["matched"] == 0
 
 
 def test_duplicate_and_reset():
@@ -263,3 +364,8 @@ def test_stopped_distance_and_minimum_red_distance_remain_distinct():
     assert summary["red_overshoot"] is True
     assert summary["red_stop_distance_m"] > 0
     assert summary["minimum_red_stop_line_distance_m"] == pytest.approx(-0.00283209258)
+    assert (
+        summary["road_safe_stop"] is True and summary["road_ownership_restored"] is True
+    )
+    assert summary["speed_override_restored"] is False
+    assert any("Service timeout" in msg for msg in summary["main_cleanup_errors"])

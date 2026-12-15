@@ -41,6 +41,7 @@ def snapshots(world, ego, out, stop, errors):
             "lateral_a",
             "wheel_angle_rad",
             "received_monotonic",
+            "wheel_angle_exclusion",
         )
     )
     try:
@@ -62,8 +63,14 @@ def snapshots(world, ego, out, stop, errors):
                 )
             ]
             angle = None
+            wheel_exclusion = "frame_changed"
             if world.get_snapshot().frame == snap.frame:
-                angle = bicycle_steering(*[-math.radians(value) for value in wheel])
+                try:
+                    angle = bicycle_steering(*[-math.radians(value) for value in wheel])
+                except ValueError as exc:
+                    wheel_exclusion = str(exc)
+                else:
+                    wheel_exclusion = ""
             writer.writerow(
                 (
                     snap.frame,
@@ -76,6 +83,7 @@ def snapshots(world, ego, out, stop, errors):
                     -a.x * s - a.y * c,
                     angle,
                     received,
+                    wheel_exclusion,
                 )
             )
     except Exception as exc:

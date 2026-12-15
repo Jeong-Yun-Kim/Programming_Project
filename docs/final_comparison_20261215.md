@@ -37,10 +37,30 @@ CTE와 속도 오차는 actor origin을 ROS map의 활성 참조 선분에 투�
 
 Jerk는 실측 종가속도의 시간차분이다. 정규화된 throttle, 명령 jerk 및 CARLA 실제 적용 시각은 측정 정의가 다르다. 주차의 큰 차분에는 저속 제동 과도응답이 포함된다. 제어기별 내부 horizon을 같은 ROS 틱으로 엄격히 매칭한 별도 분석에서 본실험 Stock은 273/273, Fixed는 214/289였다. 표의 주 지표는 모두 Main에서 확인된 계획기 출력을 쓴다.
 
+### 독립 검토 후 재분석
+
+Gemini의 시각·프레임·통계 검토와 Claude의 적색 대기·jerk 검토를 반영해 원본 다섯 실행을 다시 계산했다. 도로 평가 대상 1,221행 중 음수 헤더 나이는 0건이었다. 이전 평가 결과에 있던 모든 지표가 일치했고 개별 실행 CSV와 짝 통계 JSON도 바이트 단위로 같았다. 새 관측기의 전륜각 결측 처리는 반대 부호·비유한 각도 다음에 정상 표본이 들어오는 모의 입력으로 검증했다. 다섯 실행의 원본 입력 해시는 재분석 전후가 같았고, 세 제어 소스 identity는 12월 12일 승인값과 일치했다. [검증 영수증](../results/final_comparison/review_20261215T022834Z_HoCdsc/verification.json) · [재분석 코드](../results/final_comparison/review_20261215T022834Z_HoCdsc/replay.py)
+
+| 실행 | 이동 중 도로 CTE RMSE (m) | 2413 RED 저속 대기 유효시간 (s) | 대기 중 속도 RMSE (m/s) | 20 Hz 필터 jerk RMS 도로 / 주차 (m/s³) |
+|---|---:|---:|---:|---:|
+| Stock 파일럿 | 0.223 | 1.80 | 0.351 | 1.381 / 0.698 |
+| Stock 본실험 | 0.220 | 1.80 | 0.491 | 1.585 / 0.686 |
+| Fixed 본실험 | 0.096 | 4.05 | 0.049 | 1.847 / 1.010 |
+| Adaptive 본실험, 중단까지 | 0.100 | 1.80 | 0.029 | 1.795 / — |
+| Adaptive 복구, 중단까지 | 0.111 | 4.20 | 0.038 | 1.759 / — |
+
+이 표는 사후 보조 분석이다. 이동 기준은 실측 차체 종속도의 절댓값 0.15 m/s 이상이다. 적색 대기의 유효시간은 이 문턱 미만이고 선 전방 15 m 이내인 인접 표본만 포함한다. 반복 크리프 사이의 대기 시간도 합산될 수 있어 2초 연속 정지를 입증하는 수치로 사용할 수 없다. Stock 본실험에서는 대기 중에도 선분 투영 목표 속도와 실측 속도의 차이가 컸다. 20 Hz 필터 jerk는 두 모드의 완주 데이터를 같은 대역에서 비교할 수 있지만 차량 승차감 평가와 반복 간 분산 추정에는 추가 측정이 필요하다. [필터·표본 정의](controller_comparison.md) · [다섯 실행별 유효시간과 표본 수](../results/final_comparison/review_20261215T022834Z_HoCdsc/evaluation)
+
+새 관측기를 네이티브 Town05의 정지 Lincoln에서 실행했다. 3176~3286 프레임(5.50초)이 연속이었고 111/111에서 전륜각이 기록됐으며 실측 종속도 절댓값의 최대는 0.031 m/s였다. 관측기 종료 코드는 0이었다. 전체 점검은 **FAILED**다. SIGINT 이후 스택의 `motion_planning_container`가 −11로 종료됐고, CARLA 서버가 25초 종료 기한을 넘겼다. 이후 서버에 SIGTERM을 보냈고 종료 시점에 점유된 RPC 포트와 잔여 converter는 없었다. 이 정지 점검은 주행 횟수에서 제외했다. [정지 점검 영수증](../results/final_comparison/review_20261215T022834Z_HoCdsc/stationary/smoke.json) · [스택 종료 로그](../results/main_full_mission/stack_20261215T023202_123061Z/stack.log)
+
+종료 문제를 분리하기 위해 기본 월드 Town10HD_Opt에서 차량 0대, ROS 스택 없이 CARLA 서버만 새로 시작했다. SIGTERM 후 1.57초 만에 종료 코드 143을 반환하고 RPC 포트를 해제했다. 이 실측으로 확인한 범위는 서버 단독 종료다. Town05 스택의 종료 장애 원인은 미확정이다. [서버 단독 종료 기록](../results/final_comparison/review_20261215T022834Z_HoCdsc/server_shutdown/result.json)
+
 ## 중단 원인
 
 1. **본실험 Adaptive**는 2413·2395 신호를 녹색에 통과한 후 신호 검증기가 1초 odometry 신선도 조건에서 중단했다. 같은 시각 전후 3초의 별도 관측기에는 120행이 있었고 최대 수신 간격은 0.058 s였다. 검증기 자체의 콜백 지연 원인은 더 확인해야 한다. 도로 NMPC 473회 모두 수렴했고 안전 정지했다. [원본 FULL 판정](../results/nmpc_active/FULL/20261215T015143_210948Z/validation.yaml)
 2. **독립 Adaptive 복구**에서는 2413번 적색 신호에서 앞범퍼가 정지선을 **2.832 mm** 넘었다. 정지 판정 시점에는 16.925 mm의 여유가 있었고 이후 미세한 전진이 누적됐다. 신호 검사기와 NMPC 도로 감시기가 각각 침범을 검출했다. 안전 정지와 소유권 복원이 기록됐다. [신호 판정 원본](../results/main_full_mission/mission_20261215T015504_317530Z/signal/20261215T015511_181754Z/traffic_signal_validation.yaml) · [도로 감시기 판정](../results/nmpc_active/FULL/20261215T015455_136646Z/validation.yaml)
+
+복구 실행에서 신호 검증기의 최소 여유는 −2.832 mm다. 별도로 기록한 도로 노드는 67.65 s의 명령 미발행 행에서 −4.385 mm를 관측했다. 두 값 모두 앞범퍼 침범을 가리키며 각각의 시각과 기록원을 유지한다. 도로 소유권 복원은 성공했다. Main의 속도 상한 복원은 `velocity_smoother_container` 서비스 시간 초과로 `restored: false`였고, Main에는 Python 인자 변환 오류도 남았다. [도로 프레임 기록](../results/nmpc_active/FULL/20261215T015455_136646Z/control.csv) · [소유권 기록](../results/nmpc_active/FULL/20261215T015455_136646Z/controller_ownership.yaml) · [Main 정리 결과](../results/main_full_mission/mission_20261215T015504_317530Z/result.yaml)
 
 복구 실행의 67.05 s에서 21개 참조 속도 모두 0, 실측 부호 속도 −0.02995 m/s, NMPC 가속도 +0.29948 m/s², 명령 속도 0, 관측된 converter throttle은 0.464였다. 전진 구간 제약과 이산 모델은 첫 스텝에 `v₁ = v₀ + 0.1a₀ ≥ 0`을 요구한다. 시각 60초 이후 정지 horizon과 `v₀ < −0.001 m/s`가 함께 관측된 발행 주기 20개를 기존 solver에 입력했다. 당시 기록된 상태·경로·이전 입력으로 매번 cold start했을 때 **Fixed와 Adaptive 양쪽 모두 20/20에서 +0.193~+0.332 m/s²**를 산출했다. 각 모드에서 15/20이 이론 하한의 0.002 m/s² 안에 있었고, 고정·적응 출력의 최대 차이는 0.0072 m/s² 이하였다. 이는 음의 순간 속도 입력이 양의 가속도 요구로 이어지는 과정을 설명한다. 실제 차량에 적용된 pedal 값을 같은 명령 ID로 직접 연결하지 못했으므로 2.832 mm 전체를 이 원인 하나에 귀속할 수 없다. β는 해당 도로 horizon에서 0이었다. [동일 입력 재생 결과](../results/final_comparison/final_review_20261215T0203Z/stop_replay/result.json) · [재생 코드](../results/final_comparison/final_review_20261215T0203Z/stop_replay/replay.py)
 
@@ -85,7 +105,7 @@ OSQP의 기본 입력은 볼록 QP이며 이 프로젝트의 도로·주차 NMPC
 
 ROS 패키지 루트 검사에서 30건 통과, 기존 `ament_flake8`·`pep257` 2건 실패, 생성 소스 copyright 검사 1건 skip을 확인했다. ROS underlay를 source할 때 TensorRT 관련 3개와 bevdet_vendor의 local_setup 파일 누락 경고가 남는다. 이 작업은 native ROS 패키지에 배포하는 코드를 변경하지 않았다. 셸 문법 검사·Python 바이트컴파일 및 새 평가기 Ruff 검사를 통과했다. 처음 sandbox에서 프로젝트와 패키지를 한꺼번에 실행한 로그에는 실패 표시 7건이 남았다. 프로세스가 SIGTERM으로 끝나 해당 실행의 개별 실패명은 확정할 수 없었다. 이후 호스트에서 프로젝트와 패키지를 각각 끝까지 재실행했다. [패키지 회귀 로그](../results/final_comparison/package_20261215T0201_bBx6RP/package.log) · [중단 로그](../results/final_comparison/regression_20261215T015807Z/pytest.log)
 
-최종 `tests/` 전체 811건이 통과했다. 이 중 공통 평가기 집중 검사 14건에는 실제 실패 로그에서 정지 당시 여유와 적색 중 최소 거리의 부호가 달라지는 회귀 사례도 포함된다. [전체 테스트 로그](../results/final_comparison/final_suite_20261215_QhLzSh/project.log)
+독립 검토 반영 전에는 `tests/` 전체 811건, 공통 평가기 집중 검사 14건이 통과했다. 반영 후에는 전체 814건이 통과했다. 공통 평가기 17건은 같은 ROS 틱의 시각 반올림, 각도 결측 후 정상 프레임 수집, 결측·구간 경계에서의 20 Hz 필터 단절, 속도·신호별 구분, 각 실패 실행의 복원 결과를 포함한다. [이전 전체 로그](../results/final_comparison/final_suite_20261215_QhLzSh/project.log) · [최종 전체 로그](../results/final_comparison/review_20261215T022834Z_HoCdsc/project_tests.log) · [공통 평가기 테스트](../results/final_comparison/review_20261215T022834Z_HoCdsc/focused_tests.log)
 
 ## Docker 이식 검증
 

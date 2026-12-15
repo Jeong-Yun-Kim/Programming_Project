@@ -88,12 +88,8 @@ def distribution(values):
     )
 
 
-def summarize(samples, max_gap):
-    """Invalid and out-of-phase samples break adjacency, including at cusp holds."""
-    valid = [s for s in samples if s.get("valid")]
-    exclusions = Counter(s.get("reason") for s in samples if not s.get("valid"))
-    eligible = len(samples) - exclusions["outside_phase"]
-    intervals = [
+def valid_intervals(samples, max_gap):
+    return [
         (b["time_s"] - a["time_s"], a, b)
         for a, b in zip(samples, samples[1:])
         if a.get("valid")
@@ -101,6 +97,52 @@ def summarize(samples, max_gap):
         and a["segment"] == b["segment"]
         and 0 < b["time_s"] - a["time_s"] <= max_gap
     ]
+
+
+def filtered_body_jerk(samples, frames, max_gap):
+    """Filter contiguous atomic frames inside verified phase intervals only."""
+    from analyze_experiment import FILTER, derivative, filter_acceleration
+
+    step = FILTER["sample_period_s"]
+    # Half widths of the two centered filters plus one central-difference step.
+    margin = FILTER["median_samples"] // 2 + FILTER["mean_samples"] // 2 + 1
+    spans = []
+    for dt, left, right in valid_intervals(samples, max_gap):
+        if abs(dt - step * (right["frame"] - left["frame"])) > 1e-6:
+            continue
+        if spans and spans[-1][1] is left:
+            spans[-1] = (spans[-1][0], right)
+        else:
+            spans.append((left, right))
+
+    energy, duration, count = 0.0, 0.0, 0
+    for first, last in spans:
+        rows = [frames.get(i, {}) for i in range(first["frame"], last["frame"] + 1)]
+        times = np.asarray([float(r.get("time_s", np.nan)) for r in rows])
+        accel = np.asarray([float(r.get("a", np.nan)) for r in rows])
+        good = np.flatnonzero(np.isfinite(times) & np.isfinite(accel))
+        breaks = (np.diff(good) != 1) | (np.abs(np.diff(times[good]) - step) > 1e-6)
+        for run in np.split(good, np.flatnonzero(breaks) + 1):
+            if len(run) < 2 * margin + 2:
+                continue
+            jerk = derivative(filter_acceleration(accel[run]), step)[margin:-margin]
+            dt = np.diff(times[run[margin:-margin]])
+            energy += float(np.sum(dt * (jerk[:-1] ** 2 + jerk[1:] ** 2) * 0.5))
+            duration += float(np.sum(dt))
+            count += len(jerk)
+    return dict(
+        rms_mps3=math.sqrt(energy / duration) if duration else None,
+        samples=count,
+        valid_time_s=duration,
+    )
+
+
+def summarize(samples, max_gap):
+    """Invalid and out-of-phase samples break adjacency, including at cusp holds."""
+    valid = [s for s in samples if s.get("valid")]
+    exclusions = Counter(s.get("reason") for s in samples if not s.get("valid"))
+    eligible = len(samples) - exclusions["outside_phase"]
+    intervals = valid_intervals(samples, max_gap)
 
     def rms(key):
         rows = [
@@ -158,6 +200,11 @@ def summarize(samples, max_gap):
         body_jerk_rms_mps3=derivative("a"),
         body_lateral_accel_rms_mps2=rms("lateral_a"),
         wheel_rate_rms_radps=derivative("wheel"),
+        wheel_rate_valid_time_s=sum(
+            dt
+            for dt, a, b in intervals
+            if a.get("wheel") is not None and b.get("wheel") is not None
+        ),
     )
 
 

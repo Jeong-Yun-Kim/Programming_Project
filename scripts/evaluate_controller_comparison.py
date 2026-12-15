@@ -20,6 +20,7 @@ from project_support.reference_trajectory import FinalGoal  # noqa: E402
 from comparison_metrics import (  # noqa: E402
     Segment,
     check_time_order,
+    filtered_body_jerk,
     frame_index,
     invalid,
     summarize,
@@ -121,8 +122,11 @@ class Capture:
         state = {
             k: float(observed[k]) for k in ("x", "y", "yaw", "v", "a", "lateral_a")
         }
-        wheel = observed["wheel_angle_rad"]
-        state["wheel"] = float(wheel) if wheel else None
+        try:
+            wheel = float(observed.get("wheel_angle_rad") or "nan")
+        except ValueError:
+            wheel = math.nan
+        state["wheel"] = wheel if math.isfinite(wheel) else None
         return state
 
 
@@ -158,9 +162,14 @@ def road_samples(rows, capture):
                 float(row["trajectory_age_s"]),
                 float(row["trajectory_receipt_age_s"]),
             )
-            if not (0 <= age <= 2 and 0 <= receipt <= 2):
+            if not math.isfinite(age) or not 0 <= receipt <= 2:
                 raise ValueError("stale_reference")
             ns = round((ts - age) * 1.0e9)
+            age_ns = round(ts * 1.0e9) - ns
+            if age_ns < 0:
+                raise ValueError("future_reference")
+            if age_ns > 2_000_000_000:
+                raise ValueError("stale_reference")
             variants = capture.references.get(ns, {})
             if len(variants) != 1:
                 raise ValueError(
@@ -197,6 +206,55 @@ def road_samples(rows, capture):
         except (KeyError, TypeError, ValueError) as exc:
             samples.append(invalid(str(exc)))
     return samples
+
+
+def road_motion_summary(samples, rows):
+    """Stratify by observed motion and the signal validator's RED stop window."""
+    states = []
+    for sample, row in zip(samples, rows):
+        try:
+            distance = float(row.get("distance_to_2413_stop_line_m") or "nan")
+        except ValueError:
+            distance = math.nan
+        if not sample.get("valid"):
+            states.append(None)
+        elif abs(sample["v"]) >= 0.15:
+            states.append("moving")
+        elif row.get("signal_2413") not in (
+            "Red",
+            "Yellow",
+            "Green",
+        ) or not math.isfinite(distance):
+            states.append("unclassified_low_speed")
+        elif row.get("signal_2413") == "Red" and 0 <= distance <= 15:
+            states.append("red_wait_2413")
+        else:
+            states.append("other_low_speed")
+    result = {}
+    for label in (
+        "moving",
+        "red_wait_2413",
+        "other_low_speed",
+        "unclassified_low_speed",
+    ):
+        group = summarize(
+            [
+                s if state == label else invalid("outside_phase")
+                for s, state in zip(samples, states)
+            ],
+            0.31,
+        )
+        result[label] = {
+            k: group[k]
+            for k in (
+                "matched",
+                "intervals",
+                "valid_time_s",
+                "cte_rmse_m",
+                "speed_rmse_mps",
+            )
+        }
+    return result
 
 
 def parking_samples(folder, rows, capture, report):
@@ -422,6 +480,8 @@ def evaluate(mission, capture_dir=None, full=None):
     summary = dict(
         mission=mission.name,
         status=result.get("status", "INCOMPLETE"),
+        main_cleanup_errors=result.get("cleanup_errors"),
+        speed_override_restored=(result.get("speed_override") or {}).get("restored"),
         pose_basis="atomic_CARLA_frame" if capture.present else "archived_loop_pose",
         reference_basis="Main active planner input / per-run static parking profile",
         signal_status=sig.get("status"),
@@ -457,6 +517,9 @@ def evaluate(mission, capture_dir=None, full=None):
         proof = read_report(full / "validation.yaml")
         if [Path(p).name for p in proof.get("main_directories", [])] != [mission.name]:
             raise ValueError("Road solver evidence belongs to a different mission")
+        summary["road_safe_stop"] = proof.get("safe_stop")
+        ownership = read_report(full / "controller_ownership.yaml")
+        summary["road_ownership_restored"] = ownership.get("restored")
         park_rows, failures = [], []
         if folders:
             park_rows = read_csv(folder / "parking_control.csv")
@@ -472,6 +535,11 @@ def evaluate(mission, capture_dir=None, full=None):
     else:
         summary["solver"] = None
     if capture.present:
+        summary["road_motion_groups"] = road_motion_summary(road, road_rows)
+        summary["filtered_body_jerk_20hz"] = {
+            "road": filtered_body_jerk(road, capture.frames, 0.31),
+            "parking": filtered_body_jerk(parking, capture.frames, 0.076),
+        }
         local = controller_horizon_samples(road_rows, road, capture_dir, full)
         tag_exclusions(local, road_rows, "carla_elapsed_seconds")
         summary["road_controller_horizon"] = summarize(local, 0.31)
