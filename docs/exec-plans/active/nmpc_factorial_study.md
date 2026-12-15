@@ -10,3 +10,9 @@
 - 승인 기준은 현재 소스 영수증, 원래 소유권·신선도·충돌·기어·정지 검사, 고유 실행 ID와 종료 정리다. 최종 검사는 발표 파일 및 scope 해시 보존, 집중 및 전체 회귀, 측정값에서 다시 생성할 수 있는 표·그림이다.
 
 주차 시작 위치는 기존 handoff_actual을 기준으로 P2에서 map x만 +0.15 m 이동한다. 오프라인 측정 지도 및 live에서 각각 swept clearance와 F/R/F/R을 대조한다. 실험용 별도 checkout을 생성하고 road scope가 같은 경우에만 기존 E 영수증을 인식한다. 새 parking 소스는 fixed 다섯 단계 재승인, 시나리오·arm별 새 full 소스는 해당 shadow 재승인을 거친다. 동등성 허용값과 집계 규칙은 experiments/nmpc_ablation/README.md에 사전 기록한다.
+
+## 12월 15일 결과 및 중단 지점
+
+도로 8시행 중 7회 단계 경계 정지. 주차 fixed 선행 5단계 PASS, integrated shadow 3/5 PASS. 등록한 actual 16개 중 3개를 시작해 P1/A 한 번 PARKED. P1/F actual 도로 명령 나이 초과와 P2/B shadow 주차 상태 신선도 중단이 발생해 다음 CARLA 기동을 중단했다. P2/AB 첫 actual은 서버 기동 중, ROS 스택을 올리기 전 Vulkan SIGSEGV가 발생했다. 정리와 발표 파일·native scope 무결성 대조를 완료했다. 13개 actual 미착수, 주차 요인별 짝 0개이므로 이 계획은 active에 둔다.
+
+동일 상태 보완 분석에서 게이트가 양수인 FOLLOW 42개에 네 목적함수를 적용했다. 오프라인 예측과 실제 주행 결과는 별도 표로 제공한다. [발표 자료·전체 결과](../../studies/nmpc_ablation/README.md)

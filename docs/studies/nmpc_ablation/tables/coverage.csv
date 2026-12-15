@@ -1,0 +1,13 @@
+scenario,arm,planned_actual,actual_attempts,completed,failed,not_started,shadow_attempts,shadow_passes
+R1,F,2,2,2,0,0,0,0
+R1,A,2,2,1,1,0,0,0
+R2,F,2,2,2,0,0,0,0
+R2,A,2,2,2,0,0,0,0
+P1,F,2,1,0,1,1,2,1
+P1,A,2,1,1,0,1,1,1
+P1,B,2,0,0,0,2,0,0
+P1,AB,2,0,0,0,2,0,0
+P2,F,2,0,0,0,2,0,0
+P2,A,2,0,0,0,2,0,0
+P2,B,2,0,0,0,2,1,0
+P2,AB,2,1,0,1,1,1,1

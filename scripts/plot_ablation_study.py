@@ -14,7 +14,31 @@ import numpy as np
 PALETTE = {"F": "#516779", "A": "#dc782f", "B": "#4278ac", "AB": "#117f6e"}
 
 
-def figures(source, out):
+def replay_figure(replay, out):
+    with (replay / "run_means.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    ids = list(dict.fromkeys(row["run_id"] for row in rows))
+    if not ids:
+        return
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for offset, arm in enumerate(PALETTE):
+        values = [next(float(row["predicted_goal_node_position_m"]) * 100
+                       for row in rows if row["run_id"] == run_id and row["arm"] == arm)
+                  for run_id in ids]
+        ax.scatter(np.arange(len(ids)) + (offset - 1.5) * .12, values, label=arm,
+                   color=PALETTE[arm], s=50)
+    ax.set_xticks(range(len(ids)), [i.split("-2026")[0] for i in ids])
+    ax.set(ylabel="Predicted goal-node position error (cm)",
+           title="Same-snapshot solver replay / positive goal gate")
+    ax.legend(ncol=4)
+    ax.grid(axis="y", alpha=.25)
+    fig.subplots_adjust(bottom=.27)
+    fig.text(.08, .03, "CARLA source runs (predictions only)\n" + "\n".join(ids), fontsize=7)
+    fig.savefig(out / "goal_replay.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
+def figures(source, out, replay=None):
     from matplotlib import font_manager
 
     cjk = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
@@ -28,6 +52,8 @@ def figures(source, out):
     trials = [r for r in report["attempts"] if r["stage"] in ("road", "mission")]
     good = [r for r in trials if r["status"] == "SUCCESS" and r["metrics"]]
     out.mkdir(parents=True, exist_ok=False)
+    if replay is not None:
+        replay_figure(replay, out)
 
     def save(fig, name, rows):
         ids = [r["run_id"] for r in rows]
@@ -41,8 +67,8 @@ def figures(source, out):
         fig.savefig(out / f"{name}.png", dpi=180, bbox_inches="tight")
         plt.close(fig)
 
-    def points(rows, key, title, unit, filename):
-        groups = sorted(
+    def points(rows, key, title, unit, filename, registered=None):
+        groups = registered or sorted(
             {(r["scenario"], r["mode"]) for r in rows},
             key=lambda x: (x[0], ["F", "A", "B", "AB"].index(x[1])),
         )
@@ -66,6 +92,9 @@ def figures(source, out):
                     s=39,
                 )
                 ax.hlines(np.mean(values), i - 0.18, i + 0.18, color=PALETTE[m])
+            elif registered:
+                ax.text(i, 0.08, "미측정", ha="center", fontsize=9, color="#69737a",
+                        transform=ax.get_xaxis_transform())
         ax.set_xticks(range(len(groups)), [s + " / " + m for s, m in groups])
         ax.set_ylabel(unit)
         ax.set_title(title, loc="left")
@@ -87,6 +116,7 @@ def figures(source, out):
         "주차 최종 위치 오차",
         "위치 오차 (m)",
         "parking_position",
+        [(s, a) for s in ("P1", "P2") for a in ("F", "A", "B", "AB")],
     )
     points(
         good,
@@ -129,6 +159,7 @@ def figures(source, out):
             fig, axes = plt.subplots(
                 len(selected), 1, figsize=(9, 2.8 * len(selected) + 1), squeeze=False
             )
+            fig.subplots_adjust(hspace=0.62)
             for ax, r in zip(axes[:, 0], selected):
                 with (source / (r["run_id"] + ".csv")).open() as f:
                     rows = [x for x in csv.DictReader(f) if x["valid"] == "True"]
@@ -151,13 +182,18 @@ def figures(source, out):
                     color=PALETTE["B"],
                     alpha=0.7,
                 )
-                second.set_ylabel("|Curvature| (1/m)")
+                ax.yaxis.label.set_color(PALETTE["A"])
+                second.set_ylabel("참조 |곡률| (1/m)", color=PALETTE["B"])
             save(fig, "alpha_curvature", selected)
     exposed = [
         r
         for r in park
         if r["exposure_ok"] and r["mode"] in ("B", "AB") and r["block"] == 1
     ]
+    shadow_only = not exposed
+    if shadow_only:
+        exposed = [r for r in report["attempts"] if r["stage"] == "shadow"
+                   and r["status"] == "SUCCESS" and r.get("shadow_candidate", {}).get("positive_beta_samples")]
     if exposed:
         fig, axes = plt.subplots(1, 2, figsize=(10, 5))
         for r in exposed:
@@ -170,18 +206,20 @@ def figures(source, out):
                     and float(x["goal_distance"]) < 1
                 ]
             t = np.array([float(x["time_s"]) for x in rows])
+            if not len(t):
+                continue
             t -= t[0]
-            for ax, key in zip(axes, ("beta", "goal_distance")):
+            for ax, key in zip(axes, ("candidate_beta" if shadow_only else "beta", "goal_distance")):
                 ax.plot(
                     t,
                     [float(x[key]) for x in rows],
                     label=r["scenario"] + " " + r["mode"],
                 )
                 ax.set_xlabel("목표 1 m 이내 진입 후 시간 (s)")
-        axes[0].set_ylabel("적용 β")
+        axes[0].set_ylabel("후보 β" if shadow_only else "적용 β")
         axes[1].set_ylabel("목표까지 거리 (m)")
         axes[0].legend()
-        fig.suptitle("최종 FOLLOW 접근 구간")
+        fig.suptitle("실제 F 주행 중 후보 β와 측정 거리 (shadow)" if shadow_only else "최종 FOLLOW 접근 구간")
         save(fig, "parking_beta", exposed)
     if trials:
         keys = sorted({r["scenario"] + "/" + r["mode"] for r in trials})
@@ -208,5 +246,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--replay", type=Path)
     a = p.parse_args()
-    figures(a.source, a.output)
+    figures(a.source, a.output, a.replay)

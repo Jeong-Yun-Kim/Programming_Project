@@ -79,10 +79,11 @@ def validate(scenario):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--case", choices=("P1", "P2", "P3"), action="append")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     failed = False
-    for case in ("P1", "P2"):
+    for case in a.case or ("P1", "P2"):
         try:
             report = validate(case)
         except Exception as e:

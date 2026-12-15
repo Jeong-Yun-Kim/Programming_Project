@@ -13,9 +13,22 @@ def write(path, records, columns):
         table.writerows(records)
 
 
-def export(source, dest):
+def export(source, dest, planned_blocks=2):
     dest.mkdir(parents=True, exist_ok=False)
     report = json.loads((source / "report.json").read_text())
+    coverage = []
+    for scenario in ("R1", "R2", "P1", "P2"):
+        arms = ("F", "A") if scenario.startswith("R") else ("F", "A", "B", "AB")
+        for arm in arms:
+            cell = [r for r in report["attempts"] if (r["scenario"], r["mode"]) == (scenario, arm)]
+            actual = [r for r in cell if r["stage"] in ("road", "mission")]
+            shadow = [r for r in cell if r["stage"] == "shadow"]
+            done = sum(r["status"] == "SUCCESS" for r in actual)
+            coverage.append(dict(scenario=scenario, arm=arm, planned_actual=planned_blocks,
+                                 actual_attempts=len(actual), completed=done, failed=len(actual)-done,
+                                 not_started=planned_blocks-len({r["block"] for r in actual}),
+                                 shadow_attempts=len(shadow), shadow_passes=sum(r["status"] == "SUCCESS" for r in shadow)))
+    write(dest / "coverage.csv", coverage, list(coverage[0]))
     rows = []
     for run in report["attempts"]:
         rows.append(
@@ -23,6 +36,7 @@ def export(source, dest):
                 run_id=run["run_id"],
                 scenario=run["scenario"],
                 arm=run["mode"],
+                applied_arm=run.get("applied_arm"),
                 block=run["block"],
                 stage=run["stage"],
                 outcome=run["status"],
@@ -37,6 +51,7 @@ def export(source, dest):
                 native_status=run.get("native_status"),
                 exposure_eligible=run.get("exposure_ok"),
                 metrics_error=run.get("analysis_error"),
+                **{"candidate_" + k: v for k, v in run.get("shadow_candidate", {}).items()},
                 **run["metrics"],
             )
         )
@@ -111,5 +126,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("dest", type=Path)
+    p.add_argument("--planned-blocks", type=int, choices=(1, 2, 3), default=2)
     a = p.parse_args()
-    export(a.source, a.dest)
+    export(a.source, a.dest, a.planned_blocks)

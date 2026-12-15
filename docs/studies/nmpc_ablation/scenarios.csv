@@ -1,0 +1,7 @@
+scenario,환경,시작점·변경 항목,비교군,평가 구간
+R1,Town05 lanelet 경로,candidate 0136 기준 시작점,F / A,처음 20 m 직선과 단계 경계 정지
+R2,Town05 lanelet 경로,R1과 동일 시작점,F / A,처음 85 m 및 첫 회전과 단계 경계 정지
+P1,Town05 주차장,측정한 handoff_actual 자세,F / A / B / AB,네 세그먼트 F/R/F/R 및 PARKED
+P2,Town05 주차장,P1 기준 map x +0.15 m,F / A / B / AB,P1과 동일 목표·제약·감독기
+R3,Town05 lanelet 경로,같은 경로에서 기준 속도 변경,F / A,추가 탐색 조건
+P3,Town05 주차장,P1 기준 물리 yaw +0.02 rad,F / A / B / AB,추가 탐색 조건

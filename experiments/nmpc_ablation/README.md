@@ -44,3 +44,13 @@ CTE는 actor origin과 그 주기에 제어기가 받은 투영 참조의 위치
 준비·shadow와 실측 actual을 별도로 기록한다. 실패·중단은 시행 분모에 포함하며 완료 오차 평균과 분리한다. 표준편차는 실행 간 표본 표준편차(ddof=1)다. 짝이 한 개면 표준편차는 비워 둔다. β 양수 노출이 없는 B/AB 실행은 β 효과 계산에서 제외한다. 셀별 평균과 블록 내 대비를 따로 제공한다. 모든 짝이 있는 블록에서만 상호작용 (AB−A)−(B−F)를 계산한다.
 
 첫 P2/AB actual 준비 중 기본 월드의 UE4 Vulkan EvictSurface에서 서버가 SIGSEGV로 끝났다. 이후 주차 실험 실행기는 동일한 Epic·960×540 렌더러를 Town05 맵으로 직접 시작한다. ROS 스택의 지도·차량·tick·준비 승인, fresh 프로세스 정리 및 제어기는 기존 경로를 그대로 거친다. 실제 서버 명령행은 시행별 state.json의 server_argv에 기록한다. 같은 서버 크래시가 재발하면 캠페인을 중단한다.
+
+보완 분석과 발표용 파일은 다음 순서로 생성한다. PATHS는 새 출력 디렉터리를 가리켜야 한다.
+
+```bash
+.venv/nmpc/bin/python scripts/replay_ablation_goals.py "$ANALYSIS" "$NEW_REPLAY"
+.venv/nmpc/bin/python scripts/export_ablation_tables.py "$ANALYSIS" "$NEW_TABLES" --planned-blocks 2
+.venv/nmpc/bin/python scripts/plot_ablation_study.py "$ANALYSIS" "$NEW_FIGURES" --replay "$NEW_REPLAY"
+```
+
+재생기는 완료한 주차 actual 및 shadow의 모든 양수 β 게이트 FOLLOW 기록을 입력으로 쓴다. 매 기록에서 동일한 실측 상태를 네 번 cold start하며 차량 명령은 발행하지 않는다. 목표 노드까지의 예측 오차를 비교하고 PARKED 오차는 해당 CARLA 실행에서만 집계한다.

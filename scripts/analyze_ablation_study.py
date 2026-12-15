@@ -141,6 +141,8 @@ def trace(folder, road, mode):
                 speed_change_demand=num(c, "speed_change_demand"),
                 actual_alpha=num(c, "alpha") if mode in ("A", "AB") else 0.5,
                 beta=num(c, "actual_beta"),
+                candidate_beta=num(c, "candidate_beta") if not road else None,
+                candidate_goal_cost=num(c, "candidate_goal_cost") if not road else None,
                 cost=0.0 if road else num(c, "actual_goal_cost"),
                 goal_distance=num(r, "distance_to_final_goal"),
                 solve_ms=num(c, "actual_solver_time_ms"),
@@ -284,6 +286,7 @@ def load_attempt(path):
         started=rec["mission_started"],
         error=rec.get("native_reason") or rec.get("error"),
         failure_details=rec.get("failure_details", []),
+        first_failure=next(iter(rec.get("failure_details", [])), None),
         cleanup_ok=rec.get("cleanup_ok"),
         stack_crashes=rec.get("stack_crashes", []),
         metrics={},
@@ -308,7 +311,7 @@ def load_attempt(path):
             native_status=report["status"],
         )
     elif (
-        stage == "mission"
+        stage in ("mission", "shadow")
         and mission
         and list((mission / "parking").glob("*/result.yaml"))
     ):
@@ -323,6 +326,8 @@ def load_attempt(path):
             handoff=report.get("handoff"),
             acquisition=report.get("parking_acquisition"),
         )
+        if report.get("parking_lease_fault"):
+            outcome["first_failure"] = report.get("error") or report["parking_lease_fault"]
     else:
         if rec.get("context"):
             context = Path(rec["context"])
@@ -341,7 +346,7 @@ def load_attempt(path):
         if outcome["status"] == "FAILED" and not outcome.get("first_failure"):
             outcome["first_failure"] = next(iter(outcome["failure_details"]), None)
         return outcome, []
-    if stage == "mission" and rec.get("context"):
+    if stage in ("mission", "shadow") and rec.get("context"):
         auditfile = Path(rec["context"]) / "strict_audit/acceptance.yaml"
         if auditfile.exists():
             audit = yaml.safe_load(auditfile.read_text())
@@ -349,13 +354,27 @@ def load_attempt(path):
             outcome["strict_handoff"] = audit.get("strict_handoff")
     outcome["source"] = str(folder)
     try:
-        d, series = metrics(folder, road, rec["mode"], report)
+        applied = "F" if stage == "shadow" else rec["mode"]
+        d, series = metrics(folder, road, applied, report)
+        outcome["applied_arm"] = applied
+        if stage == "shadow" and d:
+            follow = [r for r in read_csv(folder / "context.csv") if r["phase"] == "FOLLOW"]
+            if any(r["study_arm"] != rec["mode"] for r in follow):
+                raise ValueError("Shadow candidate differs from the registered arm")
+            exposed = [r for r in follow if num(r, "candidate_beta") > 0]
+            outcome["shadow_candidate"] = {
+                "arm": rec["mode"],
+                "follow_samples": len(follow),
+                "positive_beta_samples": len(exposed),
+                "peak_beta": max(num(r, "candidate_beta") for r in follow),
+                "peak_predicted_goal_cost": max(num(r, "candidate_goal_cost") for r in follow),
+            }
     except (OSError, KeyError, ValueError, TypeError) as e:
         outcome["analysis_error"] = str(e)
         return outcome, []
     outcome.update(
         metrics=d,
-        exposure_ok=bool(d)
+        exposure_ok=stage != "shadow" and bool(d)
         and (road or rec["mode"] not in ("B", "AB") or d["beta_active_samples"] > 0),
     )
     return outcome, series
