@@ -1,0 +1,189 @@
+"""Exact frame/reference pairing and common error integration regressions."""
+
+import json
+import math
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from evaluate_controller_comparison import Capture, Segment, evaluate, road_samples  # noqa: E402
+from comparison_metrics import check_time_order, invalid, summarize  # noqa: E402
+
+
+def test_signed_cte_speed_reverse_and_ambiguous_crossing():
+    seg = Segment([[3, 0, 0, -1], [0, 0, 0, 0]])
+    assert seg.project(1.5, 1)[:3] == pytest.approx((1, -0.5, 1.5))
+    seg = Segment([[-1, -1, 0, 1], [1, 1, 0, 1], [-1, 1, 0, 1], [1, -1, 0, 1]])
+    with pytest.raises(ValueError, match="ambiguous"):
+        seg.project(0, 0)
+    assert seg.project(0, 0, 6)[2] > 5
+    assert Segment([[0, 0, 0, 1], [0, 0, 0, 1], [2, 0, 0, 1]]).project(1, 20)[0] == 20
+
+
+def test_integration_never_bridges_missing_and_supervisor():
+    def point(t, e, segment=0):
+        return dict(
+            valid=True, time_s=t, cte=e, speed_error=e, a=t, wheel=None, segment=segment
+        )
+
+    s = summarize(
+        [
+            point(0, 0),
+            point(0.1, 1),
+            point(0.3, 2),
+            invalid("missing_snapshot"),
+            point(0.5, 8),
+            point(0.6, 7, 1),
+            point(2, 5, 1),
+        ],
+        0.31,
+    )
+    assert s["valid_time_s"] == pytest.approx(0.3)
+    assert s["cte_rmse_m"] == pytest.approx(math.sqrt((0.05 + 0.5) / 0.3))
+    assert s["matched"] == 6 and s["cte_max_m"] == 8
+    assert s["body_jerk_rms_mps3"] == pytest.approx(1)
+    assert s["wheel_rate_rms_radps"] is None
+
+
+def test_reference_stamp_frame_and_witness_are_required():
+    c = Capture(None, {})
+    c.present = True
+    c.frames[10] = dict(
+        frame=10,
+        time_s=31.0,
+        x=4.0,
+        y=2.0,
+        yaw=0.0,
+        v=2.0,
+        a=0.1,
+        lateral_a=0.0,
+        wheel_angle_rad="",
+    )
+    points = [dict(x=0, y=0, yaw=0, speed=1), dict(x=10, y=0, yaw=0, speed=3)]
+    ref = (Segment([[0, 0, 0, 1], [10, 0, 0, 3]]), points, "a")
+    c.references[4_000_000_000]["a"] = ref
+    r = dict(
+        frame=10,
+        engaged="True",
+        simulation_time=5,
+        trajectory_age_s=1,
+        trajectory_receipt_age_s=0.05,
+        x=4,
+        y=2,
+        yaw=0,
+        cte_m=2,
+        planning_target_velocity=1,
+        yaw_error_rad=0,
+        max_trajectory_target_velocity=3,
+        carla_elapsed_seconds=31,
+    )
+    assert road_samples([r], c)[0]["speed_error"] == pytest.approx(0.2)
+    for changes, reason in [
+        ({"frame": 11}, "missing_snapshot"),
+        ({"carla_elapsed_seconds": 31.05}, "frame_time_mismatch"),
+        ({"trajectory_age_s": 2.1}, "stale_reference"),
+        ({"trajectory_age_s": 0.9}, "no_exact_reference"),
+        ({"planning_target_velocity": 2}, "reference_witness_mismatch"),
+    ]:
+        assert road_samples([dict(r, **changes)], c)[0]["reason"] == reason
+    c.references[4_000_000_000]["b"] = ref
+    assert road_samples([r], c)[0]["reason"] == "conflicting_stamp"
+
+
+def test_duplicate_and_reset():
+    rows = [
+        dict(frame=i, t=t) for i, t in [(0, 0), (2, 0.1), (2, 0.1), (3, 0.2), (1, 0.05)]
+    ]
+    assert check_time_order(rows, "t") == [
+        None,
+        "duplicate",
+        "duplicate",
+        None,
+        "out_of_order",
+    ]
+
+
+@pytest.mark.parametrize(
+    "run",
+    ["20261102T083932_783807Z", "20261212T074503_836520Z", "20261212T075010_148220Z"],
+)
+def test_archived_runs(run):
+    folder = ROOT / "results/main_full_mission" / ("mission_" + run)
+    if not folder.exists():
+        pytest.skip("local CARLA archive absent")
+    result, _, samples = evaluate(folder)
+    assert result["road"]["matched"] == 0 and result["road"]["cte_rmse_m"] is None
+    assert result["parking"]["match_rate"] > 0.95
+    assert result["parking"]["cte_rmse_m"] > 0 and result["final_position_m"] < 0.25
+    assert result["parking"]["body_accel_rms_mps2"] is None
+    assert result["parking"]["excluded"]["supervisor_transition"] == 4
+    assert len({r["ref_id"] for r in samples if r["valid"]}) == 1
+
+
+def test_controller_tick_requires_unique_timestamp_and_hash(tmp_path):
+    import hashlib
+    from evaluate_controller_comparison import controller_horizon_samples
+
+    points = [[1, 0, 0, 1], [2, 0, 0, 1]]
+    ns = 4_000_000_000
+    digest = hashlib.sha256(json.dumps(["map", ns, points]).encode()).hexdigest()
+    item = dict(stamp_ns=ns, points=points, frame_id="map", ref_id=digest)
+    path = tmp_path / "stock_horizons.jsonl"
+    path.write_text(json.dumps(item) + "\n")
+    (tmp_path / "controller.jsonl").write_text(
+        json.dumps({"stamp_ns": ns, "kind": "osqp", "runtime_s": 0.0003}) + "\n"
+    )
+    row = dict(frame=5, simulation_time=4.0)
+    state = dict(
+        x=1.4, y=0.3, v=1, yaw=0, wheel=None, a=0, lateral_a=0, valid=True, time_s=150.0
+    )
+
+    def sample():
+        return controller_horizon_samples([row], [state], tmp_path, None)[0]
+
+    assert sample()["cte"] == pytest.approx(0.3)
+    with path.open("a") as stream:
+        stream.write(json.dumps(item) + "\n")
+    assert sample()["reason"] == "ambiguous_controller_tick"
+    row["simulation_time"] += 0.05
+    assert sample()["reason"] == "no_exact_controller_tick"
+    path.write_text(json.dumps(dict(item, ref_id="wrong")))
+    with pytest.raises(ValueError, match="receipt"):
+        sample()
+
+
+def test_solver_population_includes_failed_and_skips_idle():
+    from comparison_solver import nmpc_statistics
+
+    road = [
+        dict(solve_attempted="False", status="IDLE"),
+        dict(
+            solve_attempted="True",
+            status="SUCCESS",
+            solve_time_ms=4,
+            iterations=3,
+            cycle_time_ms=8,
+            warm_start_used="False",
+        ),
+    ]
+    parking = [dict(solver_status="SUCCESS", warm_start="True", solve_time_ms=9)]
+    failures = [dict(failure="INFEASIBLE", solve_time_ms=105)]
+    report = nmpc_statistics(road, parking, failures)
+    assert report["overall"]["attempts"] == 3
+    assert report["overall"]["success"] == 2
+    assert report["overall"]["solve_ms"]["p50"] == 9
+    assert report["overall"]["at_or_over_100ms"] == 1
+    assert report["overall"]["iterations"]["n"] == 1
+    assert report["unclassified_start"] == 1
+
+
+def test_cte_uses_segment_normal_and_preserves_reverse_body_left():
+    assert Segment([[0, 0, 0.4, 1], [5, 0, 0.4, 1]]).project(2, 2)[0] == pytest.approx(
+        2
+    )
+    assert Segment([[5, 0, 0.4, -1], [0, 0, 0.4, -1]]).project(2, 2)[
+        0
+    ] == pytest.approx(2)
