@@ -22,7 +22,7 @@ from project_support.nmpc.solver import KinematicNMPC
 from project_support.reference_trajectory import FinalGoal, ReferencePoint, with_curvature
 
 
-def replay_run(run, solver, weights):
+def replay_run(run, solver, weights, *, on_solution=None):
     folder = Path(run["source"])
     goal = FinalGoal(**json.loads((folder / "reference.json").read_text())["final_goal"])
     rows = []
@@ -73,8 +73,13 @@ def replay_run(run, solver, weights):
                            applied_live_arm=run["applied_arm"], time_s=t, arm=arm, status=sol.status,
                            alpha=alpha, gate_beta=beta, cost_beta=beta if cost else 0.0)
                 if sol.success:
-                    x, y, psi, _ = sol.predicted_states[node]
+                    x, y, psi, speed = sol.predicted_states[node]
+                    if on_solution is not None:
+                        on_solution(t, arm, beta, node, model_goal, states, sol)
                     row.update(
+                        remaining_path_m=float(context["distance_to_final_goal"]),
+                        actor_goal_distance_m=float(control["distance_to_final_goal"]),
+                        predicted_goal_node_speed_error_mps=speed-model_goal.target_speed,
                         accel_mps2=sol.first_acceleration, steer_rad=sol.first_steering,
                         predicted_goal_node_position_m=math.hypot(x-model_goal.x, y-model_goal.y),
                         predicted_goal_node_abs_yaw_deg=abs(math.degrees(math.remainder(psi-goal.yaw, 2*math.pi))),

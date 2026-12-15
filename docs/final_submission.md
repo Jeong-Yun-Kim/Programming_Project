@@ -1,5 +1,7 @@
 # 최종 제출 구성
 
+12월 16일 동결 버전, 두 저장소의 제출 커밋과 검증 결과는 [최종 제출 인계](final_freeze_submission.md)에 있다. 아래 날짜별 항목은 해당 시점의 기록이다.
+
 ## 소프트웨어와 외부 자산
 
 개발 PC 기준은 Ubuntu 22.04, ROS 2 Humble, Autoware 1.9.0, CARLA 0.9.16, Python 3.10, CasADi 3.7.2/IPOPT, NVIDIA GPU와 그래픽 세션이다. 다시 설치할 때는 CARLA 서버와 Python API 버전을 일치시키고 ROS 및 Autoware의 install 환경을 먼저 준비한다. [CARLA 0.9.16 배포](https://github.com/carla-simulator/carla/releases/tag/0.9.16) · [Autoware 1.9.0](https://github.com/autowarefoundation/autoware/releases/tag/1.9.0)

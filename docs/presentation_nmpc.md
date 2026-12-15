@@ -3,8 +3,7 @@
 작성 2026-12-15, Claude (System Architect & Reviewer). 근거는 `ros2_ws/src/project_support/project_support/nmpc/`의
 현재 코드(HEAD `f89b259` 기준, 보호 대상 파일은 수정하지 않음), `configs/nmpc_shadow.yaml`,
 `configs/context_adaptive_nmpc.yaml`, 기존 승인 문서다. 수치 옆에는 출처를 적었다.
-Stock / Fixed / Adaptive **비교 결과는 이 문서에 넣지 않았다**. 공통 평가기로 검증된 비교값은
-Codex의 `docs/exec-plans/active/final_comparison.md`에서 가져온다.
+12월 16일 동결 자료는 [코드 기반 최종 명세](final_nmpc_technical_reference.md)와 [실행별 비교표](studies/final_nmpc/data/comparison.csv)에 있다. 아래는 개발 시점의 설명과 이후 실측을 담는다.
 
 - 1부: 발표용 간단 버전 (슬라이드 1장 = 1절)
 - 2부: 질문 대응용 상세 버전 (수식, 코드 위치, 가정, 한계, 예상 질문)
@@ -64,7 +63,7 @@ v⁺ = v + Δt·a              (L = 2.8605 m, Δt = 0.1 s, 전진 Euler)
 ### 6. β: 최종 주차 목표 정밀도
 
 - 마지막 주차 구간이고 실제 최종 목표가 예측 구간 안에 들어왔을 때만 β > 0
-- 목표까지 1.5 m → 0.5 m에서 0 → 1로 연속 증가
+- 남은 경로 1.5 m → 0.5 m에서 증가하는 거리 계수에 horizon 끝의 시간 여유 계수(0 → 0.5 s)를 곱한다
 - β는 **실제 최종 목표**(위치·yaw·정지)에 대한 비용을 **예측 노드 하나**에만 추가한다(가중치 16/12/8)
 - 도로·신호·중간 cusp에서는 β = 0 (12/12, 11/10 승인 실행에서 오작동 0)
 
@@ -102,12 +101,11 @@ v⁺ = v + Δt·a              (L = 2.8605 m, Δt = 0.1 s, 전진 Euler)
 - **기준점.** 도로는 Autoware `/localization/kinematic_state`(base_link)를 쓴다. 주차는 CARLA actor 원점
   상태를 `HybridAStar.axle` 변환으로 뒷바퀴 축 모델 좌표로 옮겨 푼다(`parking_coordinates.py:12`,
   추적 ID에 `/model_point=rear_axle` 표기). 전역 기준 경로·투영·감독은 actor 원점에 그대로 둔다.
-  도로 base_link가 뒷바퀴 축이라는 점은 Autoware 관례에 따른 것으로, 이 문서에서 따로 측정하지 않았다.
+  이 CARLA 브리지의 도로 base_link는 actor 원점이다. 도로에서는 추가 후륜축 변환 없이 기구학식을 근사 적용한다. [좌표계 검증](reference_trajectory.md)
 - **부호 규약.** v는 차체 heading 방향 기준 부호 속도, a는 그 미분, δ는 왼쪽 +. 후진(v<0)에서 같은 δ면
   ψ̇ 부호가 바뀐다. 이것이 실제 후진 기하이며 yaw를 뒤집는 처리는 없다.
 - **이산화 오차(추정, 측정 아님).** 일정 곡률 κ에서 Euler 한 단계의 횡방향 국소 오차는 약 v²Δt²κ/2다.
-  v = 11.11 m/s, κ = 0.065 /m(α 곡률 상한)이면 한 단계 약 0.04 m다. 매 주기 측정값으로 다시 풀기 때문에
-  누적되지 않지만, 예측 모델 오차로는 남는다. RK4 같은 고차 적분은 쓰지 않았다.
+  v = 11.11 m/s, κ = 0.065 /m(α 곡률 상한)이면 한 단계 약 0.04 m다. 한 horizon 안에서는 이산화 오차가 누적될 수 있고, 다음 제어 주기의 초기 상태는 새 측정값으로 갱신한다. RK4 같은 고차 적분은 쓰지 않았다.
 - **모델에 없는 것.** 타이어 슬립, 조향 지연(Stock MPC는 τ = 0.27 s 1차 지연을 모델링함),
   구동·제동 지연, 경사. 이 차이는 변환기(`configs/nmpc_steering_map.csv`, accel/brake map)와
   피드백으로 흡수하는 구조이며 모델로 보상하지 않는다.

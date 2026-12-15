@@ -1,0 +1,154 @@
+{
+  "source_identity": {
+    "parking": "nmpc-source-v2:parking:sha256:3b4cedc6fb71af2a51d670c774b6b0fa295bcca2968d19f1db1e1b56ab4e7bde",
+    "road": "nmpc-source-v2:road:sha256:01645e04c0c670b6f58c6f357b72292115809d01ef7539f2f0711e467a881d48",
+    "full": "nmpc-source-v2:full:sha256:3d93ab7fbf436c79cfc81805d42981cd0ae96f83fca36600b783be189d1d30dc"
+  },
+  "protected_files": {
+    "scripts/final_demo.sh": "9de2424aff09dc8bfb4e50600fc5c5078cf7634b8c710645cb609431e1e07614",
+    "scripts/final_demo.py": "08e9053aeef90f83253639a7ed8f48c2a17a57b802473037d89106b7def5d983",
+    "scripts/final_demo_readiness.py": "d52e06f5a00bc15d5b5aecc265a08a059f661868a059741e5a30302e3e00e772",
+    "scripts/final_demo_route.py": "408df36f311142927911989c62f25e7969745796c5eadefedc68ab9428ed2255",
+    "configs/context_adaptive_nmpc.yaml": "97b995ba0a20aa12a957b8fd351fbb36d8dced58cef03b8fb9804cb19722f2bc",
+    "configs/nmpc_shadow.yaml": "8f8ceb17550f1c1ff858fde2c214876619995d433f274daada8f2419bc8ca7ed",
+    "configs/scenarios.yaml": "f19b5d369728743f4c6d14db8996631fe9d68d4a06f57df16d5d878dc0b02375",
+    "configs/parking/reverse_candidate_0136.yaml": "2c670ef5de791c213b9b7fbe9db5f1ccd2dfb510892006339d872d767ec99324",
+    "configs/nmpc_actuator.yaml": "d9c777a98252e830571c3bbe00b1f9c53830e115e48a300137022c7382401709",
+    "configs/nmpc_steering_map.csv": "ef40c8cf251520452d41c71b46b3cfa7fa37bae44b039d6882059dc5f3701e93"
+  },
+  "proofs": {
+    "parking_active_full": "results/nmpc_parking/active_full/20261212T074131_982578Z/validation.yaml",
+    "road_stage_E": "results/nmpc_active/E/20261215T040758_316462Z/validation.yaml",
+    "full_adaptive_shadow": "results/context_adaptive_nmpc/shadow/20261215T040955_447912Z/summary.yaml"
+  },
+  "demo_commit": "19fac21",
+  "both_sessions_match": true,
+  "interface_files": 8,
+  "pcd_bytes": 344193028,
+  "pcd_sha256": "ac91aca5a37ad0e01ace3c9aef269b94afb280bf461884feba7c02bb76269a4a",
+  "full_pytest": "942 passed in 86.47s",
+  "focused_pytest": "12 passed",
+  "registered_road_runs": 8,
+  "completed_road_runs": 7,
+  "parking_snapshots": 42,
+  "solves": 168,
+  "source_files_checked": 35,
+  "results_submission_commit": "02780b0be41c76a66ccce79612996b9118a84b9a",
+  "remote_main_at_check": "f89b2596b092365a2c34d7dc648de6d8e67d860e",
+  "remote_results_at_check": "b8d974a058f601f791fb5894cfcaf6db98719a67",
+  "regenerated_data_byte_equal": true,
+  "figure_and_data_sha256": {
+    "data/alpha.csv": "e1187c33058d3bcc324294dcceeb5e26d7acef1776b27da14a22acb02ae4c6df",
+    "data/comparison.csv": "a8783505317bcdff4b9d681c255c7a75f6d8f9a90eb54cab9146477dddc50492",
+    "data/predictions.csv": "d034e9d37dc4b6ccb5751b49bcf9e7c4f0415c60181dab2651758ea5a3e01221",
+    "data/replay.csv": "49dd3b8f0ccb36ba8684a274d93fcedcca501d418337e56c9c95dd2a8f06ff0c",
+    "data/road.csv": "bc4fc537837cdc67c474e14d26d5f6657d9af5cc7a515d17e361eb15f6fe9a8b",
+    "data/timing.csv": "07e0e491de12460decf4a05a19308e6df9f93d63fb2e09e600102595eb9654ca",
+    "figures/01-architecture.png": "08fd0d5d4c078bba11efb76d2b943f8b97f512c32b5b655855495c97e2977cdf",
+    "figures/01-architecture.svg": "f7e88382a5cd91c335be5d98d4181b7debcbbcc856a1a7b2043805d31c845984",
+    "figures/02-context.png": "95e573c0c0a0ecb9a2abe5c9e639dd9730ddf1261c657348b49bafca866f97f1",
+    "figures/02-context.svg": "44add55918edee08a589b9756e32874eebf9530e26810c3b2e1d0358d3a34281",
+    "figures/03-road.png": "d1d246fb0b9661e46b46f05547bdab1934cb97e715e672e12abe56de44c35bca",
+    "figures/03-road.svg": "85e5a8905d64738bdfd08faaadeabb6348f7b36c3a8c7a93e8c0d586f3b15896",
+    "figures/04-goal.png": "1f2590336fa38663d723a87b1e83a975b94686e9eab8b23e3069ea7569d14f58",
+    "figures/04-goal.svg": "82c9df1e079e878d766cf9ce78a69babdabc346b23ab0432150e59135d090aef",
+    "figures/05-coverage.png": "fdef7879fb8018cef10ba2425180f8d59cff60104859767c088affbc32bb106b",
+    "figures/05-coverage.svg": "0abce06ed0d388164c2f55fafa7c64b8fbbc3ef58537db418c7644311afb8390",
+    "figures/06-timing.png": "de075bc6f7d10924d1fb0a1635ccdbba4da5db8d67dfd1a9cff86d61d7c44874",
+    "figures/06-timing.svg": "c0b070c42a14b03cfb6ede12ba599a80a39e6da3cccb17609c09e6201368739e"
+  },
+  "package_regeneration": "raw extracts byte-equal; derived CSV byte-equal; rendered SVG and PNG byte-equal",
+  "git_checks": {
+    "anonymous_http": {
+      "source": 404,
+      "results": 404
+    },
+    "authenticated_isPrivate": {
+      "source": true,
+      "results": true
+    },
+    "pattern_scope": "index plus outgoing history blobs; includes text entries of ZIP containers under 20 MB each",
+    "checked_patterns": [
+      "private key header",
+      "GitHub token",
+      "AWS access key ID",
+      "common provider token",
+      "credentialed HTTP URL",
+      "Basic authorization"
+    ],
+    "main": {
+      "scope": "index and outgoing history blobs",
+      "blobs": 753,
+      "home_path_blobs": 108,
+      "outgoing_blob_count": 196,
+      "outgoing_largest": [
+        [
+          438915,
+          "docs/studies/nmpc_ablation/study.pptx"
+        ],
+        [
+          437128,
+          "docs/studies/nmpc_ablation/study.pptx"
+        ],
+        [
+          324253,
+          "docs/studies/final_nmpc/figures/05-coverage.png"
+        ]
+      ],
+      "archive_text_entries": 92,
+      "largest": [
+        [
+          16731453,
+          "configs/generated/full_mission_01_candidates.yaml"
+        ],
+        [
+          8716377,
+          "configs/generated/traffic_signals/Town05/lanelet2_map.osm"
+        ],
+        [
+          6428831,
+          "configs/generated/conditional/full_mission_01_candidates.yaml"
+        ]
+      ],
+      "over_50MiB": 0,
+      "findings": []
+    },
+    "results": {
+      "scope": "index and outgoing history blobs",
+      "blobs": 3964,
+      "home_path_blobs": 1595,
+      "outgoing_blob_count": 33,
+      "outgoing_largest": [
+        [
+          520546,
+          "final_nmpc_submission_20261216/01-R2-F-20261215T131105_818644Z/control.csv"
+        ],
+        [
+          399607,
+          "final_nmpc_submission_20261216/01-R2-A-20261215T130643_962828Z/control.csv"
+        ],
+        [
+          394407,
+          "final_nmpc_submission_20261216/02-R2-F-20261215T131349_360584Z/control.csv"
+        ]
+      ],
+      "archive_text_entries": 0,
+      "largest": [
+        [
+          44916466,
+          "nmpc_parking/audit_20261109T104727_473001Z/carla_server_epic.log"
+        ],
+        [
+          21552136,
+          "nmpc_integration/20261110T134350_120032Z/carla_epic.log"
+        ],
+        [
+          20240243,
+          "parking/scene_carla_fresh.log"
+        ]
+      ],
+      "over_50MiB": 0,
+      "findings": []
+    }
+  }
+}
