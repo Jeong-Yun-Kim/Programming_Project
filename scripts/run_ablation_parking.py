@@ -20,6 +20,16 @@ sys.path.insert(0, str(STUDY))
 from build_study import build
 
 
+class ParkingStudySession(Session):
+    """Open the measured town directly, retaining the native server and readiness checks."""
+
+    def launch(self, name, cmd):
+        if name == "server":
+            cmd = [*cmd[:2], "/Game/Carla/Maps/Town05", *cmd[2:]]
+            self.data["server_argv"] = cmd
+        return super().launch(name, cmd)
+
+
 def receipt_links(tree, base, stage, paths_in):
     dest = tree / "results" / base / stage
     dest.mkdir(parents=True, exist_ok=True)
@@ -85,7 +95,7 @@ def attempt(base, tree, stage, block):
         / f"{block:02}-{case['scenario']}-{case['arm']}-{stage}-{utc()}"
     )
     folder.mkdir(parents=True, exist_ok=False)
-    session = Session(folder, False)
+    session = ParkingStudySession(folder, False)
     session.data.update(
         scenario=case["scenario"],
         mode=case["arm"],
@@ -206,6 +216,7 @@ def campaign(base, blocks):
                         not result["cleanup_ok"]
                         or failures >= 2
                         or result.get("error") == "Presenter requested stop"
+                        or result.get("error") == "server exited (-11)"
                     ):
                         return 2
                     break

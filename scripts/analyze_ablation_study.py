@@ -283,6 +283,7 @@ def load_attempt(path):
         run_path=str(path.parent),
         started=rec["mission_started"],
         error=rec.get("native_reason") or rec.get("error"),
+        failure_details=rec.get("failure_details", []),
         cleanup_ok=rec.get("cleanup_ok"),
         stack_crashes=rec.get("stack_crashes", []),
         metrics={},
@@ -331,6 +332,14 @@ def load_attempt(path):
                 outcome["first_failure"] = vr.get("error") or vr.get("nmpc", {}).get(
                     "failure"
                 )
+                outcome.update(
+                    source=str(full_names[0]),
+                    native_status=vr.get("status"),
+                    safe_stop=vr.get("safe_stop"),
+                    collisions=len(vr["collisions"]) if "collisions" in vr else None,
+                )
+        if outcome["status"] == "FAILED" and not outcome.get("first_failure"):
+            outcome["first_failure"] = next(iter(outcome["failure_details"]), None)
         return outcome, []
     if stage == "mission" and rec.get("context"):
         auditfile = Path(rec["context"]) / "strict_audit/acceptance.yaml"

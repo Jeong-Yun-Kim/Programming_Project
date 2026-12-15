@@ -182,3 +182,20 @@ def test_single_pair_has_no_sample_sd_and_failed_arm_is_counted():
     assert (
         effects[0]["metrics"]["cte"]["sd"] is None and len(effects[0]["excluded"]) == 1
     )
+
+
+def test_study_server_loads_town05_and_preserves_native_arguments(monkeypatch):
+    from run_ablation_parking import ParkingStudySession, Session
+
+    calls = []
+    monkeypatch.setattr(Session, "launch", lambda self, name, args: calls.append((name, args)))
+    session = object.__new__(ParkingStudySession)
+    session.data = {}
+    server = ["binary", "CarlaUE4", "-quality-level=Epic", "-ResX=960", "-ResY=540"]
+    session.launch("server", server)
+    session.launch("mission", ["native", "mission"])
+    assert calls == [
+        ("server", server[:2] + ["/Game/Carla/Maps/Town05"] + server[2:]),
+        ("mission", ["native", "mission"]),
+    ]
+    assert session.data["server_argv"] == calls[0][1]
