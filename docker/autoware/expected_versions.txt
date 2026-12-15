@@ -1,0 +1,17 @@
+# package  expected <version> in the base image (recorded from the native
+# ~/autoware/install on 2026-12-15; meta repo tag 1.9.0 = 10718787,
+# autoware_universe tag 0.52.0 = 6e477c645efec33f7909095eea684474e97f5e3d).
+autoware_core 1.9.0
+autoware_launch 0.52.0
+autoware_mpc_lateral_controller 0.52.0
+autoware_pid_longitudinal_controller 0.52.0
+autoware_trajectory_follower_node 0.52.0
+autoware_raw_vehicle_cmd_converter 0.52.0
+autoware_vehicle_cmd_gate 0.52.0
+autoware_behavior_path_planner 0.52.0
+autoware_motion_velocity_planner 1.9.0
+autoware_map_loader 1.9.0
+sample_vehicle_description 0.52.0
+carla_sensor_kit_description 0.52.0
+autoware_control_msgs 1.13.0
+autoware_internal_debug_msgs 1.13.0

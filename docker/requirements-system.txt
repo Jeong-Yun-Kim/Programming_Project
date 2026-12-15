@@ -1,0 +1,8 @@
+# Container system-python packages pinned to the native validation PC
+# (~/.local user site on 2026-12-15). apt provides PyYAML 5.4.1,
+# matplotlib 3.5.1 and psutil 5.9.0 (same versions as the native PC).
+carla==0.9.16
+numpy==1.26.4
+pygame==2.6.1
+transforms3d==0.4.2
+pytest==8.4.1

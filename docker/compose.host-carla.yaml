@@ -1,0 +1,14 @@
+# Optional override: expose the host's CARLA 0.9.16 package read-only at
+# /opt/carla (= $CARLA_ROOT = ~/carla in the container) so a runner that
+# launches the server itself (scripts/run_controller_comparison.py) can do
+# so inside the project container. Do not combine with the `carla` service.
+#   CARLA_HOST_ROOT=~/carla docker/scripts/up.sh
+services:
+  project:
+    volumes:
+      - type: bind
+        source: ${CARLA_HOST_ROOT:?set CARLA_HOST_ROOT to the host CARLA 0.9.16 package}
+        target: /opt/carla
+        read_only: true
+        bind:
+          create_host_path: false

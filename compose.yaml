@@ -1,0 +1,128 @@
+# Programming_Project container stack (CARLA 0.9.16 + Autoware 1.9.0 + NMPC).
+# Use the wrappers, which export PROJECT_ROOT/HOST_UID/HOST_GID/XAUTH_FILE and
+# run the read-only host preflight (single simulator/control owner):
+#   docker/scripts/build_image.sh            # once, ~large download/build
+#   docker/scripts/up.sh [--carla]           # start (+ CARLA server service)
+#   docker/scripts/exec.sh run <command...>  # run a project command inside
+#   docker/scripts/down.sh                   # graceful stop, keeps volumes
+# Verification state and limits: docker/README.md.
+#
+# Network: `project` has a private loopback-only namespace (network_mode:
+# none). `carla` joins it, so 127.0.0.1:2000 and the loopback-only Cyclone
+# DDS profile (configs/midterm_demo_dds.xml, domain 42) behave exactly as on
+# the native PC while being isolated from any native stack on the host.
+# All project processes run in the one `project` container (one PID
+# namespace), as the runners compare ROS-reported PIDs with /proc.
+name: programming-project
+
+x-display-env: &display-env
+  DISPLAY: ${DISPLAY:-}
+  XAUTHORITY: /tmp/.project-docker.xauth
+  NVIDIA_DRIVER_CAPABILITIES: all
+  NVIDIA_VISIBLE_DEVICES: all
+  QT_X11_NO_MITSHM: "1"
+
+x-display-mounts:
+  - &x11-socket
+    type: bind
+    source: /tmp/.X11-unix
+    target: /tmp/.X11-unix
+    read_only: true
+  - &xauth
+    type: bind
+    source: ${XAUTH_FILE:?run through docker/scripts/*.sh (XAUTH_FILE)}
+    target: /tmp/.project-docker.xauth
+    read_only: true
+    bind:
+      create_host_path: false
+
+services:
+  project:
+    image: ${PROJECT_IMAGE:-programming-project/nmpc:local}
+    build:
+      context: ./docker
+      dockerfile: ../Dockerfile
+      target: ${PROJECT_TARGET:-project}
+      additional_contexts:
+        project_scripts: ./scripts
+      args:
+        AUTOWARE_DEVEL_IMAGE: ${AUTOWARE_DEVEL_IMAGE:-ghcr.io/autowarefoundation/autoware:universe-devel-humble-1.9.0@sha256:a852d894c44f5c8193aa3c345b4cfe38b501febe27e293b36c5906b1eb207bd4}
+        CARLA_IMAGE: ${CARLA_IMAGE:-carlasim/carla:0.9.16@sha256:aaf1df22702780ece072069e23d03c4879b002ae028c79744b09c4c7ddbae953}
+    init: true
+    network_mode: none
+    shm_size: 2gb
+    stop_grace_period: 120s
+    devices:
+      - nvidia.com/gpu=all
+    working_dir: ${PROJECT_ROOT:?run through docker/scripts/*.sh (PROJECT_ROOT)}
+    environment:
+      <<: *display-env
+      PROJECT_ROOT: ${PROJECT_ROOT}
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+      ROS_DOMAIN_ID: "42"
+      ROS_LOCALHOST_ONLY: "0"
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      CYCLONEDDS_URI: file://${PROJECT_ROOT}/configs/midterm_demo_dds.xml
+      TOWN05_POINTCLOUD_MAP: /home/aw/autoware_data/maps/Town05/pointcloud_map.pcd
+      CARLA_ROOT: /opt/carla
+    volumes:
+      # Same absolute path as on the host: recorded evidence, absolute
+      # symlinks and CYCLONEDDS_URI stay valid. Results land on the host.
+      - type: bind
+        source: ${PROJECT_ROOT}
+        target: ${PROJECT_ROOT}
+      # Container-private write paths inside the checkout. The entrypoint
+      # refuses to start unless each one is a mount, so the host's .venv,
+      # planner overlay and ros2_ws build/install/log are never touched.
+      - type: tmpfs
+        target: ${PROJECT_ROOT}/.venv
+        tmpfs:
+          size: 1048576
+      - type: tmpfs
+        target: ${PROJECT_ROOT}/build/main_planner_overlay
+        tmpfs:
+          size: 1048576
+      - type: volume
+        source: ros2_ws_build
+        target: ${PROJECT_ROOT}/ros2_ws/build
+      - type: volume
+        source: ros2_ws_install
+        target: ${PROJECT_ROOT}/ros2_ws/install
+      - type: volume
+        source: ros2_ws_log
+        target: ${PROJECT_ROOT}/ros2_ws/log
+      # External Town05 inputs (PCD 344,193,028 B, checked by SHA-256).
+      - type: bind
+        source: ${AUTOWARE_MAP_DIR:-${HOME}/autoware_data/maps}/Town05
+        target: /home/aw/autoware_data/maps/Town05
+        read_only: true
+        bind:
+          create_host_path: false
+      - *x11-socket
+      - *xauth
+
+  carla:
+    profiles: [carla]
+    image: ${CARLA_IMAGE:-carlasim/carla:0.9.16@sha256:aaf1df22702780ece072069e23d03c4879b002ae028c79744b09c4c7ddbae953}
+    network_mode: service:project
+    depends_on:
+      - project
+    init: true
+    shm_size: 2gb
+    stop_grace_period: 30s
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      <<: *display-env
+    volumes:
+      - *x11-socket
+      - *xauth
+    # Epic is required (Low reproduced a UE4 renderer crash natively).
+    # Windowed demo: CARLA_RENDER_ARGS="-windowed -ResX=1280 -ResY=720".
+    command: ["bash", "-c", "exec ./CarlaUE4.sh -quality-level=Epic -nosound ${CARLA_RENDER_ARGS:--RenderOffScreen}"]
+
+volumes:
+  ros2_ws_build:
+  ros2_ws_install:
+  ros2_ws_log:

@@ -1,0 +1,3 @@
+# /opt/nmpc-venv (--system-site-packages), mirrors <checkout>/.venv/nmpc
+# on the native PC. Same pin as ../requirements-nmpc.txt.
+casadi==3.7.2

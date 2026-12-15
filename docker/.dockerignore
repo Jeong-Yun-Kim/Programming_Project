@@ -1,0 +1,5 @@
+# Build context is docker/ (see compose.yaml). Keep per-host runtime files
+# (X11 cookie, native identity) and Python caches out of the image.
+.runtime/
+**/__pycache__/
+**/*.pyc

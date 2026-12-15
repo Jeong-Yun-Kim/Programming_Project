@@ -1,0 +1,293 @@
+diff --git a/calibration_maps/accel_map.csv b/calibration_maps/accel_map.csv
+index 18718c31d..53745f867 100644
+--- a/calibration_maps/accel_map.csv
++++ b/calibration_maps/accel_map.csv
+@@ -1,7 +1,8 @@
+-default,0,1.39,2.78,4.17,5.56,6.94,8.33,9.72,11.11,12.5,13.89
+-0,0.090,-0.204,-0.490,-0.490,-0.491,-0.492,-0.493,-0.494,-0.495,-0.496,-0.500
+-0.100,0.167,0.166,-0.093,-0.243,-0.244,-0.245,-0.246,-0.247,-0.248,-0.249,-0.280
+-0.200,0.941,0.464,0.186,0.004,-0.100,-0.101,-0.102,-0.103,-0.104,-0.105,-0.106
+-0.300,1.747,1.332,0.779,0.778,0.777,0.776,0.775,0.774,0.720,0.640,0.580
+-0.400,2.650,2.480,2.300,2.130,1.950,1.750,1.580,1.450,1.320,1.200,1.100
+-0.500,3.300,3.250,3.120,2.920,2.680,2.350,2.170,1.980,1.880,1.730,1.610
++carla_lincoln_mkz_2020,0.00,0.50,1.00,1.50,2.00,2.50,3.00,3.50,4.00,4.50,5.00
++0.00,0.0000,-0.4651,-0.9158,-1.3748,-1.8317,-2.2869,-2.7267,-3.2002,-3.8746,-4.2465,-4.1329
++0.10,0.0200,-0.3699,-0.8980,-1.3548,-1.7564,-2.0194,-2.2632,-2.5002,-2.8187,-3.1426,-3.2234
++0.20,0.0400,-0.1266,-0.5106,-0.9374,-1.1891,-1.3956,-1.5470,-1.7020,-1.8654,-2.0005,-2.1107
++0.30,0.0600,-0.0523,-0.0541,-0.3292,-0.5598,-0.6830,-0.7422,-0.8058,-0.9195,-1.0975,-0.6365
++0.40,0.1163,1.0277,0.5623,0.3698,0.1644,0.1694,0.1197,0.0699,0.0202,-0.0296,-0.0703
++0.50,0.1745,1.8051,1.0160,0.9615,1.0301,1.1358,1.2309,1.3095,1.2427,1.1295,0.2810
++0.60,0.8161,1.8251,1.6986,1.5964,1.9032,2.1932,2.3916,2.5002,2.4410,2.2957,0.4705
+diff --git a/config/raw_vehicle_cmd_converter.param.yaml b/config/raw_vehicle_cmd_converter.param.yaml
+index cb604bc68..bf338530c 100644
+--- a/config/raw_vehicle_cmd_converter.param.yaml
++++ b/config/raw_vehicle_cmd_converter.param.yaml
+@@ -9,7 +9,7 @@
+     use_steer_ff: true
+     use_steer_fb: true
+     is_debugging: false
+-    max_throttle: 0.4
++    max_throttle: 0.6
+     max_brake: 0.8
+     max_steer: 1.0
+     min_steer: -1.0
+diff --git a/launch/autoware_carla_interface.launch.xml b/launch/autoware_carla_interface.launch.xml
+index 8c03c4eb0..f54f166ac 100644
+--- a/launch/autoware_carla_interface.launch.xml
++++ b/launch/autoware_carla_interface.launch.xml
+@@ -225,6 +225,8 @@
+         <param name="check_external_emergency_heartbeat" value="false"/>
+ 
+         <remap from="input/steering" to="/vehicle/status/steering_status"/>
++        <remap from="input/acceleration" to="/localization/acceleration"/>
++        <remap from="input/operation_mode" to="/system/operation_mode/state"/>
+         <remap from="input/auto/control_cmd" to="/trajectory_follower/control_cmd"/>
+         <remap from="input/auto/turn_indicators_cmd" to="/planning/turn_indicators_cmd"/>
+         <remap from="input/auto/hazard_lights_cmd" to="/planning/hazard_lights_cmd"/>
+diff --git a/package.xml b/package.xml
+index ae1e812b2..a908351a2 100644
+--- a/package.xml
++++ b/package.xml
+@@ -12,6 +12,7 @@
+   <exec_depend>autoware_twist2accel</exec_depend>
+   <exec_depend>autoware_vehicle_velocity_converter</exec_depend>
+   <exec_depend>std_msgs</exec_depend>
++  <exec_depend>std_srvs</exec_depend>
+   <depend>autoware_adapi_v1_msgs</depend>
+   <depend>autoware_perception_msgs</depend>
+   <depend>autoware_vehicle_msgs</depend>
+diff --git a/src/autoware_carla_interface/carla_ros.py b/src/autoware_carla_interface/carla_ros.py
+index 6a42da143..1b7566eef 100644
+--- a/src/autoware_carla_interface/carla_ros.py
++++ b/src/autoware_carla_interface/carla_ros.py
+@@ -14,8 +14,10 @@
+ 
+ import math
+ import threading
++import time
+ 
+ from autoware_vehicle_msgs.msg import ControlModeReport
++from autoware_vehicle_msgs.msg import Engage
+ from autoware_vehicle_msgs.msg import GearReport
+ from autoware_vehicle_msgs.msg import HazardLightsCommand
+ from autoware_vehicle_msgs.msg import HazardLightsReport
+@@ -30,11 +32,14 @@ from geometry_msgs.msg import Pose
+ from geometry_msgs.msg import PoseWithCovarianceStamped
+ import numpy
+ import rclpy
++from rclpy.qos import DurabilityPolicy, QoSProfile
+ from rosgraph_msgs.msg import Clock
+ from sensor_msgs.msg import CameraInfo
+ from sensor_msgs.msg import Imu
+ from sensor_msgs.msg import PointField
+ from std_msgs.msg import Header
++from std_msgs.msg import Float64MultiArray
++from std_srvs.srv import SetBool
+ from tier4_vehicle_msgs.msg import ActuationCommandStamped
+ from tier4_vehicle_msgs.msg import ActuationStatusStamped
+ from transforms3d.euler import euler2quat
+@@ -147,6 +152,20 @@ class carla_ros2_interface(object):
+         )
+         self.current_control = carla.VehicleControl()
+ 
++        self.sub_reset_engage = self.ros2_node.create_subscription(
++            Engage, "/api/autoware/get/engage", self.reset_engage_callback,
++            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
++        )
++        self.srv_steering_reset = self.ros2_node.create_service(
++            SetBool, "/carla/steering_reset", self.steering_reset_callback
++        )
++        self.srv_parking_mode = self.ros2_node.create_service(
++            SetBool, "/carla/parking_mode", self.parking_mode_callback
++        )
++        self.sub_parking_control = self.ros2_node.create_subscription(
++            Float64MultiArray, "/carla/parking/control", self.parking_command_callback, 1
++        )
++
+     def _load_sensor_configuration(self):
+         """Load sensor configuration and prepare publishers/metadata."""
+         self.sensor_registry.clear()
+@@ -290,6 +309,13 @@ class carla_ros2_interface(object):
+         # Vehicle and control state
+         self.prev_timestamp = None
+         self.prev_steer_output = 0.0
++        self.steering_reset_active = False
++        self.parking_active = False
++        self.parking_fault = False
++        self.parking_target = (0.0, 1.0, 0.0, 1)
++        self.parking_command_wall = 0.0
++        self.reset_gate_engaged = True
++        self.reset_gate_wall = 0.0
+         self.tau = 0.2
+         self.timestamp = None
+         self.ego_actor = None
+@@ -670,6 +696,104 @@ class carla_ros2_interface(object):
+         self.prev_timestamp = self.timestamp
+         return steer_output
+ 
++    def reset_engage_callback(self, msg):
++        with self._state_lock:
++            self.reset_gate_engaged = msg.engage
++            self.reset_gate_wall = time.monotonic()
++            if msg.engage:
++                self.steering_reset_active = False
++                if getattr(self, "parking_active", False):
++                    self.parking_fault = True  # Never silently return control to road.
++
++
++    def parking_mode_callback(self, request, response):
++        """Exclusive parking ownership inside the existing sole CARLA writer."""
++        with self._state_lock:
++            active = getattr(self, "parking_active", False)
++            if request.data and active:
++                response.success, response.message = False, "Parking already owned"
++                return response
++            if request.data and (self.ego_actor is None or self.reset_gate_engaged
++                    or time.monotonic() - self.reset_gate_wall >= 0.5
++                    or self.ego_actor.get_velocity().length() >= 0.1):
++                response.success, response.message = False, "Fresh disengage and stopped actor required"
++                return response
++            if not request.data and active and self.ego_actor.get_velocity().length() >= 0.08:
++                response.success, response.message = False, "Stop before returning road ownership"
++                return response
++            self.parking_active = request.data
++            self.parking_fault = False
++            self.steering_reset_active = False
++            direction = -1 if self.ego_actor and self.ego_actor.get_control().gear < 0 else 1
++            self.parking_target = (0.0, 1.0, 0.0, direction)
++            self.parking_command_wall = time.monotonic()
++            self.current_control = carla.VehicleControl(brake=1.0, reverse=direction < 0,
++                                                        gear=direction, manual_gear_shift=True)
++            response.success = True
++            response.message = "parking" if request.data else "stock (disengaged)"
++            return response
++
++    def parking_command_callback(self, msg):
++        # [throttle, brake, normalized CARLA steer, signed gear]. Only this
++        # subscription changes the parking target; stock callbacks are ignored.
++        with self._state_lock:
++            if not getattr(self, "parking_active", False):
++                return
++            values = msg.data
++            if (len(values) != 4 or not all(math.isfinite(v) for v in values)
++                    or not 0 <= values[0] <= 1 or not 0 <= values[1] <= 1
++                    or not -1 <= values[2] <= 1 or values[3] not in (-1, 1)):
++                self.parking_fault = True
++                return
++            direction = int(values[3])
++            actual = self.ego_actor.get_control().gear
++            if direction != actual and (self.ego_actor.get_velocity().length() >= 0.08
++                                        or values[1] < 0.9 or values[0] != 0):
++                self.parking_fault = True
++                return
++            self.parking_target = tuple(values[:3]) + (direction,)
++            self.parking_command_wall = time.monotonic()
++
++    def parking_control(self):
++        # Called under _state_lock on the sole CARLA tick/control thread.
++        throttle, brake, steer, direction = self.parking_target
++        if self.parking_fault or time.monotonic() - self.parking_command_wall > 0.75:
++            throttle, brake = 0.0, 1.0
++        speed = self.ego_actor.get_velocity().length()
++        if speed > (1.2 if direction > 0 else 0.8):
++            throttle, brake = 0.0, max(brake, 0.6)
++        self.current_control = carla.VehicleControl(throttle=throttle, brake=brake,
++            steer=self.first_order_steering(steer), reverse=direction < 0,
++            gear=direction, manual_gear_shift=True)
++        return self.current_control
++
++    def steering_reset_callback(self, request, response):
++        """Select preparation control inside the existing sole CARLA writer."""
++        with self._state_lock:
++            if request.data and getattr(self, "parking_active", False):
++                response.success, response.message = False, "Parking owns control"
++                return response
++            if request.data and (
++                self.reset_gate_engaged or time.monotonic() - self.reset_gate_wall >= 0.5
++                or self.ego_actor is None or self.ego_actor.get_velocity().length() >= 0.05
++            ):
++                response.success = False
++                response.message = "Steering reset requires fresh disengage and a stopped actor"
++                return response
++            self.steering_reset_active = request.data
++            response.success = True
++            response.message = "neutral hold" if request.data else "stock control"
++            return response
++
++    def preparation_control(self):
++        """Called under the state lock; preserve the existing steering dynamics."""
++        steer = self.current_control.steer
++        if (not self.reset_gate_engaged and time.monotonic() - self.reset_gate_wall < 0.5
++                and self.ego_actor.get_velocity().length() < 0.05):
++            steer = self.first_order_steering(0.0)
++        self.current_control = carla.VehicleControl(steer=steer, throttle=0.0, brake=1.0)
++        return self.current_control
++
+     def control_callback(self, in_cmd):
+         """
+         Convert and publish CARLA Ego Vehicle Control to AUTOWARE.
+@@ -681,6 +805,8 @@ class carla_ros2_interface(object):
+         out_cmd.throttle = in_cmd.actuation.accel_cmd
+ 
+         with self._state_lock:
++            if self.steering_reset_active or getattr(self, "parking_active", False):
++                return
+             # convert base on steer curve of the vehicle
+             if not self.physics_control or not self.ego_actor:
+                 return  # Skip if vehicle not initialized yet
+@@ -779,7 +905,7 @@ class carla_ros2_interface(object):
+         out_steering_state.steering_tire_angle = -math.radians(steer_angle)
+ 
+         out_gear_state.stamp = out_vel_state.header.stamp
+-        out_gear_state.report = GearReport.DRIVE
++        out_gear_state.report = GearReport.REVERSE if control.gear < 0 else GearReport.DRIVE
+ 
+         out_ctrl_mode.stamp = out_vel_state.header.stamp
+         out_ctrl_mode.mode = ControlModeReport.AUTONOMOUS
+@@ -892,6 +1018,10 @@ class carla_ros2_interface(object):
+ 
+         # Thread-safe read of current control command
+         with self._state_lock:
++            if getattr(self, "parking_active", False):
++                return self.parking_control()
++            if self.steering_reset_active:
++                return self.preparation_control()
+             return self.current_control
+ 
+     def shutdown(self):
+diff --git a/src/carla_state_publisher.cpp b/src/carla_state_publisher.cpp
+index d8374a957..d057148e5 100644
+--- a/src/carla_state_publisher.cpp
++++ b/src/carla_state_publisher.cpp
+@@ -39,7 +39,7 @@ public:
+     frame_id_ = this->declare_parameter<std::string>("frame_id", "map");
+     child_frame_id_ = this->declare_parameter<std::string>("child_frame_id", "base_link");
+     publish_tf_ = this->declare_parameter<bool>("publish_tf", true);
+-    max_time_diff_sec_ = this->declare_parameter<double>("max_time_diff_sec", 0.2);
++    max_time_diff_sec_ = this->declare_parameter<double>("max_time_diff_sec", 0.01);
+ 
+     pose_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+       "~/input/pose_with_covariance", rclcpp::QoS(10),
+@@ -104,6 +104,14 @@ private:
+       return;
+     }
+ 
++    // Pose and twist callbacks can both reach this function for the
++    // same CARLA frame. Publish each pose timestamp only once.
++    const auto pose_stamp_ns = pose_stamp.nanoseconds();
++    if (pose_stamp_ns == last_published_pose_stamp_ns_) {
++      return;
++    }
++    last_published_pose_stamp_ns_ = pose_stamp_ns;
++
+     nav_msgs::msg::Odometry odom_msg;
+     odom_msg.header.stamp = pose->header.stamp;
+     odom_msg.header.frame_id = frame_id_;
+@@ -129,6 +137,7 @@ private:
+   std::string child_frame_id_;
+   bool publish_tf_{true};
+   double max_time_diff_sec_{0.2};
++  int64_t last_published_pose_stamp_ns_{-1};
+ 
+   rclcpp::Subscription<PoseMsg>::SharedPtr pose_sub_;
+   rclcpp::Subscription<TwistMsg>::SharedPtr twist_sub_;

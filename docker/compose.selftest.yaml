@@ -1,0 +1,66 @@
+# Lightweight self test of the two infrastructure assumptions of compose.yaml,
+# using an image that is already present locally (never pulled):
+#   1. the CDI GPU device works under compose with network_mode: none;
+#   2. a second container joining that loopback-only namespace reaches
+#      127.0.0.1:<port> of the first one (CARLA RPC / loopback DDS model).
+# Run with docker/scripts/selftest.sh. No ROS, CARLA or Autoware involved.
+name: programming-project-selftest
+
+x-base: &base
+  image: ${SELFTEST_IMAGE:-osrf/ros:noetic-desktop-full-focal}
+  pull_policy: never
+  read_only: true
+  entrypoint: []
+
+services:
+  gpu:
+    <<: *base
+    network_mode: none
+    devices:
+      - nvidia.com/gpu=all
+    command:
+      - bash
+      - -c
+      - >-
+        nvidia-smi --query-gpu=name,driver_version --format=csv,noheader &&
+        echo "VULKAN_ICD $(ls /etc/vulkan/icd.d/ /usr/share/vulkan/icd.d/ 2>/dev/null | grep -c nvidia)" &&
+        echo "INTERFACES $(ls /sys/class/net | tr '\n' ' ')"
+
+  net-owner:
+    <<: *base
+    network_mode: none
+    command:
+      - python3
+      - -c
+      - |
+        import socket
+        server = socket.socket()
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind(('127.0.0.1', 2000))
+        server.listen(1)
+        server.settimeout(60)
+        connection, _ = server.accept()
+        connection.sendall(b'shared-loopback-ok')
+        connection.close()
+
+  net-peer:
+    <<: *base
+    network_mode: service:net-owner
+    depends_on:
+      - net-owner
+    command:
+      - python3
+      - -c
+      - |
+        import os, socket, time
+        deadline = time.time() + 20
+        while True:
+            try:
+                sock = socket.create_connection(('127.0.0.1', 2000), timeout=1)
+                break
+            except OSError:
+                if time.time() > deadline:
+                    raise
+                time.sleep(0.2)
+        print('REPLY', sock.recv(64).decode())
+        print('INTERFACES', ' '.join(sorted(os.listdir('/sys/class/net'))))
