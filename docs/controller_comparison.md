@@ -48,3 +48,5 @@ python3 scripts/evaluate_controller_comparison.py results/main_full_mission/miss
 슬롯 통과·신호·변속의 안전 판정과 계측 유효성은 각각 원래 실행 결과 및 `evaluation/<trial>/admission.json`에서 확인한다. `paired.json`은 블록을 단위로 계산하고 `individual.csv`에는 준비 실패·중단도 남긴다. 보호된 제어 코드는 기존 v2 identity에 포함되며 수동 계측 파일의 SHA-256은 별도로 trial에 기록한다.
 
 번호 0의 Stock은 파일럿, 번호 0의 NMPC는 중단 뒤 복구 확인 용도다. 실제로 시작한 본실험 위치에서 실패하면 새 실행으로 그 위치를 채우지 않는다. 원인을 기록하고 새 월드에서 복구를 확인한 후 `--first-block`으로 다음 블록을 시작한다.
+
+재분석 결과와 새 CSV를 원본과 별도 디렉터리에 둘 때 `summarize_controller_comparison.py --evaluation <재분석 폴더> --output <새 폴더>`를 사용한다. 각 trial 이름 아래에 같은 평가기의 metrics와 해당 자료의 admission을 둔다. 적색 신호는 정지 판정 때의 여유 거리와 적색 구간 전체의 최소 부호 거리를 모두 기록한다. 최소 거리의 음수는 앞범퍼 침범을 뜻한다. [12월 15일 전체 시도와 중단 원인](final_comparison_20261215.md)
