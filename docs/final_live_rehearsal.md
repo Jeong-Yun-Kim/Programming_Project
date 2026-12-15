@@ -26,17 +26,21 @@ UTC 날짜는 모두 2026-12-15다. 11개 새 세션 중 수동 미션을 시작
 | 세션 (UTC 시각) | 운영 결과 |
 |---|---|
 | 072014_664905Z, 072745_861494Z | 초기 통합·정차 진단. 검사기 CLI가 두 준비 단계를 아직 지원하지 않아 미션 시작 전 종료. 단계 인터페이스를 맞춘 뒤 재검증. |
-| 072907_269690Z | HUD OFF. 정차 READY 재검사·수동 시작 통과. 도로 명령 나이 0.150000002 s가 0.150 s 한계를 넘어 게이트 정지. 144/144 solve 성공. |
+| 072907_269690Z | HUD OFF. 정차 READY 재검사·수동 시작 통과. 도로 명령 나이 0.150000002 s가 0.150 s 한계를 넘어 게이트 정지. 144/144 solve 성공. 같은 PC에서 독립 리뷰 담당자가 전체 회귀 테스트를 동시에 실행했다. |
 | 073252_933742Z | HUD OFF. 미션 프로세스를 시작했으나 출발 전 신호 검증기가 Bridge readiness lost로 중단. 도로 solve 0회. |
 | 073602_418514Z | HUD OFF. SUCCESS / PARKED. |
 | 074150_365637Z | HUD OFF. 두 신호 통과 후 적용 명령 나이 0.428 s로 0.3 s 기준 초과. 510/510 solve 성공, 안전 중단. |
-| 074613_057784Z | CARLA 서버의 Vulkan SIGSEGV. 스택·미션 시작 전 종료. |
+| 074613_057784Z | CARLA 서버 PID 356421의 Vulkan SIGSEGV. 스택·미션 시작 전 종료. |
 | 074709_152233Z | HUD OFF. SUCCESS / PARKED. |
-| 075322_435230Z | HUD 요청 세션. CARLA 서버의 같은 Vulkan SIGSEGV. HUD 시작 전 종료. |
+| 075322_435230Z | HUD 요청 세션. CARLA 서버 PID 364369의 같은 Vulkan SIGSEGV. HUD 시작 전 종료. |
 | 075445_164029Z | HUD ON. 2413번 GREEN 재출발 후 적용 명령 나이 0.402 s로 안전 중단. 333/333 solve 성공. |
 | 075850_946042Z | 정차 HUD 검증. HUD만 종료한 뒤 같은 preview UUID에서 planning·정차·소유권 재검사 PASS. 발표자 stop으로 종료. |
 
 네이티브 미션을 시작한 6개 모두 도로 충돌 0, safe_stop=true였다. 모든 세션에서 소유 프로세스 정리 검사가 통과했다. 스택을 시작한 9개 세션에서 shutdown 중 motion_planning_container의 SIGSEGV가 각각 기록됐다. 정상적인 종료 코드와 잔류 자원 회수 여부는 별도 항목으로 확인했다.
+
+독립 리뷰에서 072907 주행과 전체 회귀 실행이 겹쳤다고 보고했다. 부하가 실패를 일으켰는지는 확인하지 못했다. 해당 시도는 전체 운영 이력에 포함하며 단독 실행의 성능 비교에는 사용하지 않는다. 동시 테스트가 알려진 이 한 건을 제외해도 수동 미션은 5회로, 완주 2회와 안전 중단 3회다. 출발 전 bridge 중단도 이 분모에 포함한다.
+
+두 완주 세션의 스택 로그에서도 launch의 종료 요청이 SIGSEGV보다 먼저다. 첫 완주는 로그 630행에서 SIGINT, 728행에서 컨테이너 종료 코드 −11을 기록했고, 재완주는 각각 639행과 738행이었다. 두 UE4 시작 크래시는 위 표의 서버 PID와 진단 디렉터리의 PID가 일치했다. [첫 완주 스택 로그](../results/main_full_mission/stack_20261215T073622_749483Z/stack.log) · [재완주 스택 로그](../results/main_full_mission/stack_20261215T074733_393489Z/stack.log)
 
 두 적용 명령 중단 직전 독립 관측기의 odometry 최대 수신 간격도 각각 0.366 s, 0.377 s였다. 두 HUD 조건에 공통된 수신 지연이 있었다. 호스트에서 bridge 중단 구간과 겹쳐 swap-out 및 44%의 I/O 대기를 관측했으나, 해당 지연의 단일 원인을 특정하지 못했다. 서버 시작 중의 두 SIGSEGV는 UE4 진단에서 같은 FVulkanSurface::EvictSurface 호출 위치를 확인했다. [신선도 중단 수치](../results/final_demo/rehearsal_20261215T071231_400944Z/freshness_failures.json) · [서버 크래시 진단 지문](../results/final_demo/rehearsal_20261215T071231_400944Z/ue_renderer_crashes.json)
 
