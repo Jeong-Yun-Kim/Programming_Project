@@ -342,6 +342,7 @@ def test_repeated_mission_ignores_previous_route_until_new_ready_route():
     node.route_received_ros = 11.
     node.startup_state = None
     node.report = {}
+    node.checked_odom_sequence = 1
     node.get_logger = lambda: SimpleNamespace(info=lambda _: None)
     node.route_uuid = None
     node.route = SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=9, nanosec=0)),

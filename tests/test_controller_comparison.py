@@ -113,6 +113,7 @@ def test_invalid_wheel_pair_keeps_snapshot_and_next_measurement():
 
     class Actor:
         id = 7
+        bounding_box = SimpleNamespace(get_world_vertices=lambda pose: [pose.location])
 
         def get_transform(self):
             return SimpleNamespace(
@@ -123,6 +124,9 @@ def test_invalid_wheel_pair_keeps_snapshot_and_next_measurement():
             return SimpleNamespace(x=2.0, y=0.0)
 
         get_acceleration = get_velocity
+
+        def get_control(self):
+            return SimpleNamespace(throttle=0.0, brake=0.8, steer=0.0, gear=1)
 
         def get_wheel_steer_angle(self, _wheel):
             return next(angles)
@@ -155,6 +159,7 @@ def test_invalid_wheel_pair_keeps_snapshot_and_next_measurement():
     assert [r["wheel_angle_rad"] for r in rows[:2]] == ["", ""]
     assert float(rows[2]["wheel_angle_rad"]) == pytest.approx(-math.radians(2))
     assert all(float(r["a"]) == 2 for r in rows)
+    assert all(float(r["carla_brake"]) == 0.8 for r in rows)
 
 
 def test_filtered_jerk_on_atomic_frames_respects_gaps_and_segment_boundaries():

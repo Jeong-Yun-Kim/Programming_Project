@@ -6,11 +6,14 @@ import math
 from pathlib import Path
 import signal
 import time
+from typing import NamedTuple
 
 import yaml
 import rclpy
 from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from autoware_perception_msgs.msg import TrafficLightGroupArray, TrafficLightElement
@@ -25,6 +28,16 @@ from project_support.parking_scene import snapshot_ready
 
 def stamp_seconds(stamp):
     return stamp.sec + stamp.nanosec*1e-9
+
+
+class OdomReceipt(NamedTuple):
+    sequence: int
+    header_ns: int
+    callback_ros_ns: int
+    callback_wall_ns: int
+    callback_monotonic: float
+    advanced_monotonic: float
+    discontinuity_sequence: int
 
 
 class TestController(Node):
@@ -59,6 +72,14 @@ class TestController(Node):
             'publish_id_2413', 'publish_id_2395', 'base_s_m', 'remaining_m', 'speed_mps',
             'trajectory_stop', 'signal_fresh', 'route_uuid'])
         self.writer.writeheader()
+        self.odom_file = (self.folder/'odometry_receipts.csv').open('x', newline='')
+        self.odom_writer = csv.writer(self.odom_file)
+        self.odom_writer.writerow(OdomReceipt._fields)
+        self.timer_file = (self.folder/'signal_timer.csv').open('x', newline='')
+        self.timer_writer = csv.writer(self.timer_file)
+        self.timer_writer.writerow(('entry_monotonic', 'exit_monotonic', 'ros_entry_ns',
+                                    'odom_sequence_at_entry', 'odom_sequence_at_exit'))
+        self.arm_odom_sequence = None
         self.sequence = Sequence()
         self.odom = self.trajectory = self.route = self.signals = None
         self.bridge_ready = False
@@ -75,16 +96,22 @@ class TestController(Node):
         self.signal_change_deadline = 0.
         self.stop_seen = self.clear_seen = self.crossed_main = self.crossed_second = False
         self.green_seen = self.red_seen = False
+        # Keep route, planning and signal updates serialized with CARLA sampling.
+        # Odometry and the node's /clock subscription can run on the other worker.
+        self.sample_group = MutuallyExclusiveCallbackGroup()
         self.subscriptions_owned = [
-            self.create_subscription(Odometry, '/localization/kinematic_state', lambda m: self.receive('odom', m), 1),
-            self.create_subscription(Trajectory, '/planning/trajectory', lambda m: self.receive('trajectory', m), 1),
-            self.create_subscription(TrafficLightGroupArray, TOPIC, lambda m: self.receive('signals', m), 1),
+            self.create_subscription(Odometry, '/localization/kinematic_state', self.receive_odom, 1),
+            self.create_subscription(Trajectory, '/planning/trajectory', lambda m: self.receive('trajectory', m),
+                                     1, callback_group=self.sample_group),
+            self.create_subscription(TrafficLightGroupArray, TOPIC, lambda m: self.receive('signals', m),
+                                     1, callback_group=self.sample_group),
             self.create_subscription(LaneletRoute, '/planning/mission_planning/route', lambda m: self.receive('route', m),
-                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)),
+                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL), callback_group=self.sample_group),
             self.create_subscription(String, '/traffic_signal_bridge/status', self.on_bridge,
-                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))]
+                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL), callback_group=self.sample_group)]
         self.client = self.world = self.targets = self.ego = None
-        self.timer = self.create_timer(.05, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.timer = self.create_timer(.05, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME),
+                                      callback_group=self.sample_group)
         self.save()
 
     def on_bridge(self, msg):
@@ -97,7 +124,40 @@ class TestController(Node):
         if name == 'route':
             self.route_received_ros = self.get_clock().now().nanoseconds*1e-9
 
+    def receive_odom(self, msg):
+        wall = time.monotonic()
+        stamp = msg.header.stamp
+        header_ns = stamp.sec*1_000_000_000 + stamp.nanosec
+        previous = self.odom
+        seq = previous.sequence + 1 if previous else 1
+        discontinuity = previous.discontinuity_sequence if previous else 0
+        if previous and (wall - previous.callback_monotonic >= 1. or header_ns < previous.header_ns):
+            discontinuity = seq
+        advanced = (previous.advanced_monotonic if previous and header_ns == previous.header_ns
+                    else wall)
+        receipt = OdomReceipt(seq, header_ns, self.get_clock().now().nanoseconds,
+                              time.time_ns(), wall, advanced, discontinuity)
+        # One immutable snapshot links the source stamp to its callback and gap history.
+        self.odom = receipt
+        self.odom_writer.writerow(receipt)
+
     def fresh(self, name, seconds=1.):
+        if name == 'odom':
+            receipt = self.odom
+            if receipt is None:
+                return False
+            now = time.monotonic()
+            header_age = (self.get_clock().now().nanoseconds - receipt.header_ns)*1e-9
+            callback_age = now - receipt.callback_monotonic
+            progress_age = now - receipt.advanced_monotonic
+            continuous = (self.arm_odom_sequence is None
+                          or receipt.discontinuity_sequence <= self.arm_odom_sequence)
+            self.checked_odom_sequence = receipt.sequence
+            self.report['odometry_check'] = dict(sequence=receipt.sequence, monotonic=now,
+                header_age_s=header_age, callback_age_s=callback_age, progress_age_s=progress_age,
+                stream_continuous=continuous)
+            return (continuous and 0 <= callback_age < seconds and 0 <= progress_age < seconds
+                    and abs(header_age) < seconds)
         return time.monotonic()-self.received.get(name, -math.inf) < seconds
 
     def startup_status(self, state, t):
@@ -144,14 +204,23 @@ class TestController(Node):
         self.save()
         if self.csv_file:
             self.csv_file.close()
+        self.odom_file.close()
+        self.timer_file.close()
 
     def tick(self):
         if self.done:
             return
+        entry = time.monotonic()
+        ros_ns = self.get_clock().now().nanoseconds
+        before = self.odom
         try:
             self.sample()
         except Exception as error:
             self.finish('FAILED', str(error))
+        finally:
+            after = self.odom
+            self.timer_writer.writerow((entry, time.monotonic(), ros_ns,
+                before.sequence if before else None, after.sequence if after else None))
 
     def sample(self):
         import carla
@@ -252,6 +321,7 @@ class TestController(Node):
             raise RuntimeError('Route no longer contains both mapped signal lanes')
         if self.route_uuid is None:
             self.route_uuid = route_uuid
+            self.arm_odom_sequence = self.checked_odom_sequence
             self.startup_status('SIGNAL_ROUTE_ARMED', t)
         if self.ego is None:
             egos = [a for a in self.world.get_actors().filter('vehicle.*')
@@ -328,6 +398,7 @@ class TestController(Node):
 def main(args=None):
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     node = None
+    executor = None
     stop = False
     def interrupted(*_):
         nonlocal stop
@@ -335,9 +406,13 @@ def main(args=None):
     old = {s: signal.signal(s, interrupted) for s in (signal.SIGINT, signal.SIGTERM)}
     try:
         node = TestController()
+        executor = MultiThreadedExecutor(num_threads=2)
+        executor.add_node(node)
         while rclpy.ok() and not stop and not node.done:
-            rclpy.spin_once(node, timeout_sec=.1)
+            executor.spin_once(timeout_sec=.1)
     finally:
+        if executor:
+            executor.shutdown()
         if node:
             node.close()
             node.destroy_node()

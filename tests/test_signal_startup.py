@@ -50,7 +50,10 @@ def controller(monkeypatch):
     node.route = NS(header=header(11.), uuid=NS(uuid=[1]*16),
                     segments=[NS(primitives=[NS(id=1), NS(id=2)])])
     node.document = dict(signals=[dict(lanelet_id=1), dict(lanelet_id=2)])
-    node.odom = NS(header=header(12.))
+    node.odom = None
+    node.arm_odom_sequence = None
+    node.odom_writer = node.timer_writer = NS(writerow=lambda row: None)
+    node.receive_odom(NS(header=header(12.)))
     node.trajectory = NS(header=header(12.), points=[
         NS(pose=NS(position=NS(x=x, y=0.)), longitudinal_velocity_mps=1.) for x in (0., 100.)])
     node.received = dict(route=99., trajectory=99.5, odom=100., signals=100., bridge=100.)
@@ -87,7 +90,7 @@ def test_prearm_requires_current_fresh_pair(controller, problem):
     if problem.startswith('missing_') and problem != 'missing_lane':
         setattr(node, problem.removeprefix('missing_'), None)
     elif problem == 'stale_odom':
-        node.received['odom'] = 98.
+        node.odom = node.odom._replace(callback_monotonic=98.)
     elif problem == 'receipt_before_route':
         node.received['trajectory'] = 98.5
     elif problem == 'receipt_equal_route':
@@ -135,7 +138,9 @@ def test_postarm_errors_fail(controller, problem, reason):
     node, _ = controller
     node.tick()
     assert node.route_uuid == '01'*16
-    if problem in ('trajectory_stale', 'odom_stale', 'bridge_stale'):
+    if problem == 'odom_stale':
+        node.odom = node.odom._replace(callback_monotonic=95.)
+    elif problem in ('trajectory_stale', 'bridge_stale'):
         node.received[problem.split('_')[0]] = 95.
     elif problem.endswith('_missing') and problem != 'lane_missing':
         setattr(node, problem.split('_')[0], None)
@@ -148,6 +153,40 @@ def test_postarm_errors_fail(controller, problem, reason):
     node.tick()
     assert node.done and node.report['status'] == 'FAILED'
     assert reason in node.report['reason']
+
+
+@pytest.mark.parametrize('failure', ['old_header', 'callback_gap', 'frozen_header', 'regression'])
+def test_recent_callback_cannot_conceal_a_stale_source(controller, failure):
+    node, clock = controller
+    node.tick()
+    assert node.route_uuid
+    if failure == 'old_header':
+        # A freshly dispatched, in-order message with an already expired stamp.
+        clock.update(wall=100.1, ros=13.2)
+        node.receive_odom(NS(header=header(12.2)))
+    elif failure == 'callback_gap':
+        clock.update(wall=101., ros=13.)
+        node.receive_odom(NS(header=header(13.)))
+    elif failure == 'regression':
+        clock.update(wall=100.1, ros=12.1)
+        node.receive_odom(NS(header=header(11.99)))
+    else:
+        for i in range(1, 12):
+            clock['wall'] = 100. + i*.1
+            node.receive_odom(NS(header=header(12.)))
+    assert not node.fresh('odom')
+
+
+def test_callback_advances_during_delay_and_sim_clock_rewind_still_fails(controller):
+    node, clock = controller
+    node.tick()
+    for i in range(1, 25):
+        clock.update(wall=100.+i*.05, ros=12.+i*.05)
+        node.receive_odom(NS(header=header(clock['ros'])))
+    assert node.fresh('odom')
+    clock['ros'] = 11.
+    node.tick()
+    assert node.done and node.report['reason'] == 'Simulation clock moved backwards'
 
 
 def test_wait_diagnostics_do_not_repeat_and_timeout_still_fails(controller):

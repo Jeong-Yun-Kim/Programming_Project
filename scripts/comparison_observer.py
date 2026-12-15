@@ -12,6 +12,8 @@ import time
 
 import carla
 import rclpy
+from autoware_control_msgs.msg import Control
+from tier4_vehicle_msgs.msg import ActuationCommandStamped
 from autoware_internal_debug_msgs.msg import Float32MultiArrayStamped, Float64Stamped
 from autoware_planning_msgs.msg import Trajectory
 from rclpy.node import Node
@@ -42,6 +44,11 @@ def snapshots(world, ego, out, stop, errors):
             "wheel_angle_rad",
             "received_monotonic",
             "wheel_angle_exclusion",
+            "carla_throttle",
+            "carla_brake",
+            "carla_steer",
+            "carla_gear",
+            "bbox_vertices_map_xy",
         )
     )
     try:
@@ -64,7 +71,10 @@ def snapshots(world, ego, out, stop, errors):
             ]
             angle = None
             wheel_exclusion = "frame_changed"
+            control = ego.get_control()
+            pedals = (None, None, None, None)
             if world.get_snapshot().frame == snap.frame:
+                pedals = (control.throttle, control.brake, control.steer, control.gear)
                 try:
                     angle = bicycle_steering(*[-math.radians(value) for value in wheel])
                 except ValueError as exc:
@@ -84,6 +94,15 @@ def snapshots(world, ego, out, stop, errors):
                     angle,
                     received,
                     wheel_exclusion,
+                    *pedals,
+                    json.dumps(
+                        [
+                            [v.x, -v.y]
+                            for v in ego.bounding_box.get_world_vertices(pose)
+                        ],
+                        allow_nan=False,
+                        separators=(",", ":"),
+                    ),
                 )
             )
     except Exception as exc:
@@ -134,6 +153,45 @@ def main():
         refs = files.enter_context((folder / "planning.jsonl").open("x"))
         stock_refs = files.enter_context((folder / "stock_horizons.jsonl").open("x"))
         diagnostics = files.enter_context((folder / "controller.jsonl").open("x"))
+        commands = files.enter_context((folder / "command_chain.jsonl").open("x"))
+
+        def command(msg, stage):
+            write_json(
+                commands,
+                dict(
+                    stage=stage,
+                    monotonic=time.monotonic(),
+                    stamp_ns=stamp_ns(msg.stamp),
+                    speed=msg.longitudinal.velocity,
+                    accel=msg.longitudinal.acceleration,
+                    steer=msg.lateral.steering_tire_angle,
+                ),
+            )
+
+        for stage, topic in (
+            ("nmpc", "/project/nmpc/active/control_cmd"),
+            ("gate", "/control/command/control_cmd"),
+        ):
+            node.create_subscription(
+                Control, topic, lambda msg, s=stage: command(msg, s), 20
+            )
+
+        def actuation(msg):
+            write_json(
+                commands,
+                dict(
+                    stage="converter",
+                    monotonic=time.monotonic(),
+                    stamp_ns=stamp_ns(msg.header.stamp),
+                    throttle=msg.actuation.accel_cmd,
+                    brake=msg.actuation.brake_cmd,
+                    steer=msg.actuation.steer_cmd,
+                ),
+            )
+
+        node.create_subscription(
+            ActuationCommandStamped, "/control/command/actuation_cmd", actuation, 20
+        )
 
         def reference(msg, stream):
             # Pose/speed are the public planning input before controller-specific resampling.
