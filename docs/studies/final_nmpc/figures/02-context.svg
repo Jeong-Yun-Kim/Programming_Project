@@ -741,6 +741,11 @@ L 729.36 290.834562
 L 729.36 290.834562
 " clip-path="url(#p695d9fc906)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #087d74; stroke-width: 1.2"/>
    </g>
+   <g id="line2d_35">
+    <path d="M 79.2 262.08
+L 760.32 262.08
+" clip-path="url(#p695d9fc906)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #376391"/>
+   </g>
    <g id="patch_6">
     <path d="M 79.2 307.310769
 L 79.2 216.849231
@@ -753,44 +758,53 @@ L 760.32 307.310769
    </g>
    <g id="legend_1">
     <g id="patch_8">
-     <path d="M 84.8 269.38
-L 389.905 269.38
-Q 391.505 269.38 391.505 267.78
-L 391.505 256.38
-Q 391.505 254.78 389.905 254.78
-L 84.8 254.78
-Q 83.2 254.78 83.2 256.38
-L 83.2 267.78
-Q 83.2 269.38 84.8 269.38
+     <path d="M 219.879375 269.38
+L 619.640625 269.38
+Q 621.240625 269.38 621.240625 267.78
+L 621.240625 256.38
+Q 621.240625 254.78 619.640625 254.78
+L 219.879375 254.78
+Q 218.279375 254.78 218.279375 256.38
+L 218.279375 267.78
+Q 218.279375 269.38 219.879375 269.38
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
-    <g id="line2d_35">
-     <path d="M 86.4 261.5475
-L 94.4 261.5475
-L 102.4 261.5475
+    <g id="line2d_36">
+     <path d="M 221.479375 261.5475
+L 229.479375 261.5475
+L 237.479375 261.5475
 " style="fill: none; stroke: #b95525; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_9">
-     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="108.8" y="264.3475" transform="rotate(-0, 108.8, 264.3475)">α and demands (0–1)</text>
+     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="243.879375" y="264.3475" transform="rotate(-0, 243.879375, 264.3475)">α and demands (0–1)</text>
     </g>
-    <g id="line2d_36">
-     <path d="M 202.98375 261.5475
-L 210.98375 261.5475
-L 218.98375 261.5475
+    <g id="line2d_37">
+     <path d="M 338.063125 261.5475
+L 346.063125 261.5475
+L 354.063125 261.5475
 " style="fill: none; stroke-dasharray: 1.2,1.98; stroke-dashoffset: 0; stroke: #203243; stroke-width: 1.2"/>
     </g>
     <g id="text_10">
-     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="225.38375" y="264.3475" transform="rotate(-0, 225.38375, 264.3475)">speed demand</text>
+     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="360.463125" y="264.3475" transform="rotate(-0, 360.463125, 264.3475)">speed demand</text>
     </g>
-    <g id="line2d_37">
-     <path d="M 296.84875 261.5475
-L 304.84875 261.5475
-L 312.84875 261.5475
+    <g id="line2d_38">
+     <path d="M 431.928125 261.5475
+L 439.928125 261.5475
+L 447.928125 261.5475
 " style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #087d74; stroke-width: 1.2"/>
     </g>
     <g id="text_11">
-     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="319.24875" y="264.3475" transform="rotate(-0, 319.24875, 264.3475)">curvature demand</text>
+     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="454.328125" y="264.3475" transform="rotate(-0, 454.328125, 264.3475)">curvature demand</text>
+    </g>
+    <g id="line2d_39">
+     <path d="M 539.384375 261.5475
+L 547.384375 261.5475
+L 555.384375 261.5475
+" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #376391"/>
+    </g>
+    <g id="text_12">
+     <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="561.784375" y="264.3475" transform="rotate(-0, 561.784375, 264.3475)">Fixed midpoint</text>
     </g>
    </g>
   </g>
@@ -805,135 +819,135 @@ z
    </g>
    <g id="matplotlib.axis_5">
     <g id="xtick_19">
-     <g id="line2d_38">
+     <g id="line2d_40">
       <g>
        <use xlink:href="#m8046cda070" x="110.16" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_12">
+     <g id="text_13">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="110.16" y="454.235313" transform="rotate(-0, 110.16, 454.235313)">0.0</text>
      </g>
     </g>
     <g id="xtick_20">
-     <g id="line2d_39">
+     <g id="line2d_41">
       <g>
        <use xlink:href="#m8046cda070" x="191.419841" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_13">
+     <g id="text_14">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="191.419841" y="454.235313" transform="rotate(-0, 191.419841, 454.235313)">2.5</text>
      </g>
     </g>
     <g id="xtick_21">
-     <g id="line2d_40">
+     <g id="line2d_42">
       <g>
        <use xlink:href="#m8046cda070" x="272.679683" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_14">
+     <g id="text_15">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="272.679683" y="454.235313" transform="rotate(-0, 272.679683, 454.235313)">5.0</text>
      </g>
     </g>
     <g id="xtick_22">
-     <g id="line2d_41">
+     <g id="line2d_43">
       <g>
        <use xlink:href="#m8046cda070" x="353.939524" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_15">
+     <g id="text_16">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="353.939524" y="454.235313" transform="rotate(-0, 353.939524, 454.235313)">7.5</text>
      </g>
     </g>
     <g id="xtick_23">
-     <g id="line2d_42">
+     <g id="line2d_44">
       <g>
        <use xlink:href="#m8046cda070" x="435.199365" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_16">
+     <g id="text_17">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="435.199365" y="454.235313" transform="rotate(-0, 435.199365, 454.235313)">10.0</text>
      </g>
     </g>
     <g id="xtick_24">
-     <g id="line2d_43">
+     <g id="line2d_45">
       <g>
        <use xlink:href="#m8046cda070" x="516.459207" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_17">
+     <g id="text_18">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="516.459207" y="454.235313" transform="rotate(-0, 516.459207, 454.235313)">12.5</text>
      </g>
     </g>
     <g id="xtick_25">
-     <g id="line2d_44">
+     <g id="line2d_46">
       <g>
        <use xlink:href="#m8046cda070" x="597.719048" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_18">
+     <g id="text_19">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="597.719048" y="454.235313" transform="rotate(-0, 597.719048, 454.235313)">15.0</text>
      </g>
     </g>
     <g id="xtick_26">
-     <g id="line2d_45">
+     <g id="line2d_47">
       <g>
        <use xlink:href="#m8046cda070" x="678.978889" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_19">
+     <g id="text_20">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="678.978889" y="454.235313" transform="rotate(-0, 678.978889, 454.235313)">17.5</text>
      </g>
     </g>
     <g id="xtick_27">
-     <g id="line2d_46">
+     <g id="line2d_48">
       <g>
        <use xlink:href="#m8046cda070" x="760.238731" y="438.48" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_20">
+     <g id="text_21">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="760.238731" y="454.235313" transform="rotate(-0, 760.238731, 454.235313)">20.0</text>
      </g>
     </g>
-    <g id="text_21">
+    <g id="text_22">
      <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="419.76" y="469.752656" transform="rotate(-0, 419.76, 469.752656)">Simulation time from first published command (s)</text>
     </g>
    </g>
    <g id="matplotlib.axis_6">
     <g id="ytick_7">
-     <g id="line2d_47">
+     <g id="line2d_49">
       <path d="M 79.2 410.783935
 L 760.32 410.783935
 " clip-path="url(#pc9a46b3b81)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
-     <g id="line2d_48">
+     <g id="line2d_50">
       <g>
        <use xlink:href="#ma1ab53046c" x="79.2" y="410.783935" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_22">
+     <g id="text_23">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="72.2" y="415.161591" transform="rotate(-0, 72.2, 415.161591)">4.0</text>
      </g>
     </g>
     <g id="ytick_8">
-     <g id="line2d_49">
+     <g id="line2d_51">
       <path d="M 79.2 373.933659
 L 760.32 373.933659
 " clip-path="url(#pc9a46b3b81)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
-     <g id="line2d_50">
+     <g id="line2d_52">
       <g>
        <use xlink:href="#ma1ab53046c" x="79.2" y="373.933659" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_23">
+     <g id="text_24">
       <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="72.2" y="378.311315" transform="rotate(-0, 72.2, 378.311315)">4.5</text>
      </g>
     </g>
-    <g id="text_24">
+    <g id="text_25">
      <text style="font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="50.182344" y="393.249231" transform="rotate(-90, 50.182344, 393.249231)">Lateral weight q_y</text>
     </g>
    </g>
-   <g id="line2d_51">
+   <g id="line2d_53">
     <path d="M 110.16 434.368112
 L 113.410394 402.283097
 L 116.660787 382.822551
@@ -1034,7 +1048,7 @@ L 729.36 352.201546
 L 729.36 352.201546
 " clip-path="url(#pc9a46b3b81)" style="fill: none; stroke: #087d74; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
-   <g id="line2d_52">
+   <g id="line2d_54">
     <path d="M 79.2 410.783935
 L 760.32 410.783935
 " clip-path="url(#pc9a46b3b81)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #203243; stroke-width: 1.5"/>
@@ -1063,31 +1077,31 @@ Q 658.725 406.752981 660.325 406.752981
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
-    <g id="line2d_53">
+    <g id="line2d_55">
      <path d="M 661.925 386.512981
 L 669.925 386.512981
 L 677.925 386.512981
 " style="fill: none; stroke: #087d74; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
-    <g id="text_25">
+    <g id="text_26">
      <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="684.325" y="389.312981" transform="rotate(-0, 684.325, 389.312981)">Lateral weight q_y</text>
     </g>
-    <g id="line2d_54">
+    <g id="line2d_56">
      <path d="M 661.925 398.880481
 L 669.925 398.880481
 L 677.925 398.880481
 " style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #203243; stroke-width: 1.5"/>
     </g>
-    <g id="text_26">
+    <g id="text_27">
      <text style="font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="684.325" y="401.680481" transform="rotate(-0, 684.325, 401.680481)">Fixed q_y = 4</text>
     </g>
    </g>
   </g>
-  <g id="text_27">
+  <g id="text_28">
    <text style="fill: #203243; font: 700 16px 'Noto Sans CJK JP'; text-anchor: start" x="55.44" y="28.56" transform="rotate(-0, 55.44, 28.56)">R2 첫 α Only 시행의 참조 곡률과 적용 가중치</text>
   </g>
-  <g id="text_28">
-   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="55.44" y="489.4" transform="rotate(-0, 55.44, 489.4)">01-R2-A-20261215T130643_962828Z · 192 published samples. Each weight is constant across one solve's horizon.</text>
+  <g id="text_29">
+   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'; text-anchor: start" x="55.44" y="489.5675" transform="rotate(-0, 55.44, 489.5675)">01-R2-A-20261215T130643_962828Z · 191/192 published samples above the Fixed midpoint (α=0.5).</text>
   </g>
  </g>
  <defs>

@@ -44,18 +44,18 @@
     "data/replay.csv": "49dd3b8f0ccb36ba8684a274d93fcedcca501d418337e56c9c95dd2a8f06ff0c",
     "data/road.csv": "bc4fc537837cdc67c474e14d26d5f6657d9af5cc7a515d17e361eb15f6fe9a8b",
     "data/timing.csv": "07e0e491de12460decf4a05a19308e6df9f93d63fb2e09e600102595eb9654ca",
-    "figures/01-architecture.png": "08fd0d5d4c078bba11efb76d2b943f8b97f512c32b5b655855495c97e2977cdf",
-    "figures/01-architecture.svg": "f7e88382a5cd91c335be5d98d4181b7debcbbcc856a1a7b2043805d31c845984",
-    "figures/02-context.png": "95e573c0c0a0ecb9a2abe5c9e639dd9730ddf1261c657348b49bafca866f97f1",
-    "figures/02-context.svg": "44add55918edee08a589b9756e32874eebf9530e26810c3b2e1d0358d3a34281",
-    "figures/03-road.png": "d1d246fb0b9661e46b46f05547bdab1934cb97e715e672e12abe56de44c35bca",
-    "figures/03-road.svg": "85e5a8905d64738bdfd08faaadeabb6348f7b36c3a8c7a93e8c0d586f3b15896",
-    "figures/04-goal.png": "1f2590336fa38663d723a87b1e83a975b94686e9eab8b23e3069ea7569d14f58",
-    "figures/04-goal.svg": "82c9df1e079e878d766cf9ce78a69babdabc346b23ab0432150e59135d090aef",
-    "figures/05-coverage.png": "fdef7879fb8018cef10ba2425180f8d59cff60104859767c088affbc32bb106b",
-    "figures/05-coverage.svg": "0abce06ed0d388164c2f55fafa7c64b8fbbc3ef58537db418c7644311afb8390",
-    "figures/06-timing.png": "de075bc6f7d10924d1fb0a1635ccdbba4da5db8d67dfd1a9cff86d61d7c44874",
-    "figures/06-timing.svg": "c0b070c42a14b03cfb6ede12ba599a80a39e6da3cccb17609c09e6201368739e"
+    "figures/01-architecture.png": "ab8b2110de140cdae17ba4a824efa0e35cbce540384b88fe772854c07928f5ad",
+    "figures/01-architecture.svg": "3d3c9d72e992b7cf9e5004cfe55c015107c9430dbba7fe09b48e2bfdbc16f7f8",
+    "figures/02-context.png": "718e0a6c915553f62bcc78db55dfc8819d37240164c67c6cfc1f3724366b1704",
+    "figures/02-context.svg": "213bcab75be4a563f406f598548f9aa07068fece59dd29d961f811ab760ec68a",
+    "figures/03-road.png": "efe4cfc5dc3e749f8407f608f33527c818ae9c622583ae236b98ff8cb26b926f",
+    "figures/03-road.svg": "f17b226944bc5925ae26711c74e5a6048ebff92b019e99f02e49d0fef9da9f0f",
+    "figures/04-goal.png": "f7e374b8e7f7f2d5c7fc8f278a3a90d8074d01577713f0b8566940b14ca8d88b",
+    "figures/04-goal.svg": "5a8c7594e4665a354747e8890f7f3216a0f028ffbd7e43dc515f1baa87b3404a",
+    "figures/05-coverage.png": "cdbdea41ad449febcff84b466bba9cf937e99e4093f959a95b1da7e4a4fc95d8",
+    "figures/05-coverage.svg": "d0b5d0d5b92322e9ac8dbc3ae63ba04028eb435a9d0ec582d187fc73765fa9f8",
+    "figures/06-timing.png": "98680119466d656cc607cbb92790f3592a771fd541bc280f4e6a934ecbd456f0",
+    "figures/06-timing.svg": "cd9369c38f38d4e8e746d7e90251daa7ad7ae6324b7c35687050042bc4f5db93"
   },
   "package_regeneration": "raw extracts byte-equal; derived CSV byte-equal; rendered SVG and PNG byte-equal",
   "git_checks": {
@@ -78,9 +78,9 @@
     ],
     "main": {
       "scope": "index and outgoing history blobs",
-      "blobs": 753,
-      "home_path_blobs": 108,
-      "outgoing_blob_count": 196,
+      "blobs": 774,
+      "home_path_blobs": 107,
+      "outgoing_blob_count": 217,
       "outgoing_largest": [
         [
           438915,
@@ -91,7 +91,7 @@
           "docs/studies/nmpc_ablation/study.pptx"
         ],
         [
-          324253,
+          338896,
           "docs/studies/final_nmpc/figures/05-coverage.png"
         ]
       ],
@@ -150,5 +150,25 @@
       "over_50MiB": 0,
       "findings": []
     }
+  },
+  "manuscript_review": {
+    "reviewed_source": "84d9c98",
+    "reviewer": "Claude (read-only manuscript and evidence review)",
+    "r2_above_fixed_midpoint": [
+      191,
+      192
+    ],
+    "r2_published": [
+      192,
+      193
+    ],
+    "figure_4_signed_longitudinal_cm": {
+      "start": 38.64,
+      "F_node_14": -19.03,
+      "B_node_14": -12.48
+    },
+    "regenerated_figures_from_archived_csv_byte_equal": 12,
+    "review_focused_tests": "12 passed in 1.27s",
+    "full_regression": "942 passed in 85.65s (0:01:25)"
   }
 }

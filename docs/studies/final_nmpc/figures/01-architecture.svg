@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="792pt" height="388.8pt" viewBox="0 0 792 388.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="936pt" height="396pt" viewBox="0 0 936 396" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -20,152 +20,160 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 388.8
-L 792 388.8
-L 792 0
+   <path d="M 0 396
+L 936 396
+L 936 0
 L 0 0
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
-   <g id="text_1">
-    <g id="patch_2">
-     <path d="M 111.697369 141.42207
-L 210.171431 141.42207
-Q 216.221431 141.42207 216.221431 135.37207
-L 216.221431 110.66057
-Q 216.221431 104.61057 210.171431 104.61057
-L 111.697369 104.61057
-Q 105.647369 104.61057 105.647369 110.66057
-L 105.647369 135.37207
-Q 105.647369 141.42207 111.697369 141.42207
+   <g id="patch_2">
+    <path d="M 93.6 171.1908
+L 278.7408 171.1908
+L 278.7408 108.3852
+L 93.6 108.3852
 z
-" style="fill: #f5f8fa; stroke: #376391; stroke-width: 1.5; stroke-linejoin: miter"/>
-    </g>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(111.697369 119.415883)">측정 상태와 직전 입력</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(113.425572 132.852383)">map 자세·부호 속도</text>
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #376391; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
-   <g id="text_2">
-    <g id="patch_3">
-     <path d="M 99.300025 250.314131
-L 222.568775 250.314131
-Q 228.618775 250.314131 228.618775 244.264131
-L 228.618775 219.963069
-Q 228.618775 213.913069 222.568775 213.913069
-L 99.300025 213.913069
-Q 93.250025 213.913069 93.250025 219.963069
-L 93.250025 244.264131
-Q 93.250025 250.314131 99.300025 250.314131
+   <g id="patch_3">
+    <path d="M 93.6 279.8928
+L 278.7408 279.8928
+L 278.7408 217.0872
+L 93.6 217.0872
 z
-" style="fill: #f5f8fa; stroke: #376391; stroke-width: 1.5; stroke-linejoin: miter"/>
-    </g>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(139.462056 228.718381)">활성 참조</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(99.300025 241.744444)">같은 진행 방향의 21개 노드</text>
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #376391; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
-   <g id="text_3">
-    <g id="patch_4">
-     <path d="M 338.41005 127.000177
-L 487.48755 127.000177
-Q 493.53755 127.000177 493.53755 120.950177
-L 493.53755 96.622302
-Q 493.53755 90.572302 487.48755 90.572302
-L 338.41005 90.572302
-Q 332.36005 90.572302 332.36005 96.622302
-L 332.36005 120.950177
-Q 332.36005 127.000177 338.41005 127.000177
+   <g id="patch_4">
+    <path d="M 359.2368 279.8928
+L 584.6256 279.8928
+L 584.6256 217.0872
+L 359.2368 217.0872
 z
-" style="fill: #f5f8fa; stroke: #087d74; stroke-width: 1.5; stroke-linejoin: miter"/>
-    </g>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(364.944112 105.377615)">참조 호라이즌의 문맥</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(338.41005 118.43049)">α → 단계 가중치   β → 목표 노드</text>
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #087d74; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
-   <g id="text_4">
-    <g id="patch_5">
-     <path d="M 346.221769 235.482043
-L 479.675831 235.482043
-Q 485.725831 235.482043 485.725831 229.432043
-L 485.725831 192.104918
-Q 485.725831 186.054918 479.675831 186.054918
-L 346.221769 186.054918
-Q 340.171769 186.054918 340.171769 192.104918
-L 340.171769 229.432043
-Q 340.171769 235.482043 346.221769 235.482043
+   <g id="patch_5">
+    <path d="M 359.2368 171.1908
+L 584.6256 171.1908
+L 584.6256 108.3852
+L 359.2368 108.3852
 z
-" style="fill: #f5f8fa; stroke: #087d74; stroke-width: 1.5; stroke-linejoin: miter"/>
-    </g>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(358.651769 200.86023)">다중 사격 비선형 최적화</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(347.029581 213.886293)">20단계 비용 + 참조 종단 비용</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(346.221769 226.912355)">+ 조건부 목표 자세·속도 비용</text>
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #087d74; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
-   <g id="text_5">
-    <g id="patch_6">
-     <path d="M 593.413356 229.084168
-L 736.513044 229.084168
-Q 742.563044 229.084168 742.563044 223.034168
-L 742.563044 198.733105
-Q 742.563044 192.683105 736.513044 192.683105
-L 593.413356 192.683105
-Q 587.363356 192.683105 587.363356 198.733105
-L 587.363356 223.034168
-Q 587.363356 229.084168 593.413356 229.084168
+   <g id="patch_6">
+    <path d="M 657.072 159.1128
+L 898.56 159.1128
+L 898.56 81.8136
+L 657.072 81.8136
 z
-" style="fill: #f5f8fa; stroke: #b95525; stroke-width: 1.5; stroke-linejoin: miter"/>
-    </g>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(618.933356 207.258105)">첫 가속도·조향 명령</text>
-    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(593.413356 220.284168)">Supervisor → gate → CARLA</text>
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #b95525; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 257.857435 126.627472
-Q 293.751261 155.032782 328.768371 182.744285
-" style="fill: none; stroke: #203243; stroke-linecap: round"/>
-    <path d="M 326.683304 178.288671
-L 328.768371 182.744285
-L 323.95284 181.73897
-" style="fill: none; stroke: #203243; stroke-linecap: round"/>
+    <path d="M 657.072 270.2304
+L 898.56 270.2304
+L 898.56 192.9312
+L 657.072 192.9312
+z
+" clip-path="url(#pcc74b5d413)" style="fill: #f5f8fa; stroke: #b95525; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(137.675869 129.87975)">측정 상태 · 직전 입력</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(148.4954 142.905813)">도로: actor 원점</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(125.284541 155.931875)">주차: 후륜축으로 위치 변환</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(140.948369 238.58175)">활성 참조 21개 노드</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(126.323525 251.607813)">현재 진행 방향 · 부호 속도</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(121.753369 264.633875)">주차 참조도 후륜축으로 변환</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(423.926513 238.575563)">참조에서 계산한 문맥</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(422.644325 251.601625)">α → 일곱 단계 가중치</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(410.026981 264.640062)">β → 유효한 목표 노드 한 곳</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(411.766356 129.87975)">CasADi / IPOPT · 20단계</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(408.767137 142.905813)">단계 비용 + 참조 종단 8/6/4</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(429.761669 155.931875)">+ 조건부 목표 비용</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(711.676781 103.781356)">도로 · 정지 유지 또는 첫 입력</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(716.215141 116.807419)">Control → router (lease)</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(680.496078 129.833481)">→ vehicle_cmd_gate → raw converter</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(707.086 143.380669)">(NMPC steer map) → CARLA</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(711.149125 214.81955)">주차 · 기어 확인 후 FOLLOW</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(700.551312 228.295238)">첫 입력 → ParkingActuatorMap</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(720.462172 241.551613)">변속·HOLD: 감독기 제동</text>
+    <text style="fill: #203243; font: 11px 'Noto Sans CJK JP'" transform="translate(697.673266 254.577675)">→ lease 발행 → CARLA interface</text>
    </g>
    <g id="patch_8">
-    <path d="M 258.259231 227.027603
-Q 276.723516 223.812944 294.086335 220.790051
+    <path d="M 280.740426 139.788
+Q 318.989681 139.788 356.120903 139.788
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
-    <path d="M 289.374194 219.377348
-L 294.086335 220.790051
-L 290.128888 223.712142
+    <path d="M 351.720903 137.588
+L 356.120903 139.788
+L 351.720903 141.988
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
-    <path d="M 250.99032 211.825415
-Q 297.158905 171.635321 342.484208 132.179309
+    <path d="M 280.38914 220.780706
+Q 318.988833 194.138977 356.668383 168.132336
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
-    <path d="M 337.721009 133.408917
-L 342.484208 132.179309
-L 340.609976 136.727633
+    <path d="M 351.797491 168.82111
+L 356.668383 168.132336
+L 354.296867 172.442314
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
    </g>
    <g id="patch_10">
-    <path d="M 412.9488 136.87293
-Q 412.9488 151.475659 412.9488 164.960354
+    <path d="M 280.740426 248.49
+Q 318.989681 248.49 356.120903 248.49
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
-    <path d="M 415.1488 160.560354
-L 412.9488 164.960354
-L 410.7488 160.560354
+    <path d="M 351.720903 246.29
+L 356.120903 248.49
+L 351.720903 250.69
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
    </g>
    <g id="patch_11">
-    <path d="M 523.92721 210.76848
-Q 545.767294 210.76848 566.489344 210.76848
+    <path d="M 471.9312 215.089877
+Q 471.9312 194.14109 471.9312 174.310336
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
-    <path d="M 562.089344 208.56848
-L 566.489344 210.76848
-L 562.089344 212.96848
+    <path d="M 469.7312 178.710336
+L 471.9312 174.310336
+L 474.1312 178.710336
+" style="fill: none; stroke: #203243; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 586.584447 132.149314
+Q 620.849469 125.294266 654.018181 118.658546
+" style="fill: none; stroke: #203243; stroke-linecap: round"/>
+    <path d="M 649.272096 117.364452
+L 654.018181 118.658546
+L 650.135254 121.678957
+" style="fill: none; stroke: #203243; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 586.188698 165.194851
+Q 620.85052 192.932577 654.639406 219.971745
+" style="fill: none; stroke: #203243; stroke-linecap: round"/>
+    <path d="M 652.578562 215.504875
+L 654.639406 219.971745
+L 649.829404 218.940298
 " style="fill: none; stroke: #203243; stroke-linecap: round"/>
    </g>
   </g>
-  <g id="text_6">
-   <text style="fill: #203243; font: 700 16px 'Noto Sans CJK JP'; text-anchor: start" x="55.44" y="24.959" transform="rotate(-0, 55.44, 24.959)">통합 NMPC에서 α와 β가 적용되는 위치</text>
-  </g>
   <g id="text_7">
-   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(55.44 367.6065)">Code schematic · no statistical sample. N=20, Δt=0.10 s; acceleration in m/s², steering in rad.</text>
-   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(55.44 377.2475)">Example live run: 01-P1-A-mission-20261215T135803_139343Z.</text>
+   <text style="fill: #203243; font: 700 16px 'Noto Sans CJK JP'; text-anchor: start" x="65.52" y="25.175" transform="rotate(-0, 65.52, 25.175)">통합 NMPC에서 α와 β가 적용되는 위치</text>
+  </g>
+  <g id="text_8">
+   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(65.52 374.6265)">Code schematic · no statistical sample. N=20, Δt=0.10 s; acceleration in m/s², steering in rad.</text>
+   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(65.52 384.2675)">Example live run: 01-P1-A-mission-20261215T135803_139343Z.</text>
   </g>
  </g>
+ <defs>
+  <clipPath id="pcc74b5d413">
+   <rect x="93.6" y="67.32" width="804.96" height="241.56"/>
+  </clipPath>
+ </defs>
 </svg>

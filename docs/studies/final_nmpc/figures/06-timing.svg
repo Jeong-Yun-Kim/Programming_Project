@@ -806,6 +806,7 @@ L 829.44 280.8
    <text style="fill: #203243; font: 700 16px 'Noto Sans CJK JP'; text-anchor: start" x="60.48" y="23.5675" transform="rotate(-0, 60.48, 23.5675)">마지막 두 리허설에서 측정한 솔버·제어 주기·명령 수신 시차</text>
   </g>
   <g id="text_44">
+   <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(60.48 328.17)">Successful H1/H2 only. Separate road aborts 074150 / 075445: callback gaps 340 / 317 ms; applied feedback ages 428 / 402 ms.</text>
    <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(60.48 338.723)">Circle: median   Dash: p95 where recorded   Triangle: maximum.  ¹ Excludes logging tail.  ² Observer receipt times, matched stamp; no pedal timestamp.</text>
    <text style="fill: #203243; font: 8px 'Noto Sans CJK JP'" transform="translate(60.48 348.7675)">H1 20261215T101734_128023Z · 551 road solves / 540 matched   |   H2 20261215T102849_873391Z · 551 road solves / 541 matched</text>
   </g>

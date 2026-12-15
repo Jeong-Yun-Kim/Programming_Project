@@ -32,6 +32,8 @@ def test_published_r2_errors_and_effort_are_paired():
             "command_jerk_rms_mps3",
             "wheel_rate_rms_radps",
             "yaw_rmse_deg",
+            "speed_rmse_mps",
+            "body_jerk_rms_mps3",
         ):
             assert float(r[key]) == pytest.approx(float(official[r["run"]][key]))
 
@@ -43,6 +45,16 @@ def test_prediction_figure_uses_the_scored_rear_axle_node():
     assert all(r["status"] == "SUCCESS" for r in all_replays)
     paths = rows(DATA / "predictions.csv")
     assert len(paths) == 4 * 21
+    for arm, expected_cm in (("F", -19.03), ("B", -12.48)):
+        selected = [r for r in paths if r["arm"] == arm]
+        start, scored = selected[0], selected[int(selected[0]["goal_node"])]
+        for r, longitudinal_cm in ((start, 38.64), (scored, expected_cm)):
+            dx = float(r["x_m"]) - float(r["goal_x_m"])
+            dy = float(r["y_m"]) - float(r["goal_y_m"])
+            yaw = float(r["goal_yaw_rad"])
+            assert 100 * (dx * math.cos(yaw) + dy * math.sin(yaw)) == pytest.approx(
+                longitudinal_cm, abs=0.01
+            )
     for r in paths:
         if r["node"] == r["goal_node"]:
             (scored,) = [
