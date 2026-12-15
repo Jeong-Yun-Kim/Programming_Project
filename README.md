@@ -1,6 +1,10 @@
-# CARLA / Autoware controller 실험
+# CARLA + Autoware 통합 주행과 정밀주차
 
-CARLA 0.9.16 Town05와 `vehicle.lincoln.mkz_2020`에서 Autoware stock lateral MPC + longitudinal PID baseline을 실행한다. Lincoln MKZ accel map 및 기존 vehicle command gate 설정을 사용한다.
+Town05에서 Lincoln MKZ 2020으로 신호 대응, 정지 인계, F/R/F/R 주차를 실시간 수행한다. Autoware Stock, Fixed NMPC, Context-Adaptive NMPC를 지원한다. 12월 15일 동일 조건 한 블록에서 세 모드 모두 PARKED에 도달했다.
+
+[발표 당일 실행 명령](docs/final_live_demo.md) · [실시간 리허설 결과](docs/final_live_rehearsal.md) · [동일 조건 성능과 안전 복구](docs/adaptive_safety_recovery.md) · [의존성·지도·GitHub 제출 범위](docs/final_submission.md) · [알고리즘 발표자료](docs/presentation_nmpc.md)
+
+## 기존 Stock 개별 실험
 
 시나리오 자동 goal, RViz 2D Goal Pose, 같은 세션의 반복 주행, run별 CSV와 headless 분석을 지원한다.
 
@@ -18,4 +22,4 @@ python3 scripts/analyze_experiment.py --controller stock --scenario curve_01
 
 [Main Full Mission](docs/main_full_mission.md)은 NPC 없이 신호와 F/R/F/R 후진 주차를 연결하는 별도 개발용 시나리오다. 도로 속도 상한은 11.11 m/s이며, 기존 NPC 검증 시나리오와 주차 저속 설정은 유지한다.
 
-[Common NMPC Road + Parking 통합](docs/nmpc_parking_control.md)은 동일 Core로 실제 Full Mission SUCCESS/PARKED와 strict stationary handoff를 검증했다. [최종 검증 evidence](configs/generated/validation/nmpc_full_mission_20261111/README.md)에 성공 결과와 실패→해결 과정, 테스트 결과를 보존했다. Context-Adaptive alpha/beta scheduler는 다음 별도 단계다.
+[Common NMPC Road + Parking 통합](docs/nmpc_parking_control.md)은 동일 Core로 실제 Full Mission SUCCESS/PARKED와 strict stationary handoff를 검증했다. [최종 검증 evidence](configs/generated/validation/nmpc_full_mission_20261111/README.md)에 성공 결과와 실패→해결 과정, 테스트 결과를 보존했다. 현재 α/β 스케줄러와 도로 정지 유지는 [Adaptive 설계](docs/context_adaptive_nmpc.md)와 [12월 15일 검증](docs/adaptive_safety_recovery.md)에 기록했다.

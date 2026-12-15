@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 from pathlib import Path
 import signal
 import threading
@@ -203,6 +204,8 @@ def main(args=None):
         writer.start()
         clock = pygame.time.Clock()
         last_snapshot = last_recording = 0.0
+        report_frames = os.environ.get('FINAL_DEMO_HUD_HEARTBEAT') == '1'
+        last_report = 0.0
         snapshot = node.data.snapshot()
         while rclpy.ok() and not stop.is_set():
             capture = False
@@ -233,6 +236,16 @@ def main(args=None):
             surface = renderer.render(snapshot, worker.frames.get(),
                                       worker.VIEWS[worker.active_view], worker.overlay,
                                       clock.get_fps())
+            if report_frames and now - last_report >= 1.0:
+                # This key identifies the camera image just displayed by pygame.
+                key = renderer.camera_key
+                print('HUD_FRAME ' + json.dumps({
+                    'monotonic': now, 'frame': key[1] if key else None,
+                    'age_s': time.monotonic() - key[0] if key else None,
+                    'phase': snapshot['phase'], 'controller': snapshot['controller'],
+                    'fps': clock.get_fps(),
+                }), flush=True)
+                last_report = now
             if capture:
                 writer.capture(surface)
                 renderer.notice, renderer.notice_until = 'Screenshot queued: ' + \
