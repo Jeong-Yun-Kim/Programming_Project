@@ -1,6 +1,6 @@
 """Road command policy and mapping. No optimizer, ROS or vehicle writer here."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 import numpy as np
@@ -10,6 +10,9 @@ MODES = ('stock', 'nmpc_shadow', 'nmpc_active')
 AUTO_TOPIC = '/trajectory_follower/control_cmd'
 HEARTBEAT_TOPIC = '/external/selected/heartbeat'
 NMPC_TOPIC = '/project/nmpc/active/control_cmd'
+# Same measured-standstill bound as the active node's takeover check and the
+# road router's stopped() predicate. Admission only; never a release criterion.
+STOP_HOLD_STANDSTILL_MPS = .05
 
 
 def observe_signal_crossing(crossed, remaining, color):
@@ -78,6 +81,53 @@ def command_from_solution(result, config, previous, *, solved_at, now,
     return RoadCommand(now, float(reference_velocity), a, delta,
                        (a - previous[0]) / config.dt,
                        (delta - previous[1]) / config.dt)
+
+
+def zero_forward_horizon(horizon):
+    """Every forward node of the planner horizon, including x[0], is a stop."""
+    points = horizon.points
+    return bool(points) and all(p.direction > 0 and p.is_stop for p in points)
+
+
+class RoadStopHold:
+    """Latched longitudinal brake hold for a planner stop at measured standstill.
+
+    The road solver keeps the measured signed speed as x0 and requires forward
+    nodes v_k >= 0 for k >= 1, so v1 = v0 + dt*a0 >= 0 forces a0 >= -v0/dt.
+    A measured rollback after a stop (v0 < 0) therefore yields a positive a0,
+    which the installed converter maps to throttle at standstill. With a fully
+    zero horizon that is never a request to move. Admission requires the zero
+    horizon and |v| below the standstill bound. While latched the published
+    longitudinal command is v=0, a=a_min: never above any validated solver
+    acceleration (bounded below by a_min), so the hold never reduces braking.
+    Lateral output stays the validated solver steering. Release is immediate
+    on the first horizon with any moving node (the planner's GREEN release).
+    The solver still runs and is validated every cycle; failures still abort.
+    """
+
+    def __init__(self):
+        self.active = False
+        self.admissions = self.releases = self.held_commands = 0
+
+    def reset(self):
+        self.active = False
+
+    def apply(self, command, horizon, speed, config, previous):
+        """Return (published command, 'ADMIT' | 'RELEASE' | None)."""
+        stop, event = zero_forward_horizon(horizon), None
+        if self.active and not stop:
+            self.active, event = False, 'RELEASE'
+            self.releases += 1
+        elif (not self.active and stop and math.isfinite(speed)
+              and abs(speed) < STOP_HOLD_STANDSTILL_MPS):
+            self.active, event = True, 'ADMIT'
+            self.admissions += 1
+        if not self.active:
+            return command, event
+        self.held_commands += 1
+        a = float(config.a_min)
+        return replace(command, velocity=0.0, acceleration=a,
+                       jerk=(a - previous[0]) / config.dt), event
 
 
 def populate_control(message, command, stamp):

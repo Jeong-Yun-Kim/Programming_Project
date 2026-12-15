@@ -28,6 +28,7 @@ from .nmpc.context_runtime import ContextRuntime
 from .nmpc.evidence import FIELDS, source_hashes, statistics
 from .nmpc.road_control import (
     AUTO_TOPIC, HEARTBEAT_TOPIC, NMPC_TOPIC, command_from_solution, populate_control, road_authorized,
+    RoadStopHold,
 )
 from .nmpc.shadow import input_gate, RoadReferenceTracker
 from .nmpc.solver import KinematicNMPC
@@ -47,6 +48,7 @@ class NMPCActiveNode(Node):
         self.context_runtime = ContextRuntime(self.root, self.directory, self.solver,
                                               weight_mode, adaptive_shadow)
         self.tracker = RoadReferenceTracker()
+        self.stop_hold = RoadStopHold()
         self.inputs = {}
         self.phase = 'WAIT_START'
         self.engaged = self.acquired = self.released = self.started = False
@@ -89,6 +91,7 @@ class NMPCActiveNode(Node):
             'actuation_steer', 'actuation_throttle', 'actuation_brake',
             'router_owner', 'router_stock_forwarded', 'router_nmpc_forwarded',
             'stock_observer_publisher_count', 'auto_input_publisher_count',
+            'command_acceleration', 'stop_hold', 'stop_hold_event',
         ]
         self.files = [(self.directory / n).open('x', newline='') for n in ('control.csv', 'solver.csv')]
         self.writers = [csv.DictWriter(f, self.fields, extrasaction='ignore') for f in self.files]
@@ -226,6 +229,7 @@ class NMPCActiveNode(Node):
             row.update(status='INVALID_REFERENCE', detail=str(exc))
             self.solver.reset('INVALID_REFERENCE')
             self.tracker.reset()
+            self.stop_hold.reset()
             if self.engaged and self.acquired and not self.released:
                 self.stop(type(exc).__name__ + ': ' + str(exc))
         row.update(cycle_time_ms=(time.monotonic() - wall) * 1000,
@@ -284,6 +288,7 @@ class NMPCActiveNode(Node):
             row['status'] = gate
             self.solver.reset(gate)
             self.tracker.reset()
+            self.stop_hold.reset()
             if self.engaged and self.acquired:
                 self.stop(gate)
             return
@@ -351,8 +356,13 @@ class NMPCActiveNode(Node):
         gate = input_gate(self.phase, state, reference, now, time.monotonic(), self.settings)
         if gate:
             raise ValueError(gate)
-        row.update(command_velocity=command.velocity, command_jerk=command.jerk,
-                   command_steering_rate=command.steering_rate)
+        if self.mode == 'nmpc_active':
+            # Validated solution first; the hold only replaces longitudinal output.
+            command, event = self.stop_hold.apply(command, horizon, float(actual[3]),
+                                                  self.config, previous)
+            row.update(stop_hold=self.stop_hold.active, stop_hold_event=event)
+        row.update(command_velocity=command.velocity, command_acceleration=command.acceleration,
+                   command_jerk=command.jerk, command_steering_rate=command.steering_rate)
         if abs(command.jerk) > 5:
             row['alarms'].append('LARGE_ACCELERATION_JUMP')
         if road_authorized(self.mode, self.acquired, self.engaged, self.phase,
@@ -398,6 +408,9 @@ class NMPCActiveNode(Node):
                       cpu_ms=statistics([r['process_cpu_ms'] for r in rows]),
                       max_receipt_age=max((r['reference_receipt_age_s'] for r in rows), default=None),
                       max_header_age=max((r['reference_header_age_s'] for r in rows), default=None),
+                      stop_hold=dict(
+                          admissions=self.stop_hold.admissions, releases=self.stop_hold.releases,
+                          held_publications=sum(bool(r.get('stop_hold')) for r in rows)),
                       metadata=self.metadata)
         (self.directory / 'summary.yaml').write_text(yaml.safe_dump(report, sort_keys=False))
         return report
