@@ -48,11 +48,12 @@ def estimate(values):
     )
 
 
-def attempts(campaign):
+def attempts(campaign, evaluation=None):
     rows = []
+    evaluation = evaluation or campaign / "evaluation"
     for path in sorted(campaign.glob("*/trial.json")):
         r = json.loads(path.read_text())
-        evaluated = campaign / "evaluation" / path.parent.name
+        evaluated = evaluation / path.parent.name
         metrics = evaluated / "metrics.json"
         admission = evaluated / "admission.json"
         checks = json.loads(admission.read_text()) if admission.is_file() else {}
@@ -73,6 +74,9 @@ def attempts(campaign):
             collisions=result.get("road_or_mission_collision_events"),
             parking_collisions=result.get("parking_collisions"),
             red_overshoot=result.get("red_overshoot"),
+            minimum_red_stop_line_distance_m=result.get(
+                "minimum_red_stop_line_distance_m"
+            ),
         )
         for key, parts in METRICS.items():
             value = result
@@ -160,9 +164,12 @@ def plot(blocks, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
+    parser.add_argument(
+        "--evaluation", type=Path, help="Separate directory of re-evaluated runs"
+    )
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    rows = attempts(args.campaign)
+    rows = attempts(args.campaign, args.evaluation)
     if not rows:
         parser.error("No trial manifests found")
     complete, stats, differences = paired(rows)

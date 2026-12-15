@@ -247,3 +247,19 @@ def test_native_failure_retains_partial_road_and_missing_parking():
     assert (
         summary["parking"]["cte_rmse_m"] is None and summary["final_position_m"] is None
     )
+
+
+def test_stopped_distance_and_minimum_red_distance_remain_distinct():
+    trial = (
+        ROOT
+        / "results/final_comparison/20261215_baseline/00-adaptive-20261215T015416_568345Z"
+    )
+    if not (trial / "trial.json").is_file():
+        pytest.skip("Local 12/15 RED crossing archive absent")
+    record = json.loads((trial / "trial.json").read_text())
+    summary, _, _ = evaluate(
+        Path(record["mission"]), trial / "capture", Path(record["full"])
+    )
+    assert summary["red_overshoot"] is True
+    assert summary["red_stop_distance_m"] > 0
+    assert summary["minimum_red_stop_line_distance_m"] == pytest.approx(-0.00283209258)

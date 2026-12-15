@@ -429,6 +429,7 @@ def evaluate(mission, capture_dir=None, full=None):
         if sig.get("status") == "FAILED"
         else result.get("error"),
         red_stop_distance_m=sig.get("stop_line_remaining_m"),
+        minimum_red_stop_line_distance_m=sig.get("minimum_red_stop_line_distance_m"),
         green_restart_latency_s=sig.get("restart_latency_s"),
         gear_transitions=park.get("actual_gear_transitions"),
         road=summarize(road, 0.31),
