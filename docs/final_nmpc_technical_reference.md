@@ -21,6 +21,8 @@ $$
 
 코드에서 실제 동역학 등식은 **전진 Euler** $z_{k+1}=z_k+h f(z_k,u_k)$다. 즉 위치와 yaw에는 현재 노드의 $v_k,\psi_k,\delta_k$를 쓰고, $v_{k+1}=v_k+h a_k$다. 다음 노드 속도를 이번 위치 갱신에 쓰지 않는다. $L=2.8605$ m, $h=0.10$ s, $N=20$이므로 상태 21개, 입력 20개, 2.0 s를 내다본다. CARLA 동기 물리 프레임은 0.05 s, 명목 최적화 주기는 0.10 s다. 호스트 지연·주차 명령 갱신 때문에 항상 정확히 두 프레임마다 새 명령이 적용된다고 해석할 수 없다. [숫자형·CasADi 이산식](../ros2_ws/src/project_support/project_support/nmpc/model.py#L9) · [차량 설정](../configs/carla.yaml) · [최적화 설정](../configs/nmpc_shadow.yaml)
 
+도로는 0.10 s의 steady-clock 타이머로 풀고, 주차는 시뮬레이션 시간이 0.099 s 이상 진행되거나 감독 상태가 전환되거나 기존 명령의 벽시계 경과시간이 0.10 s에 도달하면 다시 푼다. 모델의 시간 간격과 호스트에서 계측한 콜백 간격은 각각 기록해야 한다. [도로 타이머](../ros2_ws/src/project_support/project_support/nmpc_active_node.py#L113) · [주차 갱신 조건](../scripts/nmpc_parking_runtime.py#L117)
+
 ## 4. 실제 최적화 문제
 
 각 주기의 입력은 측정 상태 $\hat z$, 같은 segment의 참조 $r_k=(X^r_k,Y^r_k,\psi^r_k,v^r_k)$, 직전 입력 $u_{-1}$, 비용 파라미터다. 위치 오차 $d_k=(X_k-X^r_k,Y_k-Y^r_k)$에 대해
@@ -95,6 +97,8 @@ $$
 
 상승은 $(\tau,r)=(0.20\,s,3.0/s)$, 하강은 $(0.80\,s,1.5/s)$다. 급한 기동에 빨리 반응하고, 요구가 낮아질 때 명령 비용이 튀는 것을 줄이려는 설계다. 첫 간격은 $h$, 이후 경과시간은 $[10^{-9},h]$ s로 제한한다. 역행 또는 0.5 s 초과 시 α를 0에서 새로 시작한다. 21개 노드에 서로 다른 α를 주는 구조가 아니다. [특징과 필터](../ros2_ws/src/project_support/project_support/nmpc/context.py#L94) · [보간](../ros2_ws/src/project_support/project_support/nmpc/context.py#L236) · [주기 처리·실제 적용값](../ros2_ws/src/project_support/project_support/nmpc/context_runtime.py#L42)
 
+R2/A 첫 시행의 57.45 s와 57.55 s에서 곡률 요구도는 0, 참조 속도 변화 요구도는 0.99151이었다. 초기 α=0에 위 식을 두 번 적용하면 0.300000, 0.572089로 로그와 일치한다. 첫 갱신에는 상승률 제한, 두 번째 갱신에는 지수 필터가 작용했다. [적용 가중치와 입력 요구도](studies/final_nmpc/data/alpha.csv)
+
 ## 7. β 계산과 주차 목표
 
 경로·투영·horizon의 trajectory ID, segment 및 재샘플한 점들이 일치해야 한다. 유효한 FinalGoal, 실제 최종 segment, 정지 목표가 horizon 안에 있다는 조건이 모두 필요하다. 목표로 clamp된 첫 노드를 $m$으로 삼고, 이미 0번이 목표이면 측정 등식 다음인 1번을 쓴다. 모델용 목표는 해당 frame·segment에 묶이고, 그 노드 이후 참조가 정지·비cusp이며 목표 위치(1 µm), yaw(1 µrad), 목표 속도와 일치하는지 확인한다.
@@ -105,6 +109,8 @@ $$
 $$
 
 $s_g$는 참조 전체의 남은 호 길이(m), 마지막 인자는 horizon이 목표 시간보다 얼마나 여유 있게 넘어섰는지(s)다. 한계 바로 안에서는 거리가 짧아도 β가 작을 수 있다. β는 과거 값을 유지하지 않는다. 2413 RED, 도로→주차 접근, 중간 변속 정지에는 최종 주차 목표가 결속되지 않아 β=0이다. F는 고정·목표 비용 없음, A는 일곱 가중치 보간만, B는 고정·조건부 목표 비용, AB는 둘 다 사용한다. 로거의 스케줄러 β, 후보 β, 실제 적용 actual_beta는 구별한다. [끝점 일치 검증](../ros2_ws/src/project_support/project_support/reference_trajectory.py#L165) · [시간·거리 램프](../ros2_ws/src/project_support/project_support/nmpc/context.py#L182) · [실험 모드](../experiments/nmpc_ablation/policy.py)
+
+재생 원본 4개에서 양수 게이트가 처음 기록된 최종 FOLLOW 표본의 남은 경로 길이는 0.559–0.608 m였다. 그 시점의 거리 램프는 이미 0.967–0.990인데 두 램프의 곱은 0.0025–0.1578이었다. 이 표본에서는 목표가 2 s 예측창에 들어온 시간 여유가 초기 β를 제한했다. 원본당 6–12개 표본은 게이트가 열린 횟수다. 실제 적용 여부는 실행 모드에 달려 있다. [원본별 경로 거리·게이트·비용 β](studies/final_nmpc/data/replay.csv)
 
 ## 8. 실시간 실행과 책임 범위
 
