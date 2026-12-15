@@ -187,3 +187,63 @@ def test_cte_uses_segment_normal_and_preserves_reverse_body_left():
     assert Segment([[5, 0, 0.4, -1], [0, 0, 0.4, -1]]).project(2, 2)[
         0
     ] == pytest.approx(2)
+
+
+def test_incomplete_admission_does_not_enter_paired_summary():
+    from controller_comparison_series import CHECKS, accepted_checks
+    from summarize_controller_comparison import METRICS, paired
+
+    checks = dict.fromkeys(CHECKS, True)
+    assert accepted_checks(checks)
+    assert not accepted_checks({})
+    assert not accepted_checks(dict(checks, road=1))
+    rows = []
+    for block, modes in (
+        (0, ("stock",)),
+        (1, ("stock", "fixed", "adaptive")),
+        (2, ("adaptive",)),
+    ):
+        for i, mode in enumerate(modes):
+            rows.append(
+                dict(
+                    block=block,
+                    mode=mode,
+                    accepted=True,
+                    **dict.fromkeys(METRICS, i + 0.1),
+                )
+            )
+    blocks, stats, diffs = paired(rows + [dict(rows[-1], mode="stock", accepted=False)])
+    assert len(blocks) == 1
+    assert stats["road_cte_m"]["stock"]["sd"] is None
+    assert diffs["road_cte_m"]["fixed"]["mean"] == pytest.approx(1)
+    with pytest.raises(ValueError, match="Repeated"):
+        paired(rows + [rows[1]])
+
+
+def test_time_integral_is_invariant_to_sampling_of_constant_error():
+    def sample(t):
+        return dict(valid=True, time_s=t, segment=0, cte=-0.2, speed_error=0.3)
+
+    coarse = summarize([sample(t) for t in [0, 0.2, 0.4]], 0.31)
+    fine = summarize([sample(t) for t in [0, 0.03, 0.2, 0.22, 0.4]], 0.31)
+    assert fine["cte_rmse_m"] == pytest.approx(coarse["cte_rmse_m"])
+    assert fine["speed_rmse_mps"] == pytest.approx(coarse["speed_rmse_mps"])
+    assert fine["valid_time_s"] == coarse["valid_time_s"]
+
+
+def test_native_failure_retains_partial_road_and_missing_parking():
+    campaign = ROOT / "results/final_comparison/20261215_baseline"
+    trial = campaign / "01-adaptive-20261215T015053_696769Z"
+    if not (trial / "trial.json").is_file():
+        pytest.skip("Local 12/15 odometry failure archive absent")
+    record = json.loads((trial / "trial.json").read_text())
+    summary, _, _ = evaluate(
+        Path(record["mission"]), trial / "capture", Path(record["full"])
+    )
+    assert summary["status"] == "FAILED"
+    assert "Odometry stream stale" in summary["failure_reason"]
+    assert summary["road"]["matched"] > 0
+    assert summary["parking"]["matched"] == 0
+    assert (
+        summary["parking"]["cte_rmse_m"] is None and summary["final_position_m"] is None
+    )

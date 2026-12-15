@@ -11,6 +11,21 @@ from evaluate_controller_comparison import read_report
 
 MODES = ("stock", "fixed", "adaptive")
 ROOT = Path(__file__).resolve().parents[1]
+CHECKS = {
+    "mission",
+    "parked",
+    "signal",
+    "collision_free",
+    "conditions",
+    "outcomes",
+    "road",
+    "parking",
+    "mode",
+}
+
+
+def accepted_checks(checks):
+    return set(checks) == CHECKS and all(value is True for value in checks.values())
 
 
 def conditions(mission, capture):
@@ -117,6 +132,14 @@ def main():
     if pilot_record["mode"] != "stock" or pilot_record["status"] != "SUCCESS":
         parser.error("Successful Stock pilot required")
     baseline = conditions(Path(pilot_record["mission"]), pilot / "capture")
+    pilot_checks = analyses / pilot.name / "admission.json"
+    if not pilot_checks.exists():
+        metrics = evaluate_trial(pilot, analyses / pilot.name)
+        checks = admission(pilot, metrics, baseline)
+        with pilot_checks.open("x") as stream:
+            json.dump(checks, stream, indent=2)
+    if not accepted_checks(json.loads(pilot_checks.read_text())):
+        parser.error("Pilot does not satisfy the common measurement contract")
     for block in range(args.first_block, args.first_block + args.blocks):
         order = (block - 1) % len(MODES)
         for mode in MODES[order:] + MODES[:order]:
@@ -126,28 +149,21 @@ def main():
                 p
                 for p in existing
                 if (analyses / p.name / "admission.json").is_file()
-                and all(
-                    json.loads(
-                        (analyses / p.name / "admission.json").read_text()
-                    ).values()
+                and accepted_checks(
+                    json.loads((analyses / p.name / "admission.json").read_text())
                 )
             ]
             if len(accepted) > 1:
                 parser.error(f"Multiple accepted trials in {block}/{mode}")
             if accepted:
                 continue
-            if not (analyses / pilot.name / "admission.json").exists():
-                metrics = evaluate_trial(pilot, analyses / pilot.name)
-                checks = admission(pilot, metrics, baseline)
-                (analyses / pilot.name / "admission.json").write_text(
-                    json.dumps(checks, indent=2)
-                )
-            if not all(
-                json.loads(
-                    (analyses / pilot.name / "admission.json").read_text()
-                ).values()
+            if any(
+                json.loads((p / "trial.json").read_text()).get("mission_started")
+                for p in existing
             ):
-                parser.error("Pilot does not satisfy the common measurement contract")
+                parser.error(
+                    f"Started attempt already exists for {block}/{mode}; retain the result and use a new block"
+                )
             result = subprocess.run(
                 [
                     sys.executable,
@@ -161,13 +177,16 @@ def main():
             )
             (new,) = sorted(set(campaign.glob(f"{block:02d}-{mode}-*")) - set(existing))
             if result.returncode:
+                failed = json.loads((new / "trial.json").read_text())
+                if failed.get("mission") and (new / "capture/meta.json").is_file():
+                    evaluate_trial(new, analyses / new.name)
                 raise SystemExit(f"Native trial stopped: {new.name}")
             output = analyses / new.name
             metrics = evaluate_trial(new, output)
             checks = admission(new, metrics, baseline)
             (output / "admission.json").write_text(json.dumps(checks, indent=2))
             print(new.name, checks, flush=True)
-            if not all(checks.values()):
+            if not accepted_checks(checks):
                 raise SystemExit(f"Review acquisition or trial conditions: {new.name}")
 
 

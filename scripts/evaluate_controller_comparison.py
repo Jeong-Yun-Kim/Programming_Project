@@ -383,13 +383,17 @@ def evaluate(mission, capture_dir=None, full=None):
         folder = folders[0].parent
         park = read_report(folders[0])
         rows = read_csv(folder / "telemetry.csv")
-        if capture.present and (
-            park.get("world_id") != result["world_id"]
-            or park.get("vehicle_actor_id")
-            != next(
-                v["id"]
-                for v in result["before_inventory"]
-                if v["role"] == "ego_vehicle"
+        if (
+            rows
+            and capture.present
+            and (
+                park.get("world_id") != result["world_id"]
+                or park.get("vehicle_actor_id")
+                != next(
+                    v["id"]
+                    for v in result["before_inventory"]
+                    if v["role"] == "ego_vehicle"
+                )
             )
         ):
             raise ValueError("Parking belongs to a different world or ego")
@@ -411,12 +415,19 @@ def evaluate(mission, capture_dir=None, full=None):
                 )
                 final_yaw = abs(math.degrees(wrap(state["yaw"] - goal["yaw"])))
     sig = result.get("signal") or {}
+    if not sig:
+        children = list((mission / "signal").glob("*/traffic_signal_validation.yaml"))
+        if len(children) == 1:
+            sig = read_report(children[0])
     summary = dict(
         mission=mission.name,
         status=result.get("status", "INCOMPLETE"),
         pose_basis="atomic_CARLA_frame" if capture.present else "archived_loop_pose",
         reference_basis="Main active planner input / per-run static parking profile",
         signal_status=sig.get("status"),
+        failure_reason=sig.get("reason")
+        if sig.get("status") == "FAILED"
+        else result.get("error"),
         red_stop_distance_m=sig.get("stop_line_remaining_m"),
         green_restart_latency_s=sig.get("restart_latency_s"),
         gear_transitions=park.get("actual_gear_transitions"),

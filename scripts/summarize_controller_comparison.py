@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 from statistics import mean, stdev
 
-from controller_comparison_series import MODES
+from controller_comparison_series import MODES, accepted_checks
 
 
 METRICS = {
@@ -63,9 +63,9 @@ def attempts(campaign):
             mode=r["mode"],
             mission_started=bool(r.get("mission_started")),
             status=r["status"],
-            accepted=bool(checks) and all(checks.values()),
+            accepted=accepted_checks(checks),
             issues=",".join(k for k, v in checks.items() if not v),
-            error=r.get("error"),
+            error=r.get("error") or result.get("failure_reason"),
             mission=r.get("mission"),
             context=r.get("context"),
             full=r.get("full"),
@@ -175,7 +175,18 @@ def main():
         population: dict(Counter(r["status"] for r in rows if predicate(r)))
         for population, predicate in [
             ("setup_only", lambda r: not r["mission_started"]),
-            ("pilot_missions", lambda r: r["block"] == 0 and r["mission_started"]),
+            (
+                "pilot_missions",
+                lambda r: r["block"] == 0
+                and r["mode"] == "stock"
+                and r["mission_started"],
+            ),
+            (
+                "recovery_missions",
+                lambda r: r["block"] == 0
+                and r["mode"] != "stock"
+                and r["mission_started"],
+            ),
             ("baseline_missions", lambda r: r["block"] > 0 and r["mission_started"]),
         ]
     }
@@ -184,6 +195,15 @@ def main():
         complete_blocks=[b["stock"]["block"] for b in complete],
         metric_per_run=stats,
         paired_adaptive_minus_comparator=differences,
+        per_mission_solver_ms={
+            k: {
+                mode: estimate(
+                    [block[mode]["solver_" + k + "_ms"] for block in complete]
+                )
+                for mode in MODES
+            }
+            for k in ("mean", "p50", "p95", "p99", "max")
+        },
     )
     (args.output / "paired.json").write_text(
         json.dumps(report, indent=2, allow_nan=False)
