@@ -22,10 +22,10 @@
 | ROS/Autoware Stack | **미실행** | 〃 |
 | NMPC Mission | **미실행** | 〃 |
 | 다른 PC 재현성 | **미실행** | 〃 |
-| 호스트 의존 경량 smoke (별도 경로) | **Lead 담당, 휴대용 PASS 아님** | Lead가 네이티브 설치를 읽기 전용으로 mount한 격리 컨테이너로 따로 실행한다(`results/docker_validation/20261215T0206Z-host-backed/`). 이 경로는 호스트 바이트를 그대로 쓰므로 결과가 나와도 위 휴대용 `project` 이미지의 PASS로 세지 않는다 |
+| 호스트 의존 경량 smoke (별도 경로, Lead 실행) | **정지 상태 smoke PASS (호스트 의존, 휴대용 PASS 아님)** | 최종 근거: `results/docker_validation/20261215T0220Z-host-backed-r11/` (이전 시도 디렉터리 `20261215T0206Z-host-backed`, r2–r10은 보존되어 있으며 이 문서에서 내용을 검토하지 않았다). 컨테이너 구성: 작은 Jammy 이미지(`image.txt`: `sha256:d71de85a…`, 78,743,771 B), `--network none`, `--read-only`, `--cap-drop ALL`, `no-new-privileges`, CDI GPU. 호스트 `~/autoware`·`~/carla`·지도·체크아웃은 같은 절대경로에 읽기 전용, `/opt/acados/lib`·`libgdal.so.30`은 읽기 전용 mount, 결과 디렉터리만 쓰기 가능. `smoke.json` 기록: CARLA RPC 0.9.16/0.9.16, active map Town05; 로드 확인 8/8 true(`/trajectory_follower`, `planning_validator`, `behavior_path_planner`, `path_optimizer`, `costmap_generator`, IMU 센서, `/map/pointcloud_map_loader`(PCD), `behavior_velocity_planner`); `stack: PASS`; ego `vehicle.lincoln.mkz_2020` 속도 0.0 m/s; source identity 3개가 12/12 승인값과 같음(road `ae84f6cc…`, parking `3b4cedc6…`, full `1a1c8602…`); offline NMPC solve 24/24 SUCCESS, 실패 0(`offline/20261215T022131_798838Z/summary.yaml`); `ament_component_check.txt`(이 저장소의 `stack_component_libraries` 검사) 4/4 dlopen OK, `ldd` not found 0. **종료 시 이상**: 정지 후 shutdown 중 `motion_planning_container`(component_container_mt)가 exit −11(SIGSEGV)로 죽었다. 원인은 분석하지 않았다. CARLA 서버 종료 코드는 130(관례상 SIGINT). **범위 제한**: 정지 상태 전용이다(차량 주행, NMPC 실제 제어, 미션 없음). 호스트 바이트를 그대로 쓰므로 다른 PC 재현성이나 휴대용 `project` 이미지의 PASS로 세지 않는다 |
 
 마지막으로 통과한 단계는 "Autoware 로컬 수정 재현 + Dockerfile lint + compose GPU/네트워크
-selftest + 호스트 사전검사(02:00:52Z)"다. 휴대용 이미지 빌드는 Lead가 이 PC에서 시도했지만 디스크 용량 때문에 중단했고
+selftest + 호스트 사전검사(02:00:52Z)"다. 별도로, 호스트 의존 경로에서는 Lead의 정지 상태 smoke(r11)가 통과했다(위 표 참고, 휴대용 PASS 아님). 휴대용 이미지 빌드는 Lead가 이 PC에서 시도했지만 디스크 용량 때문에 중단했고
 완료되지 않았다. 그 이후 단계는 실행되지 않았다.
 
 **네이티브 실험 상태 (2026-12-15).** 이 문서 작성 중 Lead의 네이티브 성능 비교 실험이 중지되었다. 원인은 진단·복구

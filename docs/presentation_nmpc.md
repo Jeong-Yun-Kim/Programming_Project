@@ -423,7 +423,10 @@ cusp 앞에서 자동으로 정지 목표가 된다. 다른 길이와의 비교�
 
 ## 3부. 관련 문헌과 차별점
 
-### 3.1 근거 문헌 (서지 정보는 Gemini가 최종 확인)
+### 3.1 근거 문헌
+
+아래 표의 기본 문헌은 서지 정보를 원문과 대조하지 않았다. 표 아래의 가중치 적응 MPC 문헌(Tang et al.)만 Lead와
+이 문서 작성자가 원문 페이지에서 확인했다(2026-12-15).
 
 | 주제 | 문헌 | 이 프로젝트에서의 역할 |
 |---|---|---|
@@ -437,9 +440,25 @@ cusp 앞에서 자동으로 정지 목표가 된다. 다른 길이와의 비교�
 | MPC 조향 | P. Falcone, F. Borrelli, J. Asgari, H. E. Tseng, D. Hrovat, "Predictive active steering control for autonomous vehicle systems," IEEE TCST 15(3), 2007 | 차량 NMPC 선행 사례 |
 | 주차 경로 | D. Dolgov, S. Thrun, M. Montemerlo, J. Diebel, "Path planning for autonomous vehicles in unknown semi-structured environments," IJRR 29(5), 2010 / J. A. Reeds, L. A. Shepp, Pacific J. Math. 145(2), 1990 | Hybrid A*, 전후진 경로 |
 
-가중치 스케줄링(gain-scheduled / adaptive-weight MPC) 계열 선행연구는 이 문서에서 특정 논문을 인용하지 않았다.
-Gemini의 문헌 조사 결과로 채운다. 그 전에는 "가중치 적응 MPC는 기존에 연구된 방식이며, 이 프로젝트의 기여는
-아래 설계 조합과 실제 통합 검증"이라고 말한다.
+**가중치 적응 MPC 선행연구.** X. Tang, L. Shi, B. Wang, A. Cheng, "Weight Adaptive Path Tracking Control for
+Autonomous Vehicles Based on PSO-BP Neural Network," *Sensors* 23(1), 412, 2023, doi:10.3390/s23010412
+(<https://www.mdpi.com/1424-8220/23/1/412>).
+
+- **선행연구의 방법:**
+  - 측정한 차량 속도와 도로 곡률을 입력으로, 오프라인 학습한 PSO-BP 신경망이 MPC 가중치를 온라인으로 산출한다.
+    대상은 선형 시변 MPC(횡방향 경로 추종)의 횡오차 가중치 λy다.
+  - 적응은 곡률 1/1000–1/30 /m, 속도 30–70 km/h 범위에서만 한다.
+  - Prescan–CarSim–Simulink 시뮬레이션과 실차 주행으로 검증했다.
+- **이 프로젝트와의 차이:**
+  - α는 학습 없는 규칙식이다. smoothstep 요구도에 시간상수와 변화율 제한을 둔다.
+  - α의 입력은 측정 속도가 아니라 **기준 경로** horizon의 곡률, 속도 변화, 후진, **cusp** 요구도다.
+  - 가중치 하나가 아니라 가중치 집합 전체를 유계 볼록 보간한다.
+  - 실제 최종 주차 목표(**실제 종단**)에 대한 비용을 별도 β 규칙식으로 분리했다.
+  - 비선형 NMPC 하나(CasADi/IPOPT)로 도로 주행과 다중 cusp 후진 주차를 함께 처리한다.
+  - 검증은 CARLA 시뮬레이션뿐이며 실차 실험은 없다.
+- **말할 수 있는 범위:**
+  - "가중치 적응 MPC" 자체는 새로운 것이 아니다. 이 프로젝트의 기여는 위 설계 조합과 CARLA 통합 검증이다.
+  - 위 비교는 논문에 적힌 범위(입력, 대상 가중치, 제어기 종류)에 대한 것이다. 두 방법의 성능을 비교하지는 않았다.
 
 ### 3.2 설계상 차별점 (새로움이 아니라 이 시스템의 선택)
 
@@ -456,6 +475,7 @@ Gemini의 문헌 조사 결과로 채운다. 그 전에는 "가중치 적응 MPC
 ### 3.3 발표에서 하면 안 되는 주장
 
 - "Adaptive가 Fixed/Stock보다 우수하다" → 공통 평가기 반복 비교 결과가 나오기 전에는 말하지 않는다. 승인 실행 1–2회는 비교 실험이 아니다
+- "가중치 적응 MPC를 처음 제안했다", "Tang et al.보다 성능이 좋다" → 선행연구가 있고(3.1), 성능 비교는 하지 않았다
 - "안정성이 보장된다", "실시간이 보장된다" → 증명하지 않았다
 - "α/β 각각의 효과" → 분리 실험이 없다(2.5절)
 - "주차가 부드럽다" → 원시 동작 jerk가 크다(2.9절 8)
