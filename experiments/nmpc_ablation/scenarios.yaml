@@ -1,0 +1,5 @@
+R1: {stage: C, surveyed_boundary_m: 20, arms: [F, A]}
+R2: {stage: D, surveyed_boundary_m: 85, arms: [F, A]}
+P1: {offset_map_x_m: 0.0, offset_map_y_m: 0.0, offset_yaw_rad: 0.0, arms: [F, A, B, AB]}
+P2: {offset_map_x_m: 0.15, offset_map_y_m: 0.0, offset_yaw_rad: 0.0, arms: [F, A, B, AB]}
+P3: {offset_map_x_m: 0.0, offset_map_y_m: 0.0, offset_yaw_rad: 0.02, arms: [F, A, B, AB], priority: exploratory}
