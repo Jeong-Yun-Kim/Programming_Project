@@ -8,7 +8,7 @@
 
 - 프로젝트 소스는 `ros2_ws/src/project_support/`, `scripts/`, `configs/`이며 보정·의존성·회귀는 `calibration/`, `requirements*.txt`, `tests/`에 있다. 수식, α·β, 솔버 설정과 후진 좌표의 기준은 [최종 기술 명세](final_nmpc_technical_reference.md)다.
 - 네이티브 개발 PC에는 Autoware 외부 인터페이스 변경 6개가 적용돼 있다. 고정 upstream 커밋, 전체 패치, 변경 전후 SHA-256은 [버전·패치 디렉터리](../docker/autoware)에 있다. 기존 patches/의 두 개만으로는 완전히 재현되지 않는다.
-- Town05 PCD는 저장소의 심볼릭 링크가 가리키는 외부 자산이다. Autoware CARLA 인터페이스 문서가 지정한 maps 배포의 y축 반전판에서 `point_cloud/Town05.pcd`를 받아 `~/autoware_data/maps/Town05/pointcloud_map.pcd`로 둔다. 다른 위치에서는 TOWN05_POINTCLOUD_MAP을 사용한다. 검증본은 344193028 bytes, SHA-256 `ac91aca5a37ad0e01ace3c9aef269b94afb280bf461884feba7c02bb76269a4a`다. 신호 정보가 포함된 lanelet 지도와 projector YAML은 프로젝트 버전을 사용한다. [고정 버전 인터페이스의 지도 설치 안내](https://github.com/autowarefoundation/autoware_universe/blob/6e477c645efec33f7909095eea684474e97f5e3d/simulator/autoware_carla_interface/README.md)
+- Town05 PCD는 저장소의 심볼릭 링크가 가리키는 외부 자산이다. [CARLA Autoware 지도 배포본](https://bitbucket.org/carla-simulator/autoware-contents/src/062f94b5322e679ee0430e2daa6995dca9f7f0ea/maps/)에서 ROS 좌표계에 맞게 y축을 반전한 `maps/point_cloud_maps/Town05.pcd`를 받아 `~/autoware_data/maps/Town05/pointcloud_map.pcd`로 둔다. 다른 위치에서는 TOWN05_POINTCLOUD_MAP을 사용한다. 검증본은 344193028 bytes, SHA-256 `ac91aca5a37ad0e01ace3c9aef269b94afb280bf461884feba7c02bb76269a4a`다. 신호 정보가 포함된 lanelet 지도와 projector YAML은 프로젝트 버전을 사용한다. [고정 버전 인터페이스의 지도 설치 안내](https://github.com/autowarefoundation/autoware_universe/blob/6e477c645efec33f7909095eea684474e97f5e3d/simulator/autoware_carla_interface/README.md)
 - Python venv 생성, 고정 의존성, ROS 패키지 빌드는 [NMPC 환경](kinematic_nmpc_core.md)에 있다. 네이티브 Main의 planner overlay는 [planner 빌드 순서](main_full_mission_trajectory_stale.md#performance-fix-and-measured-comparison)와 [빌드 스크립트](../scripts/build_main_planner_overlay.py)를 따른다. 다른 PC에서 planner 바이너리 또는 설치 의존성 해시가 달라지면 그 PC에서 다시 승인해야 한다.
 - 발표용 명령은 [실행 가이드](final_live_demo.md), 이전 동일 조건 비교와 안전 중단·복구 근거는 [비교 결과](adaptive_safety_recovery.md)에 있다.
 
@@ -19,7 +19,7 @@ Main의 [ROS 패키지](../ros2_ws/src/project_support/package.xml)는 Apache-2.
 | 자료 | 출처와 공유 범위 |
 |---|---|
 | 시뮬레이터와 실행 화면 | [CARLA 0.9.16의 라이선스 안내](https://github.com/carla-simulator/carla/tree/0.9.16#carla-licenses)는 CARLA 코드에 MIT, 전용 자산에 CC BY를 명시하며 Unreal Engine에는 별도 조건이 있다. 화면의 Town05와 차량은 CARLA 자산이다. 원본 자산과 엔진 바이너리는 배포처에서 받는다. |
-| 지도 | [신호 지도 생성 기록](full_mission_traffic_signals.md)에 원본 Lanelet2 지도를 복사해 정지선·신호 정보를 추가한 과정을 기록했다. 저장소에 포함된 OSM 사본과 별도 취득하는 PCD 각각의 재배포 조건을 확인해야 한다. |
+| 지도 | [신호 지도 생성 기록](full_mission_traffic_signals.md)에 배포본의 `maps/vector_maps/lanelet2/Town05.osm`을 복사해 정지선·신호 정보를 추가한 과정을 기록했다. 저장소에 포함된 OSM 사본과 별도 취득하는 PCD 각각의 재배포 조건을 확인해야 한다. |
 | Autoware와 패치 | [기준 인터페이스](https://github.com/autowarefoundation/autoware_universe/tree/6e477c645efec33f7909095eea684474e97f5e3d/simulator/autoware_carla_interface)와 [프로젝트 변경분](../docker/autoware/autoware_carla_interface_local.patch)을 함께 대조한다. [보정 원본](../calibration/original/accel_map.csv)도 이 버전의 accel_map.csv와 바이트가 같다. 수정본을 재배포할 때 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)의 라이선스 사본, 저작권·변경 표시 및 해당하는 NOTICE 요건을 확인한다. |
 | 수치 계산과 그림 | [CasADi](https://web.casadi.org/docs/)와 [IPOPT](https://github.com/coin-or/Ipopt/blob/releases/3.14.11/LICENSE)는 외부 의존성이다. [발표 그림 6종](studies/final_nmpc/README.md)은 저장한 표와 [작도 스크립트](../scripts/plot_final_nmpc.py)로 재생성할 수 있다. |
 
