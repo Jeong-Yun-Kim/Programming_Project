@@ -1,5 +1,7 @@
 # 조교 요청으로 시작하는 CARLA 실시간 시연
 
+> 발표 기본값은 HUD OFF다. 아래 HUD 검증 범위와 완주 집계는 [12월 15일 리허설](final_host_rehearsal.md) 및 [제출 자료](final_freeze_submission.md) 기준이다.
+
 ## 발표자 명령 한 장
 
 Ubuntu 개발 PC의 그래픽 세션에서 터미널 두 개를 연다. 첫 리허설에서 HUD OFF 완주 2회와 안전 중단을 기록했다. 이후 동일 조건 반복 검증과 실패 분석은 별도 보고서에서 확인할 수 있다. [첫 리허설](final_live_rehearsal.md) · [반복 검증과 실패 원인](final_demo_stability.md)

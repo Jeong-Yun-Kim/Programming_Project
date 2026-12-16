@@ -2,9 +2,13 @@
 
 채점자는 메인 저장소의 [수식·근거](final_nmpc_technical_reference.md), [발표 Q&A](final_nmpc_qa.md), [그림과 입력 표](studies/final_nmpc/README.md), [실행별 실패를 포함한 ablation](studies/nmpc_ablation/README.md) 순서로 보면 된다. 데이터 표로 그림을 만드는 데 CARLA, GPU 또는 별도 결과 저장소가 필요하지 않다. 실제 시연은 [발표자 명령](final_live_demo.md)과 [마지막 두 리허설](final_host_rehearsal.md)을 따른다.
 
-## 두 저장소와 로컬 제출 범위
+## 채점용 기준 버전
 
-12월 16일 두 origin에 git ls-remote --heads origin main을 실행해 원격 값을 대조했다. 원격 반영에는 별도 승인이 필요하다. 인증된 GitHub 조회에서 두 저장소 모두 private이었고 익명 조회는 각각 HTTP 404였다. 메인 origin의 과거 철자 Programmig_Project는 정식 저장소 Programming_Project로 연결됐다. 조교 계정에는 두 저장소의 읽기 권한이 필요하다.
+12월 16일 문서 정리 시 인증된 GitHub 조회에서 양쪽 `main`과 로컬 HEAD가 각각 일치했다. [Main 구현·발표 자료 `079911a`](https://github.com/Jeong-Yun-Kim/Programming_Project/tree/079911ae8a7bb55f0f04d397cfeb0c47d6142b9b)와 [Results 제출 파일 36개 `02780b0`](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)를 함께 참조한다. 두 저장소의 접근 권한은 각각 확인한다. 이 기준 버전 이후의 안내 문서 편집과 추가 로컬 주행은 동결 집계에 포함하지 않는다.
+
+## 동결 작업을 시작할 당시의 원격과 로컬 차이
+
+동결 작업 초기에 두 origin에 `git ls-remote --heads origin main`을 실행한 기록이다. 아래 표의 원격 값은 제출 커밋을 반영하기 전의 값이다. 인증된 GitHub 조회에서 두 저장소 모두 private이었고 익명 조회는 각각 HTTP 404였다. 메인 origin의 과거 철자 Programmig_Project는 정식 저장소 Programming_Project로 연결됐다. 이전 철자는 로컬 설정에 남아 있으며 안내 링크에는 정식 이름을 사용한다.
 
 |저장소 / 브랜치|조회한 원격 main|로컬 제출 범위|
 |---|---|---|

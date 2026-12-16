@@ -1,5 +1,7 @@
 # P0 CARLA 재승인과 공통 평가기 준비
 
+> 12월 12일의 선행 승인 기록이다. 이후 실행 결과와 당시 실패에 대한 조치는 [12월 15일 보고서](../../adaptive_safety_recovery.md)에 있다.
+
 **판정.** 2026-12-12 Town05에서 Road 5단계, Parking 5단계, Fixed Actual + Adaptive Shadow 및 Adaptive Actual 통합 미션이 모두 현행 소스의 live 승인을 받았다. Adaptive Actual은 PARKED, 실제 solve 1,689/1,689, p95 9.77 ms, 최종 0.17268 m / 0.11542°였다. 신호·인계·변속·충돌 기준을 충족했다. 이 PC에서 세 모드의 공통 계측 예비 실험을 시작할 수 있다. 발표에 사용할 모드 간 성능 비교에는 아래 평가기의 동일 시각·참조 매칭 검증이 필요하다.
 
 2026-12-12 시작 HEAD `3cd54e98de83608997a2f13f37dfcd3a628916aa`, main 작업 트리 깨끗함. 실행 묶음 `results/p0_reapproval/20261212T070733_911502Z`.
@@ -83,11 +85,11 @@ Adaptive Actual `20261212T074959_202720Z`도 PASS다. 자식 Road FULL `20261212
 
 ## 독립 검토와 해석 범위
 
-Claude는 마지막 Adaptive Actual `20261212T074959_202720Z`의 안전 증거를 독립적으로 검토해 최종 PASS를 인정했다. Road FULL의 선행 승인은 Road E이며, Road FULL과 통합 주차가 기록한 Adaptive Shadow 승인 경로가 일치한다. 요청·실측 모드는 모두 Adaptive Actual이다. 변속 세 번의 실측 속도는 0.00033~0.00048 m/s였고, 주차 인계 뒤 도로 명령은 0건이었다. [Road FULL 승인서](../../../results/nmpc_active/FULL/20261212T075001_332053Z/validation.yaml) · [통합 주차 실행 기록](../../../results/main_full_mission/mission_20261212T075010_148220Z/parking/20261212T075019_321823Z/result.yaml)
+Claude는 마지막 Adaptive Actual `20261212T074959_202720Z`의 안전 증거를 독립적으로 검토해 최종 PASS를 인정했다. Road FULL의 선행 승인은 Road E이며, Road FULL과 통합 주차가 기록한 Adaptive Shadow 승인 경로가 일치한다. 요청·실측 모드는 모두 Adaptive Actual이다. 변속 세 번의 실측 속도는 0.00033~0.00048 m/s였고, 주차 인계 뒤 도로 명령은 0건이었다. Road FULL 승인서[^local-1] · 통합 주차 실행 기록[^local-2]
 
-주차 선행 승인 경로는 prepare 보고서에서 확인할 수 있다. 거기에 기록된 `active_full/20261212T074131_982578Z`는 통합 미션 시작 전에 보관된 승인서 중 당시 parking identity와 fixed·live PASS 조건을 만족한 유일한 실행이다. 통합 미션 자체의 기록에는 사용한 active_full 경로가 생략되어 있어, 두 기록의 대응은 이 조건으로 확인했다. [준비 단계 보고서](../../../results/context_adaptive_nmpc/active/20261212T074130_615047Z/preparation.yaml) · [단독 주차 승인서](../../../results/nmpc_parking/active_full/20261212T074131_982578Z/validation.yaml)
+주차 선행 승인 경로는 prepare 보고서에서 확인할 수 있다. 거기에 기록된 `active_full/20261212T074131_982578Z`는 통합 미션 시작 전에 보관된 승인서 중 당시 parking identity와 fixed·live PASS 조건을 만족한 유일한 실행이다. 통합 미션 자체의 기록에는 사용한 active_full 경로가 생략되어 있어, 두 기록의 대응은 이 조건으로 확인했다. 준비 단계 보고서[^local-3] · 단독 주차 승인서[^local-4]
 
-Claude는 Road A–E 및 Fixed Actual + Adaptive Shadow까지의 선행 승인, 독립 Active full과 통합 주차의 실제 변속, 보호 가중치·제약을 읽기 전용으로 대조하고 해당 범위의 PASS를 인정했다. Road B의 자동 판정에는 인과성 한계가 있다. 정렬 중 −1.5 m/s²였고, 이후 CSV 69~73행에서 기존 −2.4 명령의 수신 나이가 0.192→0.592 s로 늘었다. 74행은 새 stamp의 −2.4를 수신했고 나이는 0.093 s였다. 이 시계열은 watchdog 제동과 일치하지만, 자동 검사에는 제동을 새로 수신했는지와 그 발생 원인을 구분하는 조건이 없다. [Road B 제어 원본](../../../results/nmpc_active/B/20261212T072755_890345Z/control.csv) · [Road B 판정 코드](../../../scripts/run_nmpc_active.py)
+Claude는 Road A–E 및 Fixed Actual + Adaptive Shadow까지의 선행 승인, 독립 Active full과 통합 주차의 실제 변속, 보호 가중치·제약을 읽기 전용으로 대조하고 해당 범위의 PASS를 인정했다. Road B의 자동 판정에는 인과성 한계가 있다. 정렬 중 −1.5 m/s²였고, 이후 CSV 69~73행에서 기존 −2.4 명령의 수신 나이가 0.192→0.592 s로 늘었다. 74행은 새 stamp의 −2.4를 수신했고 나이는 0.093 s였다. 이 시계열은 watchdog 제동과 일치하지만, 자동 검사에는 제동을 새로 수신했는지와 그 발생 원인을 구분하는 조건이 없다. Road B 제어 원본[^local-5] · [Road B 판정 코드](../../../scripts/run_nmpc_active.py)
 
 Gemini는 공통 기준점, 방향별 선분 투영, 시간 가중 오차, 실패 실행 분모를 검토했다. Codex가 11월 2일 Stock 기록을 대조한 결과, 이 주차 실행의 속도 프로파일 8개 항목은 새 Adaptive와 일치했고 2,380개 연속 프레임과 활성 참조가 남아 있었다. 평가기 첫 대조에 이 실행을 선정했다. 10월 25일 기록은 구형 속도 프로파일과 0.75 s 간격 누락을 처리하는 사례로 쓴다.
 
@@ -99,17 +101,35 @@ Gemini는 공통 기준점, 방향별 선분 투영, 시간 가중 오차, 실�
 - Town05 외부 PCD는 344,193,028바이트, SHA-256 `ac91aca5a37ad0e01ace3c9aef269b94afb280bf461884feba7c02bb76269a4a`다. 신호 OSM/projector와 PCD를 같은 지도 루트로 묶고 `-O2` planner 공유 라이브러리 두 개, NMPC 조향표, 인터페이스 accel/brake/steer map, 장면·기동 설정의 실제 해시를 맞춰야 한다.
 - 버전·설치 경로·바이너리 증거는 실행 묶음의 `platform.txt`, `installed-runtime.json`, `docker-host.txt`, `*_manifest.json`에 있다. Underlay source 시 기존 TensorRT·BEVDet 선택 패키지의 setup hook 부재가 출력된다. 도로·주차 모드가 실제 사용하는 의존성은 새 컨테이너에서 확인해야 한다.
 - 디스크 여유는 시작 시 약 15 GiB였다. 이 저장소에서 통합 Dockerfile을 확인하지 못했다. 포팅 순서는 고정된 Humble/Autoware underlay와 로컬 interface 재빌드, project_support 및 planner overlay 빌드, 지도와 보정 파일의 읽기 전용 마운트, 컨테이너 내 identity 및 ROS 인터페이스 비교, 동일 단계 재승인이다. GPU가 보이는 것과 Epic 렌더링·DDS·시뮬레이션 주기를 함께 만족하는지는 각각 측정해야 한다.
-- Road B가 DDS로 전달받은 PID를 사용하므로 컨테이너에서는 runner와 router가 같은 PID 네임스페이스에 있고 그 PID가 실제 router인지 확인해야 한다. CARLA의 loopback 주소도 실행기에서 같은 서버를 가리켜야 한다. converter가 별도 세션으로 복원되므로 Stock 시작 전 실제 writer 수를 확인한다. 호스트 종료 점검에서는 이 캠페인의 복원 converter를 포함한 세션 소유 PID 잔류가 0이었다. gate 파라미터·바이너리와 C++ 상태 발행기의 설치 바이트는 v2 identity가 모두 포괄하지 않으므로 이식 검증에서 따로 대조한다. [호스트 종료 점검](../../../results/p0_reapproval/20261212T070733_911502Z/after_cleanup.json)
+- Road B가 DDS로 전달받은 PID를 사용하므로 컨테이너에서는 runner와 router가 같은 PID 네임스페이스에 있고 그 PID가 실제 router인지 확인해야 한다. CARLA의 loopback 주소도 실행기에서 같은 서버를 가리켜야 한다. converter가 별도 세션으로 복원되므로 Stock 시작 전 실제 writer 수를 확인한다. 호스트 종료 점검에서는 이 캠페인의 복원 converter를 포함한 세션 소유 PID 잔류가 0이었다. gate 파라미터·바이너리와 C++ 상태 발행기의 설치 바이트는 v2 identity가 모두 포괄하지 않으므로 이식 검증에서 따로 대조한다. 호스트 종료 점검[^local-6]
 
 ## 증거 및 다음 실험 판정
 
 보존 대상 7,732개 파일의 상대 경로 및 내용 합산 SHA-256은 전후 모두 `a5861bc938e99a246de030883e5ddd487a033383b10c07b897051296b91aaded`였다. 시작 및 종료의 Road/Parking/Full identity 세 개가 일치한다. 마지막 clean은 성공했고 호스트에서 실험 server 포트와 기록한 세션 소유 프로세스가 종료된 것을 확인했다. 검증에 사용한 HEAD는 `3cd54e98de83608997a2f13f37dfcd3a628916aa`다.
 
-비교표의 11월·12월 Adaptive 원본을 현행 분석기로 각각 새 출력 경로에 재분석했다. 둘 다 `historical_replay: PASS`였으며 실제 solver 통계, 도로·주차 추종, 최종 오차, 신호 값이 각 원본과 정확히 일치했다. 현장 승인 근거는 별도 live 보고서다. [11월 재분석](../../../results/p0_reapproval/20261212T070733_911502Z/replay_baseline/summary.yaml) · [12월 재분석](../../../results/p0_reapproval/20261212T070733_911502Z/replay_new_adaptive/summary.yaml)
+비교표의 11월·12월 Adaptive 원본을 현행 분석기로 각각 새 출력 경로에 재분석했다. 둘 다 `historical_replay: PASS`였으며 실제 solver 통계, 도로·주차 추종, 최종 오차, 신호 값이 각 원본과 정확히 일치했다. 현장 승인 근거는 별도 live 보고서다. 11월 재분석[^local-7] · 12월 재분석[^local-8]
 
-- [전체 단계별 실행·선행 승인·오차·solver·안전 판정](../../../results/p0_reapproval/20261212T070733_911502Z/stage_inventory.yaml)
-- [두 Adaptive 실행의 수치 및 경로 조건](../../../results/p0_reapproval/20261212T070733_911502Z/adaptive_comparison.json)
-- [기존 파일 전수 해시](../../../results/p0_reapproval/20261212T070733_911502Z/original_hash_verification.json) · [최종 소스 및 live Shadow 확인](../../../results/p0_reapproval/20261212T070733_911502Z/final_identity_verification.json)
-- [Adaptive Actual 엄격 안전 판정](../../../results/context_adaptive_nmpc/full_mission/20261212T074959_202720Z/strict_audit/acceptance.yaml) · [공통 평가기 개발 계획](../../common_performance_evaluator_plan.md)
+- 전체 단계별 실행·선행 승인·오차·solver·안전 판정[^local-9]
+- 두 Adaptive 실행의 수치 및 경로 조건[^local-10]
+- 기존 파일 전수 해시[^local-11] · 최종 소스 및 live Shadow 확인[^local-12]
+- Adaptive Actual 엄격 안전 판정[^local-13] · [공통 평가기 개발 계획](../../common_performance_evaluator_plan.md)
 
 현재 PC의 네이티브 환경은 반복 실험의 계측 예비 주행을 시작할 수 있다. 본 비교의 선행 작업은 공통 평가기를 구현하고 Stock·Fixed·Adaptive 세 모드에서 같은 시각의 자세, 활성 참조, 속도, 명령·적용 시각의 기록률을 확인하는 것이다. 부족한 기존 로그 항목은 결측으로 표시한다. 이번 작업은 승인 및 평가 설계까지이며 보호 대상 제어 파일과 실험 기준의 변경은 없다.
+
+## 로컬 원본 경로
+
+아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+
+[^local-1]: `results/nmpc_active/FULL/20261212T075001_332053Z/validation.yaml`
+[^local-2]: `results/main_full_mission/mission_20261212T075010_148220Z/parking/20261212T075019_321823Z/result.yaml`
+[^local-3]: `results/context_adaptive_nmpc/active/20261212T074130_615047Z/preparation.yaml`
+[^local-4]: `results/nmpc_parking/active_full/20261212T074131_982578Z/validation.yaml`
+[^local-5]: `results/nmpc_active/B/20261212T072755_890345Z/control.csv`
+[^local-6]: `results/p0_reapproval/20261212T070733_911502Z/after_cleanup.json`
+[^local-7]: `results/p0_reapproval/20261212T070733_911502Z/replay_baseline/summary.yaml`
+[^local-8]: `results/p0_reapproval/20261212T070733_911502Z/replay_new_adaptive/summary.yaml`
+[^local-9]: `results/p0_reapproval/20261212T070733_911502Z/stage_inventory.yaml`
+[^local-10]: `results/p0_reapproval/20261212T070733_911502Z/adaptive_comparison.json`
+[^local-11]: `results/p0_reapproval/20261212T070733_911502Z/original_hash_verification.json`
+[^local-12]: `results/p0_reapproval/20261212T070733_911502Z/final_identity_verification.json`
+[^local-13]: `results/context_adaptive_nmpc/full_mission/20261212T074959_202720Z/strict_audit/acceptance.yaml`

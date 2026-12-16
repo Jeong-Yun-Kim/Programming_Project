@@ -1,5 +1,7 @@
 # CARLA steering reset
 
+> 초기 인터페이스 변경을 개별 적용하던 당시의 안내다. 최종 시연 재현에는 [고정 버전과 전체 패치](../docker/autoware) 및 [설치 자산 설명](../docs/final_submission.md)을 따른다. 이미 반영한 패치를 중복 적용하지 않는다.
+
 `carla-steering-reset.patch`는 현재 로컬 Autoware interface에 적용하는 준비 전용
 패치다. 패키지 경로에서 한 번 적용한다.
 

@@ -26,7 +26,7 @@ cleanup after the MainTelemetry failure.
 
 The complete available final 10-second tables, including every requested speed
 and stage maximum column, are in
-[`historical_telemetry_tables.md`](../results/trajectory_stale/20261025T065414_816715Z/historical_telemetry_tables.md).
+[`historical_telemetry_tables.md`](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/trajectory_stale/20261025T065414_816715Z/historical_telemetry_tables.md).
 The first run recorded only 1.8 seconds of trajectory telemetry; a 5–10 second
 history cannot be reconstructed for that run. The second has the full window.
 Neither historical CSV recorded receipt age or the failing sample itself.

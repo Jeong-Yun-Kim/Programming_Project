@@ -1,5 +1,7 @@
 # Context-Adaptive Common Kinematic NMPC
 
+> 11월 중간발표 시점의 상태와 승인 기록이다. 12월의 [통합 비교](adaptive_safety_recovery.md)와 [α·β 분리 실험](studies/nmpc_ablation/README.md)은 이후 진행했다.
+
 Status: **accepted live SUCCESS / PARKED, 2026-11-11 KST**.
 Road and Parking both use Context-Adaptive NMPC. The execution plan is
 [COMPLETED](exec-plans/completed/context_adaptive_nmpc.md). Development is frozen for
@@ -336,11 +338,11 @@ are separate work. Expired live alpha/beta numbers are not presented as fresh da
 ## Final evidence and freeze
 
 - Adaptive acceptance root: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z`.
-- [Alpha/beta/speed timeline](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/alpha_beta_timeline.png).
-- [Weight timeline](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/weights_timeline.png). SVG exports accompany both PNGs.
-- [Context CSV](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/context.csv), [solver CSV](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/solver.csv),
-  [summary](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/summary.yaml).
-- [Strict safety acceptance](../results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/analysis_20261110T190038_296423Z/acceptance.yaml).
+- [Alpha/beta/speed timeline](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/alpha_beta_timeline.png).
+- [Weight timeline](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/weights_timeline.png). SVG exports accompany both PNGs.
+- [Context CSV](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/context.csv), [solver CSV](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/solver.csv),
+  [summary](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/summary.yaml).
+- [Strict safety acceptance](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/analysis_20261110T190038_296423Z/acceptance.yaml).
 - Main: `results/main_full_mission/mission_20261110T185648_781489Z`.
 - Parking: `results/main_full_mission/mission_20261110T185648_781489Z/parking/20261110T185657_906964Z`.
 - Existing Notion project home, design, development record, problems and evaluation

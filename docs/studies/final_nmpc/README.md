@@ -16,16 +16,17 @@ PNG는 260 dpi이고 SVG의 글자는 편집 가능한 텍스트다. 축과 오�
 메인 저장소만 있어도 그림을 그릴 수 있다. 프로젝트의 기존 NMPC Python 환경과 Matplotlib를 사용한다. 한글 글꼴은 발표 PC의 Noto Sans CJK를 사용했다. 모든 명령은 메인 저장소 루트에서 실행하고, 출력은 매번 새 디렉터리를 지정한다.
 
 ```bash
-.venv/nmpc/bin/python scripts/plot_final_nmpc.py /tmp/final-nmpc-figures-01
+out=$(mktemp -d)
+.venv/nmpc/bin/python scripts/plot_final_nmpc.py "$out/figures"
 ```
 
-실측 입력으로 표까지 다시 만들려면 별도 결과 저장소의 로컬 제출 커밋을 사용한다. 원격 반영 후 결과 저장소 읽기 권한이 있는 계정으로 조회할 수 있다. 결과 저장소를 메인 저장소 바로 아래 results에 두거나 경로를 인자로 전달한다. 저장된 기록만 읽으며 ROS 노드나 시뮬레이터를 띄우지 않는다. [결과 저장소](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) · [지정 커밋의 근거 묶음](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)
+실측 입력으로 표까지 다시 만들려면 결과 저장소의 제출 버전 `02780b0`에 들어 있는 36개 파일을 사용한다. 결과 저장소를 메인 저장소 바로 아래 results에 두거나 경로를 인자로 전달한다. 저장된 기록만 읽는다. 아래 두 스크립트는 개발 PC의 프로젝트 Python 환경에서 ROS 설정을 불러오지 않고 실행할 수 있다. [결과 저장소](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) · [지정 커밋의 근거 묶음](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)
 
 ```bash
-source scripts/midterm_demo_env.sh
 export OPENBLAS_NUM_THREADS=1
-.venv/nmpc/bin/python scripts/prepare_final_nmpc_data.py derive results/final_nmpc_submission_20261216 /tmp/final-nmpc-data-01
-.venv/nmpc/bin/python scripts/plot_final_nmpc.py /tmp/final-nmpc-figures-02 --data /tmp/final-nmpc-data-01
+out=$(mktemp -d)
+.venv/nmpc/bin/python scripts/prepare_final_nmpc_data.py derive results/final_nmpc_submission_20261216 "$out/data"
+.venv/nmpc/bin/python scripts/plot_final_nmpc.py "$out/figures" --data "$out/data"
 ```
 
 패킷의 sources.sha256.json은 원본 파일의 해시다. 도로 7개 완료 시행에서 solver 입력·발행 행으로 지표를 다시 집계하며, 각 주차 원본에서 최종 FOLLOW·양수 게이트 전수를 추출했다. 같은 42개 상태의 측정 초기값, 직전 입력 및 모델 참조에 네 모드를 cold start로 적용해 기존 16개 실행×모드 평균과 대조한다. [포장·검산 코드](../../../scripts/prepare_final_nmpc_data.py) · [공통 성능 평가의 비교군 원표](data/comparison.csv)

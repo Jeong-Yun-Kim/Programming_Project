@@ -1,5 +1,7 @@
 # 12월 15일 최종발표 실시간 리허설
 
+> 12월 15일 첫 리허설 기록이다. 이어진 [반복 검증](final_demo_stability.md)과 [당일 최종 집계](final_host_rehearsal.md)에 이 시행들이 포함된다.
+
 **발표 기본안은 Ubuntu 개발 PC에서 HUD OFF로 준비하고, 조교 요청 시 수동 시작하는 방식이다.** 새 CARLA 서버에서 실제 Adaptive Full Mission이 두 번 PARKED에 도달했다. 다음 실행의 완주 여부는 현장의 신선도·제어권 검사에 달려 있다. HUD ON은 도로에서 안전 중단돼 발표 기본안에서 제외했다. [발표자 명령 한 장](final_live_demo.md)
 
 ## 완주한 실행
@@ -17,7 +19,7 @@
 | 도로·주차 합산 solver 성공 / p95 | 1700/1700 / 10.27 ms | 1704/1704 / 10.05 ms |
 | 도로 제어 주기 p95 / 놓친 주기 | 100.65 ms / 0 | 100.74 ms / 0 |
 
-[첫 완주의 strict summary](../results/context_adaptive_nmpc/full_mission/20261215T073727_648075Z/summary.yaml) · [재완주의 strict summary](../results/context_adaptive_nmpc/full_mission/20261215T074856_029502Z/summary.yaml) · [전체 실행 인덱스](../results/final_demo/rehearsal_20261215T071231_400944Z/sessions.json)
+첫 완주의 strict summary[^local-1] · 재완주의 strict summary[^local-2] · 전체 실행 인덱스[^local-3]
 
 ## 전체 시도와 중단
 
@@ -40,19 +42,38 @@ UTC 날짜는 모두 2026-12-15다. 11개 새 세션 중 수동 미션을 시작
 
 독립 리뷰에서 072907 주행과 전체 회귀 실행이 겹쳤다고 보고했다. 부하가 실패를 일으켰는지는 확인하지 못했다. 해당 시도는 전체 운영 이력에 포함하며 단독 실행의 성능 비교에는 사용하지 않는다. 동시 테스트가 알려진 이 한 건을 제외해도 수동 미션은 5회로, 완주 2회와 안전 중단 3회다. 출발 전 bridge 중단도 이 분모에 포함한다.
 
-두 완주 세션의 스택 로그에서도 launch의 종료 요청이 SIGSEGV보다 먼저다. 첫 완주는 로그 630행에서 SIGINT, 728행에서 컨테이너 종료 코드 −11을 기록했고, 재완주는 각각 639행과 738행이었다. 두 UE4 시작 크래시는 위 표의 서버 PID와 진단 디렉터리의 PID가 일치했다. [첫 완주 스택 로그](../results/main_full_mission/stack_20261215T073622_749483Z/stack.log) · [재완주 스택 로그](../results/main_full_mission/stack_20261215T074733_393489Z/stack.log)
+두 완주 세션의 스택 로그에서도 launch의 종료 요청이 SIGSEGV보다 먼저다. 첫 완주는 로그 630행에서 SIGINT, 728행에서 컨테이너 종료 코드 −11을 기록했고, 재완주는 각각 639행과 738행이었다. 두 UE4 시작 크래시는 위 표의 서버 PID와 진단 디렉터리의 PID가 일치했다. 첫 완주 스택 로그[^local-4] · 재완주 스택 로그[^local-5]
 
-두 적용 명령 중단 직전 독립 관측기의 odometry 최대 수신 간격도 각각 0.366 s, 0.377 s였다. 두 HUD 조건에 공통된 수신 지연이 있었다. 호스트에서 bridge 중단 구간과 겹쳐 swap-out 및 44%의 I/O 대기를 관측했으나, 해당 지연의 단일 원인을 특정하지 못했다. 서버 시작 중의 두 SIGSEGV는 UE4 진단에서 같은 FVulkanSurface::EvictSurface 호출 위치를 확인했다. [신선도 중단 수치](../results/final_demo/rehearsal_20261215T071231_400944Z/freshness_failures.json) · [서버 크래시 진단 지문](../results/final_demo/rehearsal_20261215T071231_400944Z/ue_renderer_crashes.json)
+두 적용 명령 중단 직전 독립 관측기의 odometry 최대 수신 간격도 각각 0.366 s, 0.377 s였다. 두 HUD 조건에 공통된 수신 지연이 있었다. 호스트에서 bridge 중단 구간과 겹쳐 swap-out 및 44%의 I/O 대기를 관측했으나, 해당 지연의 단일 원인을 특정하지 못했다. 서버 시작 중의 두 SIGSEGV는 UE4 진단에서 같은 FVulkanSurface::EvictSurface 호출 위치를 확인했다. 신선도 중단 수치[^local-6] · 서버 크래시 진단 지문[^local-7]
 
 ## HUD와 조작 검증
 
 - 준비 단계는 경로 설정 전 정차 검사 후 미션 경로를 preview로 요청한다. READY는 실제 갱신된 궤적, 해당 UUID, 해제된 engage, 정지 속도, 준비된 소유권 및 선행 승인으로 판정한다. 별도 start가 자체 UUID를 확인해 preview를 해제하고 기존 미션이 새 경로와 제어권을 확보한다. 준비 중 start와 실행 중 중복 start는 각각 종료 코드 2로 거부됐다.
 - HUD ON 미션의 시작 이후 마지막 표시까지 카메라 heartbeat 76개가 진행했고 연속 중복·역행은 0건이었다. 그중 ROAD/SIGNAL이며 Controller가 Context-Adaptive NMPC인 35개에서 표시 FPS 중앙값은 19.92, 카메라 수신 나이 최댓값은 0.101 s였다. heartbeat는 약 1초 간격으로 표본화한다. HUD ON 도로 solver p95는 중단 전 9.36 ms, HUD OFF 완주 도로 p95는 9.86 / 9.19 ms였다. 노출 구간과 실행 조건이 달라 HUD의 지연 효과는 확정할 수 없다.
-- 정차 시험의 HUD 노드는 제어 토픽을 발행하지 않았고 카메라·충돌 센서는 ego에 붙었다. hud-off 전후 같은 경로에서 실제 궤적 FRESH와 ego 0 m/s를 확인했다. 종료 후 HUD 노드·프로세스·소유 센서는 모두 0이었다. 움직이는 차량에서 HUD를 닫은 뒤의 연속 solve와 PARKED, HUD ON 전체 완주는 미검증이다. [종료 전 검사](../results/final_demo/20261215T075850_946042Z/check-ready-20261215T080011_762143Z.json) · [종료 후 검사](../results/final_demo/20261215T075850_946042Z/check-ready-20261215T080036_072899Z.json)
+- 정차 시험의 HUD 노드는 제어 토픽을 발행하지 않았고 카메라·충돌 센서는 ego에 붙었다. hud-off 전후 같은 경로에서 실제 궤적 FRESH와 ego 0 m/s를 확인했다. 종료 후 HUD 노드·프로세스·소유 센서는 모두 0이었다. 움직이는 차량에서 HUD를 닫은 뒤의 연속 solve와 PARKED, HUD ON 전체 완주는 미검증이다. 종료 전 검사[^local-8] · 종료 후 검사[^local-9]
 - 최종 기본 창과 할당기 설정은 두 번째 HUD OFF 완주 조건이다. UE4 시작이 실패하거나 도로 안전 검사가 정지시키면 FAILED를 표시하고 증거를 남긴다. 현장에서는 종료 정리 확인 후 새 세션을 준비한다. 주행 중 보호 조건을 변경하는 복구는 사용하지 않는다.
 
 ## 승인 및 배포
 
-검증 시작 HEAD는 e825a66이다. 발표 실행 파일별 SHA-256은 각 state.json에 있다. parking 3b4cedc6…, road 01645e04…, full 3d93ab7f…로 보호 소스 해시 3개가 전후 일치했다. 이전 보존 목록 1,327항목과 추가 영수증 23항목을 재해시해 각 목록에서 불일치 0건을 확인했다. 소스 저장소와 원본 증거 저장소를 따로 제출하는 방법은 제출 문서에 있다. [소스 해시](../results/final_demo/rehearsal_20261215T071231_400944Z/final_identities.json) · [이전 증거 대조](../results/final_demo/rehearsal_20261215T071231_400944Z/preservation.json) · [제출 범위](final_submission.md)
+검증 시작 HEAD는 e825a66이다. 발표 실행 파일별 SHA-256은 각 state.json에 있다. parking 3b4cedc6…, road 01645e04…, full 3d93ab7f…로 보호 소스 해시 3개가 전후 일치했다. 이전 보존 목록 1,327항목과 추가 영수증 23항목을 재해시해 각 목록에서 불일치 0건을 확인했다. 소스 저장소와 원본 증거 저장소를 따로 제출하는 방법은 제출 문서에 있다. 소스 해시[^local-10] · 이전 증거 대조[^local-11] · [제출 범위](final_submission.md)
 
-`project_support`의 colcon symlink build와 저장소 tests/ 회귀 924건이 통과했다. 별도 ROS 패키지 test/는 30건 통과, 1건 skip, 기존 flake8·pep257 검사 2건 실패였다. 패키지 flake8 보고는 이번 425항목, 이전 안전 복구 기록 426항목이다. 네이티브 Autoware setup 시 옵션 TensorRT/BEVDet 네 패키지의 local_setup 경로 경고도 남는다. [빌드](../results/final_demo/rehearsal_20261215T071231_400944Z/build.log) · [전체 회귀](../results/final_demo/rehearsal_20261215T071231_400944Z/final_regression.log) · [별도 패키지 검사](../results/final_demo/rehearsal_20261215T071231_400944Z/package_checks.log)
+`project_support`의 colcon symlink build와 저장소 tests/ 회귀 924건이 통과했다. 별도 ROS 패키지 test/는 30건 통과, 1건 skip, 기존 flake8·pep257 검사 2건 실패였다. 패키지 flake8 보고는 이번 425항목, 이전 안전 복구 기록 426항목이다. 네이티브 Autoware setup 시 옵션 TensorRT/BEVDet 네 패키지의 local_setup 경로 경고도 남는다. 빌드[^local-12] · 전체 회귀[^local-13] · 별도 패키지 검사[^local-14]
+
+## 로컬 원본 경로
+
+아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+
+[^local-1]: `results/context_adaptive_nmpc/full_mission/20261215T073727_648075Z/summary.yaml`
+[^local-2]: `results/context_adaptive_nmpc/full_mission/20261215T074856_029502Z/summary.yaml`
+[^local-3]: `results/final_demo/rehearsal_20261215T071231_400944Z/sessions.json`
+[^local-4]: `results/main_full_mission/stack_20261215T073622_749483Z/stack.log`
+[^local-5]: `results/main_full_mission/stack_20261215T074733_393489Z/stack.log`
+[^local-6]: `results/final_demo/rehearsal_20261215T071231_400944Z/freshness_failures.json`
+[^local-7]: `results/final_demo/rehearsal_20261215T071231_400944Z/ue_renderer_crashes.json`
+[^local-8]: `results/final_demo/20261215T075850_946042Z/check-ready-20261215T080011_762143Z.json`
+[^local-9]: `results/final_demo/20261215T075850_946042Z/check-ready-20261215T080036_072899Z.json`
+[^local-10]: `results/final_demo/rehearsal_20261215T071231_400944Z/final_identities.json`
+[^local-11]: `results/final_demo/rehearsal_20261215T071231_400944Z/preservation.json`
+[^local-12]: `results/final_demo/rehearsal_20261215T071231_400944Z/build.log`
+[^local-13]: `results/final_demo/rehearsal_20261215T071231_400944Z/final_regression.log`
+[^local-14]: `results/final_demo/rehearsal_20261215T071231_400944Z/package_checks.log`

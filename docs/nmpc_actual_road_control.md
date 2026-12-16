@@ -1,5 +1,7 @@
 # Common Kinematic NMPC actual road control
 
+> 도로 NMPC만 적용했던 11월 8일 기록이다. 이후 [주차 통합](nmpc_parking_control.md)과 [최종 적응 제어](final_nmpc_technical_reference.md)를 검증했다.
+
 Accepted live: **Main Full Mission SUCCESS / PARKED**, 2026-11-08 UTC.
 Execution plan: [completed](exec-plans/completed/nmpc_actual_road_control.md).
 Road uses Common Kinematic NMPC with fixed initial weights; parking uses the

@@ -1,5 +1,7 @@
 # Town05에서 α 적응과 β 목표 비용을 분리한 CARLA 실험
 
+[선별 입력과 실패 목록](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216) · [표와 그림 재생성](../final_nmpc/README.md)
+
 [최종발표용 PowerPoint 6장](study.pptx) · [그림 원본](figures/) · [수치 표](tables/)
 
 ## 도로에서 관측된 변화
@@ -22,7 +24,7 @@
 
 표의 도로 CTE는 ROS map의 차량 actor origin에서 매 주기 갱신되는 Autoware 참조 궤적에 대한 제어기 내부 횡오차다. 고정된 측량 경로까지의 오차는 별도 열 surveyed_cte_rmse_m에 있다. 이전 Stock 공통 평가기는 독립 관측기와 다른 표본 주기를 사용하므로 수치를 직접 합산할 수 없다. 유효한 시뮬레이션 시간에 대해 오차 제곱을 사다리꼴 적분했다. 도로는 명령 발행 주기, 주차는 FOLLOW 주기를 사용했다. 실패한 solve, 구간 경계, 0.2초를 넘는 공백에서 적분을 끊었다. 표의 표준편차는 실행 간 표본 표준편차다. 통제 초기화와 승인용 shadow 시행은 실제 제어 시행과 따로 기록한다. 측정 jerk는 도로에서는 ROS 가속도, 주차에서는 CARLA actor 가속도의 차분이다. 샘플링·계측원이 다른 두 구간의 jerk는 직접 비교하기 어렵다. 솔버 p95는 각 실행의 풀이 시간 95백분위이며 표에는 그 평균을 실었다. R1/F의 두 p95도 8.57–10.03 ms로 달라져, 관측된 모드 간 차이로 계산속도 우위를 판단하기는 어렵다.
 
-실험 조건과 재생성 명령은 [실험 실행 안내](../../../experiments/nmpc_ablation/README.md)에 있다. 시나리오 및 arm 입력은 [scenarios.yaml](../../../experiments/nmpc_ablation/scenarios.yaml)에 있다. 원시 데이터는 로컬 [실험 증거 디렉터리](../../../results/nmpc_ablation/)에 보존했다.
+실험 조건과 재생성 명령은 [실험 실행 안내](../../../experiments/nmpc_ablation/README.md)에 있다. 시나리오 및 arm 입력은 [scenarios.yaml](../../../experiments/nmpc_ablation/scenarios.yaml)에 있다. 원시 데이터는 로컬 실험 증거 디렉터리[^local-1]에 보존했다.
 
 ## 주차 실행과 중단 원인
 
@@ -33,11 +35,11 @@
 | P1 기본 | actual 0/1, 도로 중단 | actual 1/1 PARKED | 미시행 | 미시행 |
 | P2 시작 x +0.15 m | 미시행 | 미시행 | shadow 주차 중단, actual 미시행 | actual 0/1, 서버 기동 중단 |
 
-- **P1/A actual**에서 세 번 모두 정지 후 변속했고, 명령 중첩·충돌은 0건이었다. 주차 CTE RMSE는 0.07338 m, 최종 오차는 0.17882 m / 0.07013°, 정지 속도는 0.000064 m/s, 최소 여유는 0.7034 m였다. 전체 주차 솔버 1,157/1,157회 성공, p95 9.36 ms, 최대 17.70 ms였다. 적용 α의 시간 평균은 0.798이고 β 목표 비용은 전 구간 0이었다. [실행 기록](../../../results/nmpc_ablation/20261215-parking/attempts/01-P1-A-mission-20261215T135803_139343Z/state.json)
+- **P1/A actual**에서 세 번 모두 정지 후 변속했고, 명령 중첩·충돌은 0건이었다. 주차 CTE RMSE는 0.07338 m, 최종 오차는 0.17882 m / 0.07013°, 정지 속도는 0.000064 m/s, 최소 여유는 0.7034 m였다. 전체 주차 솔버 1,157/1,157회 성공, p95 9.36 ms, 최대 17.70 ms였다. 적용 α의 시간 평균은 0.798이고 β 목표 비용은 전 구간 0이었다. 실행 기록[^local-2]
 - **최종 접근과 HOLD**. 이 실행의 최종 0.60 m 안쪽 FOLLOW에서 시간 가중 평균 목표 거리는 0.351 m, 평균 절대 방향 오차는 0.0254°, 평균 절대 속도는 0.340 m/s였다. HOLD에 처음 들어갔을 때는 0.18307 m / 0.06046°였다. 최종 위치는 그 뒤 약 4 mm 더 가까워졌다. 기존 20 cm HOLD가 작동한 시점은 측정됐고, β 적용 시 최종 오차가 얼마나 달라지는지는 미측정이다.
 - **P1/F shadow 첫 시행**은 도로에서 신호 브리지 준비 상실과 주차 대기 클라이언트의 3초 tick 대기 시간 초과가 기록됐다. 이후 같은 실험 full identity로 shadow를 완료했다. **P1/F actual**은 도로 게이트 출력의 수신 나이가 0.4825 s로 0.300 s 한계를 넘었고 다음 solve 전 정지했다. 이전 solve는 10.64 ms였다. 충돌 0, 안전 정지가 기록됐다.
-- **P2/AB actual**은 PID 544575의 UE4 Vulkan EvictSurface에서 SIGSEGV가 발생했다. 스택과 제어기 기동 전이었다. 증상 기록의 SHA-256은 이전 발표 리허설의 사례와 같다. 이후 실험 전용 서버를 동일한 Epic·960×540 설정에서 Town05로 직접 기동했다. 성공 주행과 실패 주행에 모두 이 기동 방식이 포함되어 있다. [서버 진단](../../../results/nmpc_ablation/20261215-provenance/startup-544575.txt)
-- **P2/B shadow**는 실제 F를 적용해 주차하던 중 상태 신선도 검사에서 정지했다. 종료 시 브레이크 1.0, 속도 0.0000051 m/s, 충돌 0이었다. 도로와 주차 양쪽에서 신선도 중단이 관측돼 후속 시동을 중단했다. 두 현상의 공통 근본원인은 확인되지 않았다. [실패 기록](../../../results/nmpc_ablation/20261215-parking/attempts/01-P2-B-shadow-20261215T140328_839243Z/state.json)
+- **P2/AB actual**은 PID 544575의 UE4 Vulkan EvictSurface에서 SIGSEGV가 발생했다. 스택과 제어기 기동 전이었다. 증상 기록의 SHA-256은 이전 발표 리허설의 사례와 같다. 이후 실험 전용 서버를 동일한 Epic·960×540 설정에서 Town05로 직접 기동했다. 성공 주행과 실패 주행에 모두 이 기동 방식이 포함되어 있다. 서버 진단[^local-3]
+- **P2/B shadow**는 실제 F를 적용해 주차하던 중 상태 신선도 검사에서 정지했다. 종료 시 브레이크 1.0, 속도 0.0000051 m/s, 충돌 0이었다. 도로와 주차 양쪽에서 신선도 중단이 관측돼 후속 시동을 중단했다. 두 현상의 공통 근본원인은 확인되지 않았다. 실패 기록[^local-4]
 
 ### 후보를 관찰하면서 F가 실제 주차한 세 번의 보조 측정
 
@@ -70,6 +72,19 @@ P1/F 및 P2/AB 승인 주행에서 실측 경로를 대조했다. 두 번째부�
 
 - [시나리오 구성표](scenarios.csv), [시행·완료·미착수 표](tables/coverage.csv), [완료 실행 평균·SD·최솟값·최댓값](tables/completed_metrics.csv), [모든 실행 ID와 개별 값](tables/runs.csv)
 - [도로 구간 CTE](figures/road_cte.png), [곡률과 관측 속도](figures/road_conditions.png), [α·참조 곡률 시간축](figures/alpha_curvature.png), [Jerk](figures/road_jerk.png), [솔버 p95](figures/solver_time.png), [주차 actual 종단 오차와 미측정 셀](figures/parking_position.png), [시행·완료 수](figures/completion.png)
-- R2에서 최대 기준 속도는 7.13–7.14 m/s, 측정 최고 속도는 7.41–7.58 m/s였다. R3의 독립 목표속도 변경은 실주행하지 않았다. P1/P2와 시작 yaw +0.02 rad의 P3 모두 보존된 측정 지도에서 F/R/F/R 경로·충돌 및 목표 슬롯 검사를 통과했고 계획 최소 여유는 각각 약 0.554 m였다. P3에는 주행 결과가 없다. [P3 경로 검사](../../../results/nmpc_ablation/20261215-provenance/offline-P3/P3.json)
-- 시작 HEAD `1b7319a`, 실험 구현 `dc108aa`, 실험 전용 기동 복구 `2da221d`. 네이티브 parking/road/full 소스 해시는 각각 `3b4cedc6…`, `01645e04…`, `3d93ab7f…`였다. 작업 전후 발표 실행기·설정 10개 SHA가 일치하고, 기존 parking active_full·road E·full shadow 승인서를 네이티브 검사로 다시 확인했다. 도로 실험은 본래 C/D 실행기를 사용해 운영 결과 루트에도 새 PASS 영수증을 남겼다. 같은 road identity의 fixed C/D 영수증은 이후 단계의 선행 검사 대상이다. [무결성 영수증](../../../results/nmpc_ablation/20261215-provenance/integrity_after.json)
-- 실험 코드와 보고서·표·그림을 로컬 Git에서 공유할 수 있다. 원시 차량 로그와 크래시 기록은 각 타임스탬프 결과 폴더에 보존했다. Claude의 독립 리뷰를 반영해 실패 단계를 구분하고, 부분 기록과 동일 상태 재생 잔차를 다시 검사했다. 최종 전체 회귀 테스트 939개가 통과했다. [재분석 원본](../../../results/nmpc_ablation/20261215-independent-review/analysis-final/report.json) · [전체 회귀 로그](../../../results/nmpc_ablation/20261215-independent-review/pytest-final.txt)
+- R2에서 최대 기준 속도는 7.13–7.14 m/s, 측정 최고 속도는 7.41–7.58 m/s였다. R3의 독립 목표속도 변경은 실주행하지 않았다. P1/P2와 시작 yaw +0.02 rad의 P3 모두 보존된 측정 지도에서 F/R/F/R 경로·충돌 및 목표 슬롯 검사를 통과했고 계획 최소 여유는 각각 약 0.554 m였다. P3에는 주행 결과가 없다. P3 경로 검사[^local-5]
+- 시작 HEAD `1b7319a`, 실험 구현 `dc108aa`, 실험 전용 기동 복구 `2da221d`. 네이티브 parking/road/full 소스 해시는 각각 `3b4cedc6…`, `01645e04…`, `3d93ab7f…`였다. 작업 전후 발표 실행기·설정 10개 SHA가 일치하고, 기존 parking active_full·road E·full shadow 승인서를 네이티브 검사로 다시 확인했다. 도로 실험은 본래 C/D 실행기를 사용해 운영 결과 루트에도 새 PASS 영수증을 남겼다. 같은 road identity의 fixed C/D 영수증은 이후 단계의 선행 검사 대상이다. 무결성 영수증[^local-6]
+- 실험 코드와 보고서·표·그림을 로컬 Git에서 공유할 수 있다. 원시 차량 로그와 크래시 기록은 각 타임스탬프 결과 폴더에 보존했다. Claude의 독립 리뷰를 반영해 실패 단계를 구분하고, 부분 기록과 동일 상태 재생 잔차를 다시 검사했다. 최종 전체 회귀 테스트 939개가 통과했다. 재분석 원본[^local-7] · 전체 회귀 로그[^local-8]
+
+## 로컬 원본 경로
+
+아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+
+[^local-1]: `results/nmpc_ablation`
+[^local-2]: `results/nmpc_ablation/20261215-parking/attempts/01-P1-A-mission-20261215T135803_139343Z/state.json`
+[^local-3]: `results/nmpc_ablation/20261215-provenance/startup-544575.txt`
+[^local-4]: `results/nmpc_ablation/20261215-parking/attempts/01-P2-B-shadow-20261215T140328_839243Z/state.json`
+[^local-5]: `results/nmpc_ablation/20261215-provenance/offline-P3/P3.json`
+[^local-6]: `results/nmpc_ablation/20261215-provenance/integrity_after.json`
+[^local-7]: `results/nmpc_ablation/20261215-independent-review/analysis-final/report.json`
+[^local-8]: `results/nmpc_ablation/20261215-independent-review/pytest-final.txt`
