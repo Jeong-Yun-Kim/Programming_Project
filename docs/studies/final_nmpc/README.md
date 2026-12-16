@@ -20,13 +20,19 @@ out=$(mktemp -d)
 .venv/nmpc/bin/python scripts/plot_final_nmpc.py "$out/figures"
 ```
 
-실측 입력으로 표까지 다시 만들려면 결과 저장소의 제출 버전 `02780b0`에 들어 있는 36개 파일을 사용한다. 결과 저장소를 메인 저장소 바로 아래 results에 두거나 경로를 인자로 전달한다. 저장된 기록만 읽는다. 아래 두 스크립트는 개발 PC의 프로젝트 Python 환경에서 ROS 설정을 불러오지 않고 실행할 수 있다. [결과 저장소](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) · [지정 커밋의 근거 묶음](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)
+실측 입력으로 표까지 만들려면 [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)의 [제출 패키지 36개 파일](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/final_nmpc_submission_20261216)을 사용한다. 두 저장소를 홈 아래 나란히 둔 예다. 다른 위치에서는 `results_dir`만 바꾼다. 개발 PC의 기존 Python 환경에서 CARLA 서버와 ROS 노드 없이 실행한다.
 
 ```bash
+(
+set -e
+results_dir="$HOME/Programming_Project_Results"
+(cd "$results_dir" && sha256sum -c SHA256SUMS)
 export OPENBLAS_NUM_THREADS=1
 out=$(mktemp -d)
-.venv/nmpc/bin/python scripts/prepare_final_nmpc_data.py derive results/final_nmpc_submission_20261216 "$out/data"
+.venv/nmpc/bin/python scripts/prepare_final_nmpc_data.py derive "$results_dir/final_nmpc_submission_20261216" "$out/data"
 .venv/nmpc/bin/python scripts/plot_final_nmpc.py "$out/figures" --data "$out/data"
+printf '%s\n' "$out"
+)
 ```
 
-패킷의 sources.sha256.json은 원본 파일의 해시다. 도로 7개 완료 시행에서 solver 입력·발행 행으로 지표를 다시 집계하며, 각 주차 원본에서 최종 FOLLOW·양수 게이트 전수를 추출했다. 같은 42개 상태의 측정 초기값, 직전 입력 및 모델 참조에 네 모드를 cold start로 적용해 기존 16개 실행×모드 평균과 대조한다. [포장·검산 코드](../../../scripts/prepare_final_nmpc_data.py) · [공통 성능 평가의 비교군 원표](data/comparison.csv)
+배포 파일은 [SHA256SUMS](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/1730c3bb89bb98cda32623cea8ef31ce1d41d154/SHA256SUMS)와 대조한다. 하나라도 일치하지 않으면 재분석 전 해당 파일을 확인한다. 패키지의 `sources.sha256.json`은 별도로 보관한 추출 전 원본 35개의 해시다. 도로 7개 완료 시행에서 solver 입력·발행 행으로 지표를 다시 집계하며, 각 주차 원본에서 최종 FOLLOW·양수 게이트 전수를 추출했다. 같은 42개 상태의 측정 초기값, 직전 입력 및 모델 참조에 네 모드를 cold start로 적용해 기존 16개 실행×모드 평균과 대조한다. [포장·검산 코드](../../../scripts/prepare_final_nmpc_data.py) · [공통 성능 평가의 비교군 원표](data/comparison.csv)

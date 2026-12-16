@@ -4,7 +4,9 @@
 
 ## 채점용 기준 버전
 
-12월 16일 문서 정리 시 인증된 GitHub 조회에서 양쪽 `main`과 로컬 HEAD가 각각 일치했다. [Main 구현·발표 자료 `079911a`](https://github.com/Jeong-Yun-Kim/Programming_Project/tree/079911ae8a7bb55f0f04d397cfeb0c47d6142b9b)와 [Results 제출 파일 36개 `02780b0`](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)를 함께 참조한다. 두 저장소의 접근 권한은 각각 확인한다. 이 기준 버전 이후의 안내 문서 편집과 추가 로컬 주행은 동결 집계에 포함하지 않는다.
+[Main 구현·발표 자료 `079911a`](https://github.com/Jeong-Yun-Kim/Programming_Project/tree/079911ae8a7bb55f0f04d397cfeb0c47d6142b9b)와 [Results 제출 파일 36개 `1730c3b`](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/final_nmpc_submission_20261216)를 함께 참조한다. [체크섬](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/1730c3bb89bb98cda32623cea8ef31ce1d41d154/SHA256SUMS)은 제출 폴더와 분석표를 검증한다. 동결 시점 이후의 안내 문서 편집과 추가 로컬 주행은 집계에 포함하지 않는다.
+
+[동결 검사 기록](studies/final_nmpc/verification.json)의 `results_submission_commit`과 아래 표의 결과 커밋은 기존 비공개 보관 이력의 식별자다. 제출용 Results는 별도 이력으로 시작했고, 36개 파일의 내용과 상대경로는 동결본과 같다.
 
 ## 동결 작업을 시작할 당시의 원격과 로컬 차이
 
@@ -13,7 +15,7 @@
 |저장소 / 브랜치|조회한 원격 main|로컬 제출 범위|
 |---|---|---|
 |[메인 소스](https://github.com/Jeong-Yun-Kim/Programming_Project) / main|f89b2596b092365a2c34d7dc648de6d8e67d860e|f89b259..main. 시작 시 7533f00까지 18커밋, 19fac21에 실제 시연 파일·회귀·가이드, 이어서 기술 명세·표·그림·오프라인 도구·검증 기록|
-|[결과](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) / main|b8d974a058f601f791fb5894cfcaf6db98719a67|b8d974a..02780b0be41c76a66ccce79612996b9118a84b9a 한 커밋. final_nmpc_submission_20261216/에 선택한 36개 파일|
+|당시 결과 원본 / main|b8d974a058f601f791fb5894cfcaf6db98719a67|b8d974a..02780b0be41c76a66ccce79612996b9118a84b9a 한 커밋. final_nmpc_submission_20261216/에 선택한 36개 파일|
 
 시작 작업 트리의 발표 코드와 문서를 확인했다. 두 리허설 state.json이 기록한 발표 파일 6개의 해시가 모두 실제 작업 트리와 일치했다. 그 바이트를 19fac21에 그대로 담았다. 소스와 문서의 이전 수정자는 그대로 존중하고 이번 작업은 패키징으로 기록했다. 별도 .vscode/settings.json 및 12월 15일 IDE 인덱스 운영 메모는 로컬에 남겼다. 결과 저장소의 기존 승인·실패 원본 및 로그 약 1.1만 개의 미추적 파일도 원본 위치에 보존했다. 이들을 일괄 stage할 필요가 없다. [기존 자산·의존성 명세](final_submission.md)
 

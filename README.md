@@ -142,6 +142,8 @@ cd ~/Programming_Project
 .venv/nmpc/bin/python scripts/plot_final_nmpc.py "/tmp/final-nmpc-figures-$(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
+**실측 입력에서 표까지 다시 만들 때**는 [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)를 Main과 나란히 둔다. [체크섬](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/1730c3bb89bb98cda32623cea8ef31ce1d41d154/SHA256SUMS)을 확인한 뒤 [오프라인 재분석 절차](docs/studies/final_nmpc/README.md#재생성)를 따른다.
+
 **새 PC에서 시연 환경을 구성할 때**는 다음 순서로 준비한다. 발표 PC에서 이미 준비된 환경을 다시 빌드할 필요는 없다.
 
 1. [외부 의존성과 지도](docs/final_submission.md)에 따라 ROS, Autoware와 CARLA를 준비한다. Autoware Universe `6e477c6` 기준 [인터페이스 변경 6개와 해시](docker/autoware)를 확인한다. Town05의 y축 반전판 PCD는 별도 취득해 `~/autoware_data/maps/Town05/pointcloud_map.pcd`에 둔다. 신호를 포함한 [Lanelet2 지도](configs/generated/traffic_signals/Town05)는 프로젝트 버전을 사용한다.
@@ -169,7 +171,7 @@ python3 scripts/build_main_planner_overlay.py
 | [calibration](calibration) · [docker](docker) | 차량 보정 자료와 외부 환경·패치 재현 절차 |
 | [experiments](experiments) · [tests](tests) | α/β 실험 설계, 정책과 회귀 테스트 |
 | [docs](docs) | 기술 명세, 실험별 기록, 분석 표와 발표 그림 |
-| [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) | 독립 Git 저장소. 개발 환경에서는 Main 아래 `results/`로 사용한다. |
+| [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) | 제출용 입력과 분석표를 담은 별도 저장소. Main의 로컬 `results/`는 실행 기록용이다. |
 
 ## 한계와 다음 검증
 
@@ -186,4 +188,4 @@ python3 scripts/build_main_planner_overlay.py
 | 실험 비교 | [α/β Ablation](docs/studies/nmpc_ablation/README.md)에서 시도별 판정을, [발표 그래프](docs/studies/final_nmpc/README.md)에서 원표와 재생성 명령을 찾을 수 있다. |
 | 제출과 재현 | [설치 자산과 배포 조건](docs/final_submission.md)과 [제출 인계](docs/final_freeze_submission.md)에서 외부 의존성, 버전과 검증 범위를 확인한다. |
 | 질문과 개발 이력 | [발표 예상 질문](docs/final_nmpc_qa.md)과 [문서 안내](docs/README.md)에서 설계 근거, 기존 Stock 실험과 개발 단계별 자료를 찾을 수 있다. |
-| 데이터 재분석 | [Results 안내](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)와 [제출 패키지 36개 파일](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)에서 실행 ID와 선택 기준을 확인한다. |
+| 데이터 재분석 | [Results 안내](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)와 [제출 패키지 36개 파일](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/final_nmpc_submission_20261216)에서 실행 ID와 선택 기준을 확인한다. |

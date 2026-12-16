@@ -26,7 +26,7 @@ cleanup after the MainTelemetry failure.
 
 The complete available final 10-second tables, including every requested speed
 and stage maximum column, are in
-[`historical_telemetry_tables.md`](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/trajectory_stale/20261025T065414_816715Z/historical_telemetry_tables.md).
+`historical_telemetry_tables.md`[^local-1].
 The first run recorded only 1.8 seconds of trajectory telemetry; a 5–10 second
 history cannot be reconstructed for that run. The second has the full window.
 Neither historical CSV recorded receipt age or the failing sample itself.
@@ -297,3 +297,9 @@ to be preserved. Live acceptance used the recovered motion container with verifi
 library maps; startup-only launch selection is also covered by tests for explicit
 overlay use and unchanged default environment. Existing startup, signal, speed,
 NPC, parking and ReferenceTrajectory behavior/contracts remain protected.
+
+## Archived run files
+
+The paths below identify the original runs under the local `results/` directory. The [submission repository](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) contains the selected December data.
+
+[^local-1]: `results/trajectory_stale/20261025T065414_816715Z/historical_telemetry_tables.md`

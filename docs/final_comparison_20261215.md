@@ -148,7 +148,7 @@ r11의 종료 오류가 기록된 뒤 호스트에서 CARLA 포트와 소유 프
 
 ## 로컬 원본 경로
 
-아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+각주는 Main의 로컬 `results/` 아래에 별도 보관한 실행 원본을 가리킨다. [제출용 Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)에는 선별한 자료만 담았다.
 
 [^local-1]: `results/final_comparison/final_review_20261215T0203Z/tables/individual.csv`
 [^local-2]: `results/final_comparison/final_review_20261215T0203Z/tables/paired.json`

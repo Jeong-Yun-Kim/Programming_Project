@@ -338,11 +338,11 @@ are separate work. Expired live alpha/beta numbers are not presented as fresh da
 ## Final evidence and freeze
 
 - Adaptive acceptance root: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z`.
-- [Alpha/beta/speed timeline](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/alpha_beta_timeline.png).
-- [Weight timeline](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/weights_timeline.png). SVG exports accompany both PNGs.
-- [Context CSV](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/context.csv), [solver CSV](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/solver.csv),
-  [summary](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/summary.yaml).
-- [Strict safety acceptance](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/analysis_20261110T190038_296423Z/acceptance.yaml).
+- Alpha/beta/speed timeline[^local-1].
+- Weight timeline[^local-2]. SVG exports accompany both PNGs.
+- Context CSV[^local-3], solver CSV[^local-4],
+  summary[^local-5].
+- Strict safety acceptance[^local-6].
 - Main: `results/main_full_mission/mission_20261110T185648_781489Z`.
 - Parking: `results/main_full_mission/mission_20261110T185648_781489Z/parking/20261110T185657_906964Z`.
 - Existing Notion project home, design, development record, problems and evaluation
@@ -350,3 +350,14 @@ are separate work. Expired live alpha/beta numbers are not presented as fresh da
 
 **STOP DEVELOPMENT FOR MIDTERM.** Do not start Fixed/Stock comparison, optimization
 or NPC experiments. Next: demo preparation → Adaptive video → Stock video → photos → PPT.
+
+## Archived run files
+
+The paths below identify the original runs under the local `results/` directory. The [submission repository](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) contains the selected December data.
+
+[^local-1]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/alpha_beta_timeline.png`
+[^local-2]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/weights_timeline.png`
+[^local-3]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/context.csv`
+[^local-4]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/solver.csv`
+[^local-5]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/summary.yaml`
+[^local-6]: `results/context_adaptive_nmpc/full_mission/20261110T185638_417295Z/analysis_20261110T190038_296423Z/acceptance.yaml`

@@ -61,7 +61,7 @@ UTC 날짜는 모두 2026-12-15다. 11개 새 세션 중 수동 미션을 시작
 
 ## 로컬 원본 경로
 
-아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+각주는 Main의 로컬 `results/` 아래에 별도 보관한 실행 원본을 가리킨다. [제출용 Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)에는 선별한 자료만 담았다.
 
 [^local-1]: `results/context_adaptive_nmpc/full_mission/20261215T073727_648075Z/summary.yaml`
 [^local-2]: `results/context_adaptive_nmpc/full_mission/20261215T074856_029502Z/summary.yaml`

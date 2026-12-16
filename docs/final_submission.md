@@ -25,6 +25,20 @@ Main의 [ROS 패키지](../ros2_ws/src/project_support/package.xml)는 Apache-2.
 
 수업 제출용으로는 [두 기준 버전](final_freeze_submission.md)과 선별 패키지를 사용한다. 외부에 제공할 때는 원본 실행 ID와 성공·실패 구분을 유지하고, 배포 사본의 경로·호스트 정보와 제3자 자산을 확인한다. 빌드 환경, 프로세스 인수, 개인 설정, 설치 바이너리는 선별 패키지에 추가하지 않는다.
 
+### Town05 신호 지도를 별도 경로에 재생성하기
+
+[지도 배포본](https://bitbucket.org/carla-simulator/autoware-contents/src/062f94b5322e679ee0430e2daa6995dca9f7f0ea/maps/)에서 취득한 `maps/vector_maps/lanelet2/Town05.osm`을 아래 입력 경로에 `lanelet2_map.osm`으로 둔다. 원본 SHA-256은 `45cdcfd7eca052969e84c645becdfcbda5b0d9f63002da49d6f22b553fab6ad0`이다. 같은 폴더에 `map_projector_info.yaml`과 앞서 설명한 `pointcloud_map.pcd`가 필요하다. [생성기](../scripts/prepare_full_mission_signals.py)는 저장된 신호 조사 결과와 검증 경로를 사용한다. Main 루트에서 **빈 임시 경로**를 출력으로 지정한다.
+
+```bash
+out=$(mktemp -d)
+python3 scripts/prepare_full_mission_signals.py \
+  --source "$HOME/autoware_data/maps/Town05/lanelet2_map.osm" \
+  --output "$out/Town05/lanelet2_map.osm"
+sha256sum "$out/Town05/lanelet2_map.osm"
+```
+
+기존 검증 지도와 동일한 OSM의 SHA-256은 `dbaf2da52ed136173ec3fe8662ebcaa08b43c1dbebab68aee935592223f1cd34`이다. 임시 출력에는 PCD 링크와 별도 매핑 파일도 생긴다. 이 절차는 지도의 생성 근거를 대조하는 용도다. 실행 설정이나 승인 기록을 교체하지 않는다. 가공본이 기존 Git 이력에도 남아 있으므로 전체 이력을 공유하기 전 재배포 조건을 확인해야 한다.
+
 ## 12월 15일 제출 준비 당시의 기록
 
 시작 HEAD는 e825a66으로 당시 추적 중인 origin/main보다 12커밋 앞섰다. 공통 평가기·Docker 기록·도로 정지 유지·신호 검증기·비교 결과가 이 로컬 범위에 있다. 실제 제출 전 `git log --oneline origin/main..HEAD`와 `git diff --stat origin/main...HEAD`로 제출 대상을 확인한다.

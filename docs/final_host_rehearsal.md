@@ -68,7 +68,7 @@ GitHub 전달에는 추적된 알고리즘·설정·CLI·설명과 함께 미커
 
 ## 로컬 원본 경로
 
-아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+각주는 Main의 로컬 `results/` 아래에 별도 보관한 실행 원본을 가리킨다. [제출용 Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)에는 선별한 자료만 담았다.
 
 [^local-1]: `results/final_demo/20261215T101734_128023Z/state.json`
 [^local-2]: `results/final_demo/20261215T102849_873391Z/state.json`

@@ -1,6 +1,6 @@
 # 문서 안내
 
-[Main](../README.md) · [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) · [12월 16일 제출 패키지](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216)
+[Main](../README.md) · [Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) · [12월 16일 제출 패키지](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/final_nmpc_submission_20261216)
 
 ## 최종발표와 채점
 
@@ -28,6 +28,7 @@
 
 ## 기록을 찾는 방법
 
-- Main에서 직접 열 수 있는 표와 그림은 `docs/studies/`에 있다. Results의 Git에 포함된 근거는 해당 저장소의 고정 버전으로 연결했다. 저장소별 접근 권한이 다르면 일부 링크를 열 수 없다.
-- 개별 보고서의 로컬 원본 각주는 **Main 루트 기준 경로**다. 별도로 보관 중인 실행 원본이 있어야 조회할 수 있다. 호스트 프로세스 기록과 전체 승인 영수증은 제출 패키지에 포함하지 않는다.
-- `configs/generated/validation/`과 Results의 `source/` 아래에는 소스와 함께 보관한 당시 문서 사본이 있다. 사본 안의 상대 링크는 원래 소스 트리 기준이다. [Main 미션 문서](main_full_mission.md)와 [기동 진단](main_full_mission_startup_race.md)은 이 문서 트리에서 확인할 수 있다.
+- Main의 `docs/studies/`에 표와 그림이 있다. [Results 분석표](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/analysis)와 [배포 파일 체크섬](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/1730c3bb89bb98cda32623cea8ef31ce1d41d154/SHA256SUMS)은 12월 16일 제출본 기준이다. 두 저장소의 열람 권한은 각각 확인한다.
+- 개별 보고서의 로컬 원본 각주는 **Main 루트 기준 경로**다. 과거 계획과 검증 파일의 Results 식별자 `02780b0`은 별도 보관한 동결 이력에 속한다. 별도로 보관 중인 실행 원본이 있어야 조회할 수 있다. 호스트 프로세스 기록과 전체 승인 영수증은 제출 패키지에 포함하지 않는다.
+- `configs/generated/validation/` 아래에는 소스와 함께 보관한 당시 문서 사본이 있다. 사본 안의 상대 링크는 원래 소스 트리 기준이다. [Main 미션 문서](main_full_mission.md)와 [기동 진단](main_full_mission_startup_race.md)은 이 문서 트리에서 확인할 수 있다.
+- 10월 24일 검증 사본의 상대 링크 세 곳은 현재 위치에서 열리지 않는다. [당시 실행 계획](exec-plans/completed/main_full_mission.md) · [검증 폴더](../configs/generated/validation/main_full_mission_live_20261024T161213Z/) · [증거 색인](../configs/generated/validation/main_full_mission_live_20261024T161213Z/evidence_index.yaml)에서 같은 자료를 확인할 수 있다.

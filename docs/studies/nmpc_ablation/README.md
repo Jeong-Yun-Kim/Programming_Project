@@ -1,6 +1,6 @@
 # Town05에서 α 적응과 β 목표 비용을 분리한 CARLA 실험
 
-[선별 입력과 실패 목록](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/02780b0be41c76a66ccce79612996b9118a84b9a/final_nmpc_submission_20261216) · [표와 그림 재생성](../final_nmpc/README.md)
+[선별 입력과 실패 목록](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/tree/1730c3bb89bb98cda32623cea8ef31ce1d41d154/final_nmpc_submission_20261216) · [표와 그림 재생성](../final_nmpc/README.md)
 
 [최종발표용 PowerPoint 6장](study.pptx) · [그림 원본](figures/) · [수치 표](tables/)
 
@@ -78,7 +78,7 @@ P1/F 및 P2/AB 승인 주행에서 실측 경로를 대조했다. 두 번째부�
 
 ## 로컬 원본 경로
 
-아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+각주는 Main의 로컬 `results/` 아래에 별도 보관한 실행 원본을 가리킨다. [제출용 Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)에는 선별한 자료만 담았다.
 
 [^local-1]: `results/nmpc_ablation`
 [^local-2]: `results/nmpc_ablation/20261215-parking/attempts/01-P1-A-mission-20261215T135803_139343Z/state.json`

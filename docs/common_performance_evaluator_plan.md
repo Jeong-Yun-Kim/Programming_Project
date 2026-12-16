@@ -6,11 +6,11 @@
 
 Town05 Main 성공 기록 `results/main_full_mission/mission_20261025T073850_765021Z/parking/20261025T073859_851818Z/`를 확인했다. `path.yaml`에는 ROS map 기준 CARLA actor origin의 물리 헤딩, 635개 경로점, F/R/F/R 세그먼트와 전환점이 있다. `telemetry.csv`의 3,408행에는 CARLA frame·경과 시각·x/y/yaw·실제 기어·부호 속도·목표 부호 속도·segment·phase와 출력 명령이 있다. 첫 프레임 70216부터 마지막 73650까지 역전은 없고 가장 긴 간격은 0.75 s다.
 
-**첫 성능 대조에는 11월 2일 Stock을 사용한다.** Gemini가 찾은 Main 성공 실행 `mission_20261102T083932_783807Z`의 주차 기록을 Codex가 대조했다. 11월 Stock과 12월 Adaptive의 `parking_speed_profile`은 전진 1.5 m/s, 후진 크기 1.0 m/s, 가감속 0.6 m/s² 등 8개 항목이 일치한다. 11월 Stock에는 `reference.json`과 635점 경로, 연속된 2,380개 프레임(24462–26841, 간격 0.05 s)이 있다. 10월 Stock은 목표 속도 범위가 −0.55~+0.85 m/s라서 구형 입력·결측 처리 검증에 사용한다. [11월 Stock 주차 기록](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/result.yaml) · [활성 참조](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/reference.json)
+**첫 성능 대조에는 11월 2일 Stock을 사용한다.** Gemini가 찾은 Main 성공 실행 `mission_20261102T083932_783807Z`의 주차 기록을 Codex가 대조했다. 11월 Stock과 12월 Adaptive의 `parking_speed_profile`은 전진 1.5 m/s, 후진 크기 1.0 m/s, 가감속 0.6 m/s² 등 8개 항목이 일치한다. 11월 Stock에는 `reference.json`과 635점 경로, 연속된 2,380개 프레임(24462–26841, 간격 0.05 s)이 있다. 10월 Stock은 목표 속도 범위가 −0.55~+0.85 m/s라서 구형 입력·결측 처리 검증에 사용한다. 11월 Stock 주차 기록[^local-2] · 활성 참조[^local-3]
 
 한 주차 실행에서는 생성한 경로가 고정된다. 따라서 같은 디렉터리의 경로와 행의 segment를 결합하면 FOLLOW 구간의 당시 참조를 복원할 수 있다. `scripts/run_parking.py`는 supervisor 호출 후의 segment/phase를 행에 쓴다. 변속 경계에서는 전후 상태를 나누고 새 방향 FOLLOW 시작을 실측 gear와 대조한다. 향후 기록기는 snapshot의 actor 상태, 사용한 segment, 참조 ID와 명령 시각을 한 행으로 묶는다. 지금 자료의 pose는 같은 루프에서 개별 actor RPC로 읽었으므로 프레임 단위 원자성은 확인할 수 없다.
 
-11월 Stock의 프레임 25106은 새 segment 1과 BRAKE를 기록했지만 실측 기어는 아직 전진이다. 25119는 이미 후진 FOLLOW를 기록했지만 브레이크는 1.0이다. 이 경계행은 정지·변속 지표에 남기고, 새 방향 추종 지표는 확인 이후 실제 FOLLOW 명령과 움직임이 대응하는 구간에서 계산한다. 정확한 참조에 매칭된 큰 횡오차는 평가에 포함하고, 운전 중 경로 이탈 한계를 넘은 횟수·시간도 따로 센다. [11월 Stock 프레임과 명령](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/telemetry.csv)
+11월 Stock의 프레임 25106은 새 segment 1과 BRAKE를 기록했지만 실측 기어는 아직 전진이다. 25119는 이미 후진 FOLLOW를 기록했지만 브레이크는 1.0이다. 이 경계행은 정지·변속 지표에 남기고, 새 방향 추종 지표는 확인 이후 실제 FOLLOW 명령과 움직임이 대응하는 구간에서 계산한다. 정확한 참조에 매칭된 큰 횡오차는 평가에 포함하고, 운전 중 경로 이탈 한계를 넘은 횟수·시간도 따로 센다. 11월 Stock 프레임과 명령[^local-4]
 
 같은 Stock 도로 기록에는 자세 330개와 참조 110개가 있다. `road_telemetry.csv`와 `road_reference.jsonl`의 최소 기록 간격은 각각 0.19 s와 0.5 s다. 참조를 기록할 때도 당시 최근접 점부터 잘라 저장한다. 모든 자세에 당시의 전체 참조를 배정할 수 없어 과거 도로 기록의 근사값에는 그 한계와 매칭률을 표시한다. 새 비교에서는 각 계획 수신·교체 시각과 전체 참조, 각 평가 프레임에서 사용한 참조 ID를 기록한다. 공통 시나리오·지도·기하 경로를 고정하고 closed-loop planner가 생성한 속도·궤적의 실행 간 차이도 기록한다. 고정 참조 기준 성능과 각 제어기의 실제 입력 기준 성능을 별도 열로 낸다.
 
@@ -30,6 +30,9 @@ Town05 Main 성공 기록 `results/main_full_mission/mission_20261025T073850_765
 
 ## 로컬 원본 경로
 
-아래 경로는 개발 환경에서 보관한 기록으로, 별도 Results 저장소를 Main 아래에 둔 경우를 기준으로 한다.
+각주는 Main의 로컬 `results/` 아래에 별도 보관한 실행 원본을 가리킨다. [제출용 Results](https://github.com/Jeong-Yun-Kim/Programming_Project_Results)에는 선별한 자료만 담았다.
 
 [^local-1]: `results/context_adaptive_nmpc/shadow/20261212T074453_366016Z/summary.yaml`
+[^local-2]: `results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/result.yaml`
+[^local-3]: `results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/reference.json`
+[^local-4]: `results/main_full_mission/mission_20261102T083932_783807Z/parking/20261102T083941_953830Z/telemetry.csv`

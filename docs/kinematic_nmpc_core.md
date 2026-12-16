@@ -238,7 +238,7 @@ Final benchmark: **800 solves / 0 failures** on straight, curve, stop and revers
 100 cold and 100 warm repetitions each. The aggregate excludes the first cold
 solve of each warm group (796 samples). Mean **4.94 ms**, median **4.83 ms**,
 p95 **7.24 ms**, max **12.25 ms**. Per-case/cold/warm statistics and exact source
-hashes are in [offline summary](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/nmpc_shadow/offline/20261108T140322_641665Z/summary.yaml).
+hashes are in offline summary[^local-1].
 This is repeated synthetic-input timing, not physical controller performance.
 
 ## Live results and performance
@@ -253,9 +253,9 @@ Only NMPC's initial-state bound handling was corrected; no measurements, Stock,
 signals, reference, parking speed/follower/gear or freshness policy were changed.
 
 The second mission passed **SUCCESS / PARKED**. All live acceptance checks pass
-in the [correlated validation](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/nmpc_shadow/live/20261108T141056_938506Z/analysis/20261108T142053_212763Z/validation.yaml),
-using independent [Main result](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/main_full_mission/mission_20261108T141556_762586Z/result.yaml).
-The [shadow summary](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/nmpc_shadow/live/20261108T141056_938506Z/summary.yaml)
+in the correlated validation[^local-2],
+using independent Main result[^local-3].
+The shadow summary[^local-4]
 deliberately does not infer mission success itself.
 
 | Measurement | Accepted live result |
@@ -302,7 +302,7 @@ failure occurred. All raw cycles, including these diagnostics, are retained.
 The engaged callback CPU mean corresponds to approximately 9% of one CPU core
 per 100 ms period, not system-wide CPU load. This is an observation of one run,
 not a controlled CPU-impact comparison. The unchanged Main watchdog independently
-confirmed planning freshness. See the [road timing plot](https://github.com/Jeong-Yun-Kim/Programming_Project_Results/blob/02780b0be41c76a66ccce79612996b9118a84b9a/nmpc_shadow/live/20261108T141056_938506Z/analysis/20261108T142053_212763Z/road_shadow_timing.png).
+confirmed planning freshness. See the road timing plot[^local-5].
 
 Recompute acceptance without overwriting any existing analysis:
 
@@ -328,3 +328,13 @@ reverse mathematics, not live NMPC reverse tracking or actual vehicle control.
 
 Next step after all shadow acceptance passes: NMPC actual road control integration
 as a separately scoped task with explicit safety/ownership design and validation.
+
+## Archived run files
+
+The paths below identify the original runs under the local `results/` directory. The [submission repository](https://github.com/Jeong-Yun-Kim/Programming_Project_Results) contains the selected December data.
+
+[^local-1]: `results/nmpc_shadow/offline/20261108T140322_641665Z/summary.yaml`
+[^local-2]: `results/nmpc_shadow/live/20261108T141056_938506Z/analysis/20261108T142053_212763Z/validation.yaml`
+[^local-3]: `results/main_full_mission/mission_20261108T141556_762586Z/result.yaml`
+[^local-4]: `results/nmpc_shadow/live/20261108T141056_938506Z/summary.yaml`
+[^local-5]: `results/nmpc_shadow/live/20261108T141056_938506Z/analysis/20261108T142053_212763Z/road_shadow_timing.png`
